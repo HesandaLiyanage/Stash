@@ -1,0 +1,5 @@
+# Sample config for one node. Run: java -jar target/stash.jar config/node.yaml
+node:
+  id: a
+  port: 9000
+  dataDir: ./data/a
