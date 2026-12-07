@@ -1,0 +1,58 @@
+# 6-node Stash cluster behind HAProxy.
+#   docker compose -f deploy/docker-compose.yml up --build -d
+# S3 endpoint: http://localhost:9000   HAProxy status page: http://localhost:8404
+name: stash
+
+# Shared settings for every node (YAML anchor, merged into each service below).
+x-node: &node
+  image: stash:dev
+  restart: unless-stopped   # restart after a crash; a manual `docker stop` stays stopped
+  networks: [stash]
+
+services:
+  haproxy:
+    image: haproxy:3.2-alpine
+    ports:
+      - "9000:9000"   # S3 API: the only way into the cluster
+      - "8404:8404"   # status page
+    volumes:
+      - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on: [stash-a, stash-b, stash-c, stash-d, stash-e, stash-f]
+    restart: unless-stopped
+    networks: [stash]
+
+  stash-a:
+    <<: *node
+    build: ..        # build the image once here; the other nodes reuse stash:dev
+    volumes: ["./config/node-a.yaml:/config/node.yaml:ro", "data-a:/data"]
+  stash-b:
+    <<: *node
+    pull_policy: never      # stash:dev is built locally by stash-a, never pulled
+    volumes: ["./config/node-b.yaml:/config/node.yaml:ro", "data-b:/data"]
+  stash-c:
+    <<: *node
+    pull_policy: never
+    volumes: ["./config/node-c.yaml:/config/node.yaml:ro", "data-c:/data"]
+  stash-d:
+    <<: *node
+    pull_policy: never
+    volumes: ["./config/node-d.yaml:/config/node.yaml:ro", "data-d:/data"]
+  stash-e:
+    <<: *node
+    pull_policy: never
+    volumes: ["./config/node-e.yaml:/config/node.yaml:ro", "data-e:/data"]
+  stash-f:
+    <<: *node
+    pull_policy: never
+    volumes: ["./config/node-f.yaml:/config/node.yaml:ro", "data-f:/data"]
+
+networks:
+  stash: {}
+
+volumes:
+  data-a: {}
+  data-b: {}
+  data-c: {}
+  data-d: {}
+  data-e: {}
+  data-f: {}
