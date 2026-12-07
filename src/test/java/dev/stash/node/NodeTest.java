@@ -1,6 +1,8 @@
 package dev.stash.node;
 
+import dev.stash.config.HttpConfig;
 import dev.stash.config.NodeConfig;
+import dev.stash.config.StashConfig;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -26,7 +28,10 @@ class NodeTest {
 
     @BeforeEach
     void startNode() throws Exception {
-        node = new Node(new NodeConfig("test", 0, tmp.resolve("data")));
+        node = new Node(new StashConfig(
+                new NodeConfig("test", 0, tmp.resolve("data")),
+                // stop timeout must exceed Jetty's 1 s shutdownIdleTimeout, which closes idle keep-alive connections
+                new HttpConfig(300, 3)));
         node.start();
     }
 
@@ -53,6 +58,22 @@ class NodeTest {
         assertEquals(501, response.statusCode());
         assertTrue(response.body().contains("<Code>NotImplemented</Code>"));
         assertTrue(response.body().contains("<Resource>/photos/cat.jpg</Resource>"));
+    }
+
+    @Test
+    void oddS3KeysReachHandlerUnchanged() throws Exception {
+        // Jetty's default URI rules would reject or rewrite these; S3 allows them as key names.
+        for (String path : new String[]{"/photos/a//b", "/photos/a/../b", "/photos/a%2Fb"}) {
+            HttpResponse<String> response = get(path);
+            assertEquals(501, response.statusCode(), path);
+            assertTrue(response.body().contains("<Resource>" + path + "</Resource>"), path + " -> " + response.body());
+        }
+    }
+
+    @Test
+    void doesNotAdvertiseJettyVersion() throws Exception {
+        HttpResponse<String> response = get("/health");
+        assertTrue(response.headers().firstValue("Server").isEmpty(), response.headers().toString());
     }
 
     @Test

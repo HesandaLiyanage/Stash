@@ -3,3 +3,6 @@ node:
   id: a
   port: 9000
   dataDir: ./data/a
+http:
+  idleTimeoutSeconds: 300   # longer than HAProxy's idle timeouts, so HAProxy closes first
+  stopTimeoutSeconds: 8     # below Docker's 10 s stop grace period

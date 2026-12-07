@@ -1,9 +1,13 @@
 package dev.stash.node;
 
 import dev.stash.api.NodeHandler;
-import dev.stash.config.NodeConfig;
+import dev.stash.config.StashConfig;
+import org.eclipse.jetty.http.UriCompliance;
+import org.eclipse.jetty.server.HttpConfiguration;
+import org.eclipse.jetty.server.HttpConnectionFactory;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.ServerConnector;
+import org.eclipse.jetty.server.handler.GracefulHandler;
 import org.eclipse.jetty.util.thread.QueuedThreadPool;
 
 import java.nio.file.Files;
@@ -15,29 +19,38 @@ import java.util.concurrent.Executors;
  */
 public final class Node {
 
-    private final NodeConfig config;
+    private final StashConfig config;
     private final Server server;
     private final ServerConnector connector;
 
-    public Node(NodeConfig config) {
+    public Node(StashConfig config) {
         this.config = config;
 
         // Jetty keeps a few platform threads for accepting connections and
         // runs each request on its own virtual thread, so blocking I/O in a handler is cheap.
         QueuedThreadPool threads = new QueuedThreadPool();
-        threads.setName("node-" + config.id());
+        threads.setName("node-" + config.node().id());
         threads.setVirtualThreadsExecutor(Executors.newVirtualThreadPerTaskExecutor());
-
         this.server = new Server(threads);
-        this.connector = new ServerConnector(server);
-        connector.setPort(config.port());
+
+        // Fixed S3-compatibility settings (not in yaml):
+        HttpConfiguration http = new HttpConfiguration();
+        http.setUriCompliance(UriCompliance.UNSAFE); // S3 keys may contain "..", "//", "%2F"; keys never become file paths
+        http.setSendServerVersion(false);            // don't advertise the Jetty version
+
+        this.connector = new ServerConnector(server, new HttpConnectionFactory(http));
+        connector.setPort(config.node().port());
+        connector.setIdleTimeout(config.http().idleTimeoutSeconds() * 1000L);
         server.addConnector(connector);
-        server.setHandler(new NodeHandler());
-        server.setStopAtShutdown(true);  // Ctrl+C / docker stop shuts Jetty down cleanly
+
+        // GracefulHandler tracks in-flight requests so stop() can wait for them (up to stopTimeout).
+        server.setHandler(new GracefulHandler(new NodeHandler()));
+        server.setStopTimeout(config.http().stopTimeoutSeconds() * 1000L);
+        server.setStopAtShutdown(true); // Ctrl+C / docker stop shuts Jetty down cleanly
     }
 
     public void start() throws Exception {
-        Files.createDirectories(config.dataDir());
+        Files.createDirectories(config.node().dataDir());
         server.start();
     }
 
@@ -50,12 +63,12 @@ public final class Node {
         server.join();
     }
 
-    /** The real port; differs from config.port() when config.port() is 0 (OS picks a free one). */
+    /** The real port; differs from the configured port when that is 0 (OS picks a free one). */
     public int port() {
         return connector.getLocalPort();
     }
 
-    public NodeConfig config() {
+    public StashConfig config() {
         return config;
     }
 }
