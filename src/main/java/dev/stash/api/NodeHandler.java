@@ -28,10 +28,26 @@ public final class NodeHandler extends Handler.Abstract {
             return true;
         }
 
-        response.setStatus(HttpStatus.NOT_IMPLEMENTED_501);
+        S3Request s3;
+        try {
+            s3 = Router.route(request.getMethod(), path, request.getHttpURI().getQuery());
+        } catch (IllegalArgumentException e) {
+            return sendError(response, callback, HttpStatus.BAD_REQUEST_400, "InvalidURI",
+                    "Couldn't parse the specified URI.", path);
+        }
+
+        // No action is implemented yet; name the one we recognised so routing can be checked.
+        String message = s3.action() == Action.UNKNOWN
+                ? "This operation is not implemented yet."
+                : s3.action().s3Name + " is not implemented yet.";
+        return sendError(response, callback, HttpStatus.NOT_IMPLEMENTED_501, "NotImplemented", message, path);
+    }
+
+    private static boolean sendError(Response response, Callback callback, int status,
+                                     String code, String message, String resource) {
+        response.setStatus(status);
         response.getHeaders().put(HttpHeader.CONTENT_TYPE, "application/xml");
-        Content.Sink.write(response, true, s3Error("NotImplemented",
-                "This operation is not implemented yet.", path), callback);
+        Content.Sink.write(response, true, s3Error(code, message, resource), callback);
         return true;
     }
 

@@ -58,6 +58,14 @@ class NodeTest {
         assertEquals(501, response.statusCode());
         assertTrue(response.body().contains("<Code>NotImplemented</Code>"));
         assertTrue(response.body().contains("<Resource>/photos/cat.jpg</Resource>"));
+        assertTrue(response.body().contains("GetObject is not implemented yet."), response.body());
+    }
+
+    @Test
+    void brokenPercentCodeReturnsInvalidUri() throws Exception {
+        HttpResponse<String> response = get("/photos/a%FF");   // valid URL escape, but not UTF-8
+        assertEquals(400, response.statusCode());
+        assertTrue(response.body().contains("<Code>InvalidURI</Code>"), response.body());
     }
 
     @Test
