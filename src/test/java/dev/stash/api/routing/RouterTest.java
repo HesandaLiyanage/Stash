@@ -1,4 +1,4 @@
-package dev.stash.api;
+package dev.stash.api.routing;
 
 import org.junit.jupiter.api.Test;
 

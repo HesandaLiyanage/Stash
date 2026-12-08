@@ -1,5 +1,9 @@
 package dev.stash.api;
 
+import dev.stash.api.error.S3Error;
+import dev.stash.api.routing.Action;
+import dev.stash.api.routing.Router;
+import dev.stash.api.routing.S3Request;
 import org.eclipse.jetty.http.HttpHeader;
 import org.eclipse.jetty.http.HttpMethod;
 import org.eclipse.jetty.http.HttpStatus;
@@ -32,7 +36,7 @@ public final class NodeHandler extends Handler.Abstract {
         try {
             s3 = Router.route(request.getMethod(), path, request.getHttpURI().getQuery());
         } catch (IllegalArgumentException e) {
-            return sendError(response, callback, HttpStatus.BAD_REQUEST_400, "InvalidURI",
+            return S3Error.send(response, callback, HttpStatus.BAD_REQUEST_400, "InvalidURI",
                     "Couldn't parse the specified URI.", path);
         }
 
@@ -40,40 +44,6 @@ public final class NodeHandler extends Handler.Abstract {
         String message = s3.action() == Action.UNKNOWN
                 ? "This operation is not implemented yet."
                 : s3.action().s3Name + " is not implemented yet.";
-        return sendError(response, callback, HttpStatus.NOT_IMPLEMENTED_501, "NotImplemented", message, path);
-    }
-
-    private static boolean sendError(Response response, Callback callback, int status,
-                                     String code, String message, String resource) {
-        response.setStatus(status);
-        response.getHeaders().put(HttpHeader.CONTENT_TYPE, "application/xml");
-        Content.Sink.write(response, true, s3Error(code, message, resource), callback);
-        return true;
-    }
-
-    /** S3-style error body. The path comes from the client, so it must be escaped. */
-    private static String s3Error(String code, String message, String resource) {
-        return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
-                + "<Error>"
-                + "<Code>" + code + "</Code>"
-                + "<Message>" + escapeXml(message) + "</Message>"
-                + "<Resource>" + escapeXml(resource) + "</Resource>"
-                + "</Error>";
-    }
-
-    private static String escapeXml(String s) {
-        StringBuilder out = new StringBuilder(s.length());
-        for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            switch (c) {
-                case '&' -> out.append("&amp;");
-                case '<' -> out.append("&lt;");
-                case '>' -> out.append("&gt;");
-                case '"' -> out.append("&quot;");
-                case '\'' -> out.append("&apos;");
-                default -> out.append(c);
-            }
-        }
-        return out.toString();
+        return S3Error.send(response, callback, HttpStatus.NOT_IMPLEMENTED_501, "NotImplemented", message, path);
     }
 }

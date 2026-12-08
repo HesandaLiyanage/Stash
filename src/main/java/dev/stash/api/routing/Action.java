@@ -1,4 +1,4 @@
-package dev.stash.api;
+package dev.stash.api.routing;
 
 /** The S3 operations the router can recognise. Anything else is UNKNOWN (answered with 501). */
 public enum Action {

@@ -1,4 +1,4 @@
-package dev.stash.api;
+package dev.stash.api.routing;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
