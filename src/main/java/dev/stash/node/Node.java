@@ -2,6 +2,7 @@ package dev.stash.node;
 
 import dev.stash.api.NodeHandler;
 import dev.stash.config.StashConfig;
+import dev.stash.storage.LocalStore;
 import org.eclipse.jetty.http.UriCompliance;
 import org.eclipse.jetty.server.HttpConfiguration;
 import org.eclipse.jetty.server.HttpConnectionFactory;
@@ -14,7 +15,7 @@ import java.nio.file.Files;
 import java.util.concurrent.Executors;
 
 /**
- * One Stash node. Owns the HTTP server; later it will also own storage, erasure and cluster components.
+ * One Stash node. Owns the HTTP server and this node's local storage; later also erasure and cluster components.
  * Real runs: one Node per JVM. Tests: as many as needed in one JVM.
  */
 public final class Node {
@@ -44,7 +45,7 @@ public final class Node {
         server.addConnector(connector);
 
         // GracefulHandler tracks in-flight requests so stop() can wait for them (up to stopTimeout).
-        server.setHandler(new GracefulHandler(new NodeHandler()));
+        server.setHandler(new GracefulHandler(new NodeHandler(new LocalStore(config.node().dataDir()))));
         server.setStopTimeout(config.http().stopTimeoutSeconds() * 1000L);
         server.setStopAtShutdown(true); // Ctrl+C / docker stop shuts Jetty down cleanly
     }
