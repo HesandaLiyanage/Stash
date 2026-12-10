@@ -48,16 +48,32 @@ public final class NodeHandler extends Handler.Abstract {
             response.getHeaders().put(HttpHeader.CONTENT_TYPE, "text/plain; charset=utf-8");
             // last=true: this is the whole body; Jetty completes the callback once it is written.
             Content.Sink.write(response, true, "OK", callback);
-            return true;
+            return true;   // health checks run every 2 s per HAProxy, so they are not logged
         }
 
+        // One line when the request arrives and one when it is answered; the steps in between log themselves.
+        String query = request.getHttpURI().getQuery();
+        LOG.info("<- {} {}", request.getMethod(), query == null ? path : path + "?" + query);
+        long start = System.nanoTime();
+        try {
+            handleS3(request, response, callback, path, query);
+        } finally {
+            LOG.info("-> {} ({} ms)", response.getStatus(), (System.nanoTime() - start) / 1_000_000);
+        }
+        return true;
+    }
+
+    private void handleS3(Request request, Response response, Callback callback, String path, String query) {
         S3Request s3;
         try {
-            s3 = Router.route(request.getMethod(), path, request.getHttpURI().getQuery());
+            s3 = Router.route(request.getMethod(), path, query);
         } catch (IllegalArgumentException e) {
-            return S3Error.send(response, callback, HttpStatus.BAD_REQUEST_400, "InvalidURI",
+            LOG.info("   routed: bad URI ({})", e.getMessage());
+            S3Error.send(response, callback, HttpStatus.BAD_REQUEST_400, "InvalidURI",
                     "Couldn't parse the specified URI.", path);
+            return;
         }
+        LOG.info("   routed: {}  bucket={}  key={}", s3.action().s3Name, s3.bucket(), s3.key());
 
         try {
             switch (s3.action()) {
@@ -73,6 +89,7 @@ public final class NodeHandler extends Handler.Abstract {
                         s3.action().s3Name + " is not implemented yet.", path);
             }
         } catch (StorageException e) {
+            LOG.info("   refused: {}", e.getMessage());
             if (HttpMethod.HEAD.is(request.getMethod())) {
                 // HEAD responses have no body, so only the status tells the client what went wrong.
                 response.setStatus(S3Error.status(e));
@@ -81,6 +98,7 @@ public final class NodeHandler extends Handler.Abstract {
                 S3Error.send(response, callback, e, path);
             }
         } catch (AwsChunkedInputStream.ChunkFormatException e) {
+            LOG.info("   refused: {}", e.getMessage());
             S3Error.send(response, callback, HttpStatus.BAD_REQUEST_400, "IncompleteBody",
                     "The request body is not valid aws-chunked data.", path);
         } catch (IOException | RuntimeException e) {
@@ -92,6 +110,5 @@ public final class NodeHandler extends Handler.Abstract {
                         "We encountered an internal error. Please try again.", path);
             }
         }
-        return true;
     }
 }

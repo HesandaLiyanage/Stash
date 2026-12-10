@@ -29,9 +29,12 @@ public final class Node {
 
         // Jetty keeps a few platform threads for accepting connections and
         // runs each request on its own virtual thread, so blocking I/O in a handler is cheap.
+    
         QueuedThreadPool threads = new QueuedThreadPool();
         threads.setName("node-" + config.node().id());
-        threads.setVirtualThreadsExecutor(Executors.newVirtualThreadPerTaskExecutor());
+        // Named "node-a-1", "node-a-2", ...: every log line shows which node and which request wrote it.
+        threads.setVirtualThreadsExecutor(Executors.newThreadPerTaskExecutor(
+                Thread.ofVirtual().name("node-" + config.node().id() + "-", 1).factory()));
         this.server = new Server(threads);
 
         // Fixed S3-compatibility settings (not in yaml):

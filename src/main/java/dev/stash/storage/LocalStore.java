@@ -24,6 +24,9 @@ import java.util.HexFormat;
 import java.util.UUID;
 import java.util.concurrent.locks.ReentrantLock;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import static dev.stash.storage.StorageException.Reason.*;
 
 /**
@@ -43,6 +46,7 @@ import static dev.stash.storage.StorageException.Reason.*;
  */
 public final class LocalStore {
 
+    private static final Logger LOG = LoggerFactory.getLogger(LocalStore.class);
     private static final String META = "meta";
 
     private final Path root;
@@ -70,6 +74,7 @@ public final class LocalStore {
         BucketName.validate(bucket);
         try {
             Files.createDirectory(root.resolve(bucket));
+            LOG.info("   created folder {}/", bucket);
         } catch (FileAlreadyExistsException e) {
             throw new StorageException(BUCKET_EXISTS, "Bucket already exists: " + bucket);
         }
@@ -79,6 +84,7 @@ public final class LocalStore {
         Path dir = bucketDir(bucket);
         try {
             Files.delete(dir);
+            LOG.info("   removed folder {}/", bucket);
         } catch (DirectoryNotEmptyException e) {
             throw new StorageException(BUCKET_NOT_EMPTY, "The bucket you tried to delete is not empty: " + bucket);
         }
@@ -103,7 +109,9 @@ public final class LocalStore {
             deleteIfEmpty(dir);   // a failed first upload must not leave a folder that blocks DeleteBucket
             throw e;
         }
-        ObjectMeta meta = new ObjectMeta(key, size, HexFormat.of().formatHex(md5.digest()), contentType,
+        String etag = HexFormat.of().formatHex(md5.digest());
+        LOG.info("   wrote   {}  ({} bytes, md5 {})", show(data), size, etag);
+        ObjectMeta meta = new ObjectMeta(key, size, etag, contentType,
                 Instant.now().truncatedTo(ChronoUnit.SECONDS), dataFile);
 
         // 2. Switch the label to the new data file, then remove the old data file.
@@ -112,8 +120,10 @@ public final class LocalStore {
         try {
             ObjectMeta old = readMeta(dir);
             writeMeta(dir, meta);
+            LOG.info("   label   {}  now points to {}", show(dir.resolve(META)), show(dataFile));
             if (old != null) {
                 Files.deleteIfExists(dir.resolve(old.dataFile()));
+                LOG.info("   removed old version {}", show(old.dataFile()));
             }
         } finally {
             lock.unlock();
@@ -127,7 +137,10 @@ public final class LocalStore {
             ObjectMeta meta = requireMeta(dir, key);
             try {
                 // Once open, the stream keeps reading this version even if an overwrite deletes the file.
-                return new StoredObject(meta, Files.newInputStream(dir.resolve(meta.dataFile())));
+                InputStream body = Files.newInputStream(dir.resolve(meta.dataFile()));
+                LOG.info("   label   {}  points to {}, reading it ({} bytes)",
+                        show(dir.resolve(META)), show(meta.dataFile()), meta.size());
+                return new StoredObject(meta, body);
             } catch (NoSuchFileException e) {
                 // Overwritten or deleted between reading the label and opening the data: read the label again.
             }
@@ -136,7 +149,10 @@ public final class LocalStore {
     }
 
     public ObjectMeta head(String bucket, String key) throws IOException {
-        return requireMeta(objectDir(bucket, key), key);
+        Path dir = objectDir(bucket, key);
+        ObjectMeta meta = requireMeta(dir, key);
+        LOG.info("   label   {}  read ({} bytes, md5 {})", show(dir.resolve(META)), meta.size(), meta.etag());
+        return meta;
     }
 
     /** Deleting a key that does not exist is not an error (same as S3). */
@@ -147,10 +163,12 @@ public final class LocalStore {
         try {
             ObjectMeta meta = readMeta(dir);
             if (meta == null) {
+                LOG.info("   nothing to delete");
                 return;
             }
             Files.delete(dir.resolve(META));                   // the object is gone from this moment
             Files.deleteIfExists(dir.resolve(meta.dataFile()));
+            LOG.info("   removed {} and {}", show(dir.resolve(META)), show(meta.dataFile()));
             deleteIfEmpty(dir);   // not empty = a concurrent upload of the same key is writing; leave it the folder
         } finally {
             lock.unlock();
@@ -227,6 +245,17 @@ public final class LocalStore {
             Files.deleteIfExists(tmp);
             throw e;
         }
+    }
+
+    /** Path relative to the data folder, shortened for log lines. */
+    private String show(Path file) {
+        return show(root.relativize(file).toString());
+    }
+
+    /** Shortens the 64-character key hash and the random data-file id to their first 8 characters. */
+    private static String show(String name) {
+        return name.replaceAll("([0-9a-f]{8})[0-9a-f]{56}", "$1…")
+                .replaceAll("data-([0-9a-f]{8})-[0-9a-f-]{27}", "data-$1…");
     }
 
     private ReentrantLock lockFor(Path dir) {
