@@ -157,6 +157,28 @@ Same stops, opposite direction for the bytes:
 5. **ObjectActions** sends the label's info as headers (`Content-Length`, `ETag`, …) and streams
    the box's bytes back.
 
+## 5b. The listing trip (`aws s3 ls s3://photos/`)
+
+Same front half, different end. It is one request, and the bucket name is in the path:
+
+```
+GET /photos?list-type=2&prefix=&delimiter=%2F&encoding-type=url
+  Router          ListObjectsV2, bucket=photos
+  BucketActions   reads prefix, delimiter, page size, continuation token
+  LocalStore      opens every meta file in photos/ and keeps the keys that start with the prefix, sorted
+  ListPage        groups "cats/tom.jpg" and "cats/kit.jpg" into one folder "cats/", cuts a page of at most 1000
+  BucketActions   writes the XML reply
+```
+
+- **Folders are fake.** S3 stores flat keys. With `delimiter=/`, every key with a `/` after the prefix collapses into a
+  "common prefix", and the CLI prints it as `PRE cats/`.
+- **Why every label is opened.** Folder names on disk are hashes, so the key is only inside `meta`. Listing cost grows with
+  the bucket. Fine for this project.
+- **Pages.** If more than `max-keys` entries match, the reply says `IsTruncated=true` and gives a `NextContinuationToken`
+  (the last entry, base64). The CLI sends it back and gets the next page. `aws s3 rm --recursive` relies on this.
+- **`encoding-type=url`.** The CLI asks for keys percent-encoded so odd characters survive the XML. A `+` must go out as
+  `%2B`, because the CLI turns `+` into a space.
+
 ## 6. Watch it happen
 
 Run one node (stop the Docker cluster first; both use port 9000):
@@ -228,7 +250,8 @@ src/main/java/dev/stash/
 ├── api/                       the HTTP side (never touches the disk directly)
 │   ├── NodeHandler.java           stop 4: front door
 │   ├── routing/                   stop 5: Router, S3Request, Action
-│   ├── actions/                   stop 6: BucketActions, ObjectActions
+│   ├── actions/                   stop 6: BucketActions, ObjectActions, ListPage
+│   ├── xml/Xml.java               escapes text for XML replies
 │   ├── body/                      unwraps aws-chunked uploads
 │   └── error/S3Error.java         builds S3 XML errors
 └── storage/                   the disk side (never sees HTTP)
@@ -247,7 +270,6 @@ deploy/
 
 | Missing | What you see today | Where it will fit in the trip |
 |---|---|---|
-| Listing (`aws s3 ls`) | `501 NotImplemented` | new actions at stop 6 |
 | Signature check (SigV4) | any key is accepted | a new check at stop 4, before routing |
 | Erasure coding + cluster | each node keeps whole files on its own disk, so through HAProxy a download can land on a node that does not have the file | a new stop between 6 and 7: split the file into 6 pieces and send one piece to each node's LocalStore |
 | Multipart upload | `aws s3 cp` fails for files over 8 MB | new actions at stop 6 |

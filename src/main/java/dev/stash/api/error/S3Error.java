@@ -1,5 +1,6 @@
 package dev.stash.api.error;
 
+import dev.stash.api.xml.Xml;
 import dev.stash.storage.StorageException;
 import org.eclipse.jetty.http.HttpHeader;
 import org.eclipse.jetty.http.HttpStatus;
@@ -53,27 +54,10 @@ public final class S3Error {
     }
 
     private static String body(String code, String message, String resource) {
-        return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
-                + "<Error>"
-                + "<Code>" + code + "</Code>"
-                + "<Message>" + escapeXml(message) + "</Message>"
-                + "<Resource>" + escapeXml(resource) + "</Resource>"
-                + "</Error>";
-    }
-
-    private static String escapeXml(String s) {
-        StringBuilder out = new StringBuilder(s.length());
-        for (int i = 0; i < s.length(); i++) {
-            char c = s.charAt(i);
-            switch (c) {
-                case '&' -> out.append("&amp;");
-                case '<' -> out.append("&lt;");
-                case '>' -> out.append("&gt;");
-                case '"' -> out.append("&quot;");
-                case '\'' -> out.append("&apos;");
-                default -> out.append(c);
-            }
-        }
-        return out.toString();
+        StringBuilder xml = new StringBuilder(Xml.HEADER).append("<Error>");
+        Xml.element(xml, "Code", code);
+        Xml.element(xml, "Message", message);
+        Xml.element(xml, "Resource", resource);
+        return xml.append("</Error>").toString();
     }
 }

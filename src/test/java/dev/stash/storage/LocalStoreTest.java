@@ -137,4 +137,33 @@ class LocalStoreTest {
             assertEquals(INVALID_BUCKET_NAME, reasonOf(() -> store.createBucket(name)), name);
         }
     }
+
+    @Test
+    void listObjectsFiltersByPrefixAndSortsByKey() throws IOException {
+        for (String key : List.of("b.txt", "cats/tom.jpg", "a.txt", "cats/kit.jpg", "dogs/rex.jpg")) {
+            store.put("photos", key, "text/plain", bytes(key));
+        }
+        assertEquals(List.of("a.txt", "b.txt", "cats/kit.jpg", "cats/tom.jpg", "dogs/rex.jpg"),
+                store.listObjects("photos", "").stream().map(ObjectMeta::key).toList());
+        assertEquals(List.of("cats/kit.jpg", "cats/tom.jpg"),
+                store.listObjects("photos", "cats/").stream().map(ObjectMeta::key).toList());
+        assertEquals(NO_SUCH_BUCKET, reasonOf(() -> store.listObjects("nope", "")));
+    }
+
+    @Test
+    void keysSortByUtf8BytesLikeS3() {
+        // U+E000 comes before the emoji U+1F600 in UTF-8 byte order (what S3 uses),
+        // but after it in Java's String.compareTo, which compares UTF-16 surrogates (0xD83D < 0xE000).
+        assertTrue(LocalStore.compareUtf8("\uE000", "\uD83D\uDE00") < 0);
+        assertTrue("\uE000".compareTo("\uD83D\uDE00") > 0);
+    }
+
+    @Test
+    void listBucketsSkipsFoldersThatAreNotBuckets() throws IOException {
+        store.createBucket("archive");
+        Files.createDirectory(root.resolve(".Trash"));
+        Files.writeString(root.resolve("notes.txt"), "x");
+        assertEquals(List.of("archive", "photos"),
+                store.listBuckets().stream().map(LocalStore.BucketInfo::name).toList());
+    }
 }

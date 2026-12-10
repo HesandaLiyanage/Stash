@@ -67,10 +67,9 @@ class NodeTest {
 
     @Test
     void notYetImplementedActionsReturn501() throws Exception {
-        HttpResponse<String> response = get("/");
+        HttpResponse<String> response = get("/photos");   // ListObjects v1: no list-type=2
         assertEquals(501, response.statusCode());
-        assertTrue(response.body().contains("<Code>NotImplemented</Code>"));
-        assertTrue(response.body().contains("ListBuckets is not implemented yet."), response.body());
+        assertTrue(response.body().contains("<Code>NotImplemented</Code>"), response.body());
     }
 
     @Test
@@ -161,5 +160,65 @@ class NodeTest {
     @Test
     void startCreatesDataDir() {
         assertTrue(Files.isDirectory(tmp.resolve("data")));
+    }
+
+    @Test
+    void listBuckets() throws Exception {
+        put("/photos", "");
+        put("/archive", "");
+        HttpResponse<String> response = get("/");
+        assertEquals(200, response.statusCode());
+        String body = response.body();
+        assertTrue(body.indexOf("<Name>archive</Name>") < body.indexOf("<Name>photos</Name>"), body);
+        assertTrue(body.contains("<CreationDate>"), body);
+    }
+
+    @Test
+    void listObjectsWithFoldersAndUrlEncoding() throws Exception {
+        put("/photos", "");
+        put("/photos/cats/tom.jpg", "t");
+        put("/photos/cats/kit.jpg", "k");
+        put("/photos/a%2Bb%20c.txt", "hello");   // key "a+b c.txt"
+
+        HttpResponse<String> response = get("/photos?list-type=2&delimiter=%2F&encoding-type=url");
+        assertEquals(200, response.statusCode());
+        String body = response.body();
+        assertTrue(body.contains("<Key>a%2Bb%20c.txt</Key>"), body);
+        assertTrue(body.contains("<Size>5</Size>"), body);
+        assertTrue(body.contains("<ETag>&quot;5d41402abc4b2a76b9719d911017c592&quot;</ETag>"), body);
+        assertTrue(body.contains("<CommonPrefixes><Prefix>cats/</Prefix></CommonPrefixes>"), body);
+        assertTrue(body.contains("<KeyCount>2</KeyCount>"), body);
+        assertFalse(body.contains("tom.jpg"), body);
+
+        HttpResponse<String> cats = get("/photos?list-type=2&prefix=cats%2F");
+        assertTrue(cats.body().contains("<Key>cats/kit.jpg</Key>"), cats.body());
+        assertTrue(cats.body().contains("<Key>cats/tom.jpg</Key>"), cats.body());
+        assertFalse(cats.body().contains("a+b c.txt"), cats.body());
+    }
+
+    @Test
+    void listObjectsPagesWithContinuationToken() throws Exception {
+        put("/photos", "");
+        for (String key : new String[] {"1", "2", "3"}) {
+            put("/photos/" + key, key);
+        }
+        HttpResponse<String> first = get("/photos?list-type=2&max-keys=2");
+        assertTrue(first.body().contains("<IsTruncated>true</IsTruncated>"), first.body());
+        assertTrue(first.body().contains("<Key>2</Key>") && !first.body().contains("<Key>3</Key>"), first.body());
+        String token = first.body().replaceAll(".*<NextContinuationToken>(.*)</NextContinuationToken>.*", "$1");
+
+        HttpResponse<String> second = get("/photos?list-type=2&max-keys=2&continuation-token=" + token);
+        assertTrue(second.body().contains("<IsTruncated>false</IsTruncated>"), second.body());
+        assertTrue(second.body().contains("<Key>3</Key>") && !second.body().contains("<Key>2</Key>"), second.body());
+    }
+
+    @Test
+    void listObjectsErrors() throws Exception {
+        assertEquals(404, get("/nope?list-type=2").statusCode());
+        put("/photos", "");
+        HttpResponse<String> badMax = get("/photos?list-type=2&max-keys=lots");
+        assertEquals(400, badMax.statusCode());
+        assertTrue(badMax.body().contains("<Code>InvalidArgument</Code>"), badMax.body());
+        assertEquals(400, get("/photos?list-type=2&continuation-token=%25%25").statusCode());
     }
 }

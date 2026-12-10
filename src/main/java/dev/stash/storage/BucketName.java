@@ -14,8 +14,12 @@ public final class BucketName {
     private BucketName() {
     }
 
+    public static boolean isValid(String name) {
+        return name != null && VALID.matcher(name).matches() && !name.contains("..");
+    }
+
     public static void validate(String name) {
-        if (name == null || !VALID.matcher(name).matches() || name.contains("..")) {
+        if (!isValid(name)) {
             throw new StorageException(StorageException.Reason.INVALID_BUCKET_NAME,
                     "The specified bucket is not valid: " + name);
         }

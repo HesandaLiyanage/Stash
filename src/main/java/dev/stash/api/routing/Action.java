@@ -5,7 +5,7 @@ public enum Action {
     LIST_BUCKETS("ListBuckets"),
     CREATE_BUCKET("CreateBucket"),
     DELETE_BUCKET("DeleteBucket"),
-    LIST_OBJECTS("ListObjects"),
+    LIST_OBJECTS("ListObjectsV2"),
     PUT_OBJECT("PutObject"),
     GET_OBJECT("GetObject"),
     HEAD_OBJECT("HeadObject"),

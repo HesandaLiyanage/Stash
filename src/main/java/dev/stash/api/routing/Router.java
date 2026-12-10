@@ -21,10 +21,10 @@ public final class Router {
     /** Added by newer AWS SDKs to every request, naming the operation. Carries no meaning for us. */
     private static final String X_ID = "x-id";
 
-    /** Parameters of ListObjects (v1 and v2) that the AWS CLI and SDKs send. */
+    /** Parameters of ListObjectsV2 that the AWS CLI and SDKs send. */
     private static final Set<String> LIST_PARAMS = Set.of(X_ID,
             "list-type", "prefix", "delimiter", "max-keys", "encoding-type",
-            "continuation-token", "start-after", "fetch-owner", "marker");
+            "continuation-token", "start-after", "fetch-owner");
 
     private static final Set<String> NO_PARAMS = Set.of(X_ID);
 
@@ -63,7 +63,9 @@ public final class Router {
             return switch (method) {
                 case "PUT" -> only(query, NO_PARAMS) ? Action.CREATE_BUCKET : Action.UNKNOWN;
                 case "DELETE" -> only(query, NO_PARAMS) ? Action.DELETE_BUCKET : Action.UNKNOWN;
-                case "GET" -> only(query, LIST_PARAMS) ? Action.LIST_OBJECTS : Action.UNKNOWN;
+                // Only v2 ("list-type=2"); the old v1 listing is not supported.
+                case "GET" -> only(query, LIST_PARAMS) && "2".equals(query.get("list-type"))
+                        ? Action.LIST_OBJECTS : Action.UNKNOWN;
                 default -> Action.UNKNOWN;
             };
         }

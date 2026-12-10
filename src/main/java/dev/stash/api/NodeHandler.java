@@ -77,16 +77,16 @@ public final class NodeHandler extends Handler.Abstract {
 
         try {
             switch (s3.action()) {
+                case LIST_BUCKETS -> buckets.listBuckets(response, callback);
                 case CREATE_BUCKET -> buckets.create(s3, response, callback);
                 case DELETE_BUCKET -> buckets.delete(s3, response, callback);
+                case LIST_OBJECTS -> buckets.listObjects(s3, response, callback);
                 case PUT_OBJECT -> objects.put(s3, request, response, callback);
                 case GET_OBJECT -> objects.get(s3, response, callback);
                 case HEAD_OBJECT -> objects.head(s3, response, callback);
                 case DELETE_OBJECT -> objects.delete(s3, response, callback);
                 case UNKNOWN -> S3Error.send(response, callback, HttpStatus.NOT_IMPLEMENTED_501, "NotImplemented",
                         "This operation is not implemented yet.", path);
-                default -> S3Error.send(response, callback, HttpStatus.NOT_IMPLEMENTED_501, "NotImplemented",
-                        s3.action().s3Name + " is not implemented yet.", path);
             }
         } catch (StorageException e) {
             LOG.info("   refused: {}", e.getMessage());
