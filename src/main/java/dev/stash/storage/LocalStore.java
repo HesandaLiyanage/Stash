@@ -9,18 +9,24 @@ import java.nio.channels.Channels;
 import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryNotEmptyException;
+import java.nio.file.DirectoryStream;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.security.DigestOutputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -88,6 +94,56 @@ public final class LocalStore {
         } catch (DirectoryNotEmptyException e) {
             throw new StorageException(BUCKET_NOT_EMPTY, "The bucket you tried to delete is not empty: " + bucket);
         }
+    }
+
+    /** A bucket as ListBuckets shows it. */
+    public record BucketInfo(String name, Instant created) {
+    }
+
+    /** Every bucket on this node, sorted by name. */
+    public List<BucketInfo> listBuckets() throws IOException {
+        List<BucketInfo> buckets = new ArrayList<>();
+        try (DirectoryStream<Path> dirs = Files.newDirectoryStream(root, Files::isDirectory)) {
+            for (Path dir : dirs) {
+                String name = dir.getFileName().toString();
+                if (BucketName.isValid(name)) {   // skip stray folders such as ".Trash"
+                    buckets.add(new BucketInfo(name, Files.readAttributes(dir, BasicFileAttributes.class)
+                            .creationTime().toInstant().truncatedTo(ChronoUnit.SECONDS)));
+                }
+            }
+        }
+        buckets.sort(Comparator.comparing(BucketInfo::name));
+        LOG.info("   found   {} buckets", buckets.size());
+        return buckets;
+    }
+
+    /**
+     * Labels of every object in the bucket whose key starts with {@code prefix}, sorted by key the way S3
+     * sorts (by UTF-8 bytes). The folder names are hashes, so this has to open every label in the bucket.
+     */
+    public List<ObjectMeta> listObjects(String bucket, String prefix) throws IOException {
+        Path dir = bucketDir(bucket);
+        List<ObjectMeta> found = new ArrayList<>();
+        int labels = 0;
+        try (DirectoryStream<Path> objects = Files.newDirectoryStream(dir)) {
+            for (Path objectDir : objects) {
+                ObjectMeta meta = readMeta(objectDir);   // null: first upload still writing, or just deleted
+                if (meta != null) {
+                    labels++;
+                    if (meta.key().startsWith(prefix)) {
+                        found.add(meta);
+                    }
+                }
+            }
+        }
+        found.sort((a, b) -> compareUtf8(a.key(), b.key()));
+        LOG.info("   read    {} labels in {}/  ({} match prefix \"{}\")", labels, bucket, found.size(), prefix);
+        return found;
+    }
+
+    /** Compares as UTF-8 bytes would. Same as comparing code points, which differs from String.compareTo. */
+    public static int compareUtf8(String a, String b) {
+        return Arrays.compare(a.codePoints().toArray(), b.codePoints().toArray());
     }
 
     // ---- objects ----

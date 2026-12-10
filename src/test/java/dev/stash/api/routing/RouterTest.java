@@ -17,7 +17,7 @@ class RouterTest {
         assertEquals(Action.LIST_BUCKETS, action("GET", "/", null));
         assertEquals(Action.CREATE_BUCKET, action("PUT", "/photos", null));
         assertEquals(Action.DELETE_BUCKET, action("DELETE", "/photos", null));
-        assertEquals(Action.LIST_OBJECTS, action("GET", "/photos", null));
+        assertEquals(Action.LIST_OBJECTS, action("GET", "/photos", "list-type=2"));
         assertEquals(Action.PUT_OBJECT, action("PUT", "/photos/cat.jpg", null));
         assertEquals(Action.GET_OBJECT, action("GET", "/photos/cat.jpg", null));
         assertEquals(Action.HEAD_OBJECT, action("HEAD", "/photos/cat.jpg", null));
