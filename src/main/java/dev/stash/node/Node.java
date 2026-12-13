@@ -11,7 +11,6 @@ import org.eclipse.jetty.server.ServerConnector;
 import org.eclipse.jetty.server.handler.GracefulHandler;
 import org.eclipse.jetty.util.thread.QueuedThreadPool;
 
-import java.nio.file.Files;
 import java.util.concurrent.Executors;
 
 /**
@@ -23,6 +22,7 @@ public final class Node {
     private final StashConfig config;
     private final Server server;
     private final ServerConnector connector;
+    private final LocalStore store;
 
     public Node(StashConfig config) {
         this.config = config;
@@ -48,13 +48,15 @@ public final class Node {
         server.addConnector(connector);
 
         // GracefulHandler tracks in-flight requests so stop() can wait for them (up to stopTimeout).
-        server.setHandler(new GracefulHandler(new NodeHandler(new LocalStore(config.node().dataDir()))));
+        this.store = new LocalStore(config.node().dataDir());
+        server.setHandler(new GracefulHandler(new NodeHandler(store)));
         server.setStopTimeout(config.http().stopTimeoutSeconds() * 1000L);
         server.setStopAtShutdown(true); // Ctrl+C / docker stop shuts Jetty down cleanly
     }
 
+    /** Cleans up after a crash first, then opens the port: no request can see a half-finished write. */
     public void start() throws Exception {
-        Files.createDirectories(config.node().dataDir());
+        store.recover();
         server.start();
     }
 

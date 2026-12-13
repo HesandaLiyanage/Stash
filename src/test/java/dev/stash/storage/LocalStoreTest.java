@@ -10,7 +10,10 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.MessageDigest;
+import java.util.HexFormat;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Stream;
 
 import static dev.stash.storage.StorageException.Reason.*;
@@ -165,5 +168,111 @@ class LocalStoreTest {
         Files.writeString(root.resolve("notes.txt"), "x");
         assertEquals(List.of("archive", "photos"),
                 store.listBuckets().stream().map(LocalStore.BucketInfo::name).toList());
+    }
+
+    // ---- crash leftovers and recovery ----
+    // A power cut can't be faked in a unit test, so each test builds by hand the files a crash would leave.
+
+    /** The object folder of a key: SHA-256 of the key, like LocalStore names it. */
+    private Path objectDir(String key) throws Exception {
+        byte[] hash = MessageDigest.getInstance("SHA-256").digest(key.getBytes(StandardCharsets.UTF_8));
+        return root.resolve("photos").resolve(HexFormat.of().formatHex(hash));
+    }
+
+    private static String strayDataFile() {
+        return "data-" + UUID.randomUUID();
+    }
+
+    @Test
+    void orphanDataFileIsIgnoredAndRemoved() throws Exception {
+        // Crash after a new data file was written but before the label pointed to it
+        // (or after the label switched but before the old data file was deleted): same files on disk.
+        store.put("photos", "cat.jpg", "image/jpeg", bytes("version 1"));
+        Files.writeString(objectDir("cat.jpg").resolve(strayDataFile()), "version 2, never labelled");
+
+        assertEquals("version 1", read("cat.jpg"));
+        assertEquals(new LocalStore.Recovery(0, 1, 0, 0), store.recover());
+        assertEquals("version 1", read("cat.jpg"));
+        assertEquals(2, filesInBucket().size(), "one meta + one data file: " + filesInBucket());
+    }
+
+    @Test
+    void leftoverTmpLabelIsIgnoredAndRemoved() throws Exception {
+        // Crash while writing a new label, before the rename.
+        store.put("photos", "cat.jpg", "image/jpeg", bytes("hello"));
+        Files.writeString(objectDir("cat.jpg").resolve("meta.tmp-" + UUID.randomUUID()), "half a label");
+
+        assertEquals("hello", read("cat.jpg"));
+        assertEquals(List.of("cat.jpg"), store.listObjects("photos", "").stream().map(ObjectMeta::key).toList());
+        assertEquals(new LocalStore.Recovery(1, 0, 0, 0), store.recover());
+        assertEquals("hello", read("cat.jpg"));
+    }
+
+    @Test
+    void crashedFirstUploadDoesNotBlockDeleteBucket() throws Exception {
+        // Crash during the first upload of a key: a folder with a data file and no label.
+        Path dir = Files.createDirectory(objectDir("cat.jpg"));
+        Files.writeString(dir.resolve(strayDataFile()), "partial");
+
+        assertEquals(NO_SUCH_KEY, reasonOf(() -> store.get("photos", "cat.jpg")));
+        assertEquals(List.of(), store.listObjects("photos", ""));
+        assertEquals(BUCKET_NOT_EMPTY, reasonOf(() -> store.deleteBucket("photos")));
+
+        assertEquals(new LocalStore.Recovery(0, 1, 1, 0), store.recover());
+        store.deleteBucket("photos");
+    }
+
+    @Test
+    void emptyObjectFolderIsRemoved() throws Exception {
+        Files.createDirectory(objectDir("cat.jpg"));
+        assertEquals(new LocalStore.Recovery(0, 0, 1, 0), store.recover());
+        assertFalse(Files.exists(objectDir("cat.jpg")));
+    }
+
+    @Test
+    void corruptLabelIsSkippedByListingAndKeptByRecovery() throws Exception {
+        store.put("photos", "good.txt", "text/plain", bytes("good"));
+        store.put("photos", "bad.txt", "text/plain", bytes("bad"));
+        Files.writeString(objectDir("bad.txt").resolve("meta"), "junk that is not a label");
+
+        assertEquals(List.of("good.txt"), store.listObjects("photos", "").stream().map(ObjectMeta::key).toList());
+        assertThrows(ObjectMeta.CorruptLabelException.class, () -> store.get("photos", "bad.txt"));
+
+        // Without a readable label nobody knows which data file is current, so nothing in that folder is touched.
+        assertEquals(new LocalStore.Recovery(0, 0, 0, 1), store.recover());
+        assertEquals(4, filesInBucket().size(), filesInBucket().toString());
+    }
+
+    @Test
+    void labelWithInvalidUtf8IsCorruptNotFatal() throws Exception {
+        // Bit rot can turn a label into bytes that aren't UTF-8 at all. That must not stop the node from starting.
+        store.put("photos", "good.txt", "text/plain", bytes("good"));
+        store.put("photos", "bad.txt", "text/plain", bytes("bad"));
+        Files.write(objectDir("bad.txt").resolve("meta"), new byte[]{'k', 'e', 'y', '=', (byte) 0xFF, '\n'});
+
+        assertEquals(List.of("good.txt"), store.listObjects("photos", "").stream().map(ObjectMeta::key).toList());
+        assertThrows(ObjectMeta.CorruptLabelException.class, () -> store.get("photos", "bad.txt"));
+        assertEquals(new LocalStore.Recovery(0, 0, 0, 1), store.recover());
+        assertEquals("good", read("good.txt"));
+    }
+
+    @Test
+    void recoveryKeepsHealthyObjectsAndIsIdempotent() throws Exception {
+        store.put("photos", "a.txt", "text/plain", bytes("a"));
+        store.put("photos", "b.txt", "text/plain", bytes("b"));
+        store.put("photos", "b.txt", "text/plain", bytes("b2"));
+        Files.writeString(objectDir("a.txt").resolve(strayDataFile()), "stray");
+
+        assertEquals(new LocalStore.Recovery(0, 1, 0, 0), store.recover());
+        assertEquals(new LocalStore.Recovery(0, 0, 0, 0), store.recover());
+        assertEquals("a", read("a.txt"));
+        assertEquals("b2", read("b.txt"));
+    }
+
+    @Test
+    void recoveryCreatesTheDataFolder() throws Exception {
+        Path fresh = root.resolve("new/deeper/node-data");   // three folders that don't exist yet
+        assertEquals(new LocalStore.Recovery(0, 0, 0, 0), new LocalStore(fresh).recover());
+        assertTrue(Files.isDirectory(fresh));
     }
 }
