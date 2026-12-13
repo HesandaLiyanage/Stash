@@ -41,13 +41,15 @@ public final class S3Error {
                     "The bucket you tried to delete is not empty.", resource);
             case NO_SUCH_KEY -> send(response, callback, status(e), "NoSuchKey",
                     "The specified key does not exist.", resource);
+            case KEY_TOO_LONG -> send(response, callback, status(e), "KeyTooLongError",
+                    "Your key is too long.", resource);
         };
     }
 
     /** HTTP status for a storage failure (HEAD responses carry only the status, no body). */
     public static int status(StorageException e) {
         return switch (e.reason()) {
-            case INVALID_BUCKET_NAME -> HttpStatus.BAD_REQUEST_400;
+            case INVALID_BUCKET_NAME, KEY_TOO_LONG -> HttpStatus.BAD_REQUEST_400;
             case NO_SUCH_BUCKET, NO_SUCH_KEY -> HttpStatus.NOT_FOUND_404;
             case BUCKET_EXISTS, BUCKET_NOT_EMPTY -> HttpStatus.CONFLICT_409;
         };

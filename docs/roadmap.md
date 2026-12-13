@@ -114,15 +114,16 @@ The base everything else stands on. Every later slice reuses this storage code.
 - Done when: every crash state leaves either the old version or the new one, and recovery removes the leftovers.
 
 **A2. Request limits and leak audit**
-- Thin:
-  - PUT checks the bytes received against `Content-Length` (or `x-amz-decoded-content-length` for aws-chunked); short gives `IncompleteBody`;
-  - the key length limit is 1024 bytes (`KeyTooLongError`).
-- Thicken:
-  - `Content-MD5` is checked (`BadDigest`);
-  - trailer checksums (`x-amz-checksum-crc32`/`crc32c`/`sha256`) are checked when sent;
+- A2a, upload integrity (done):
+  - header checks before the body is read: length required (`MissingContentLength` 411), at most 5 GiB (`EntityTooLarge`), `Content-MD5` well formed (`InvalidDigest`), one `x-amz-checksum-*` header or trailer, well formed (`InvalidRequest`);
+  - byte checks while streaming, verdict before the label switch: bytes vs declared length (`IncompleteBody`), `Content-MD5` (`BadDigest`), `x-amz-checksum-crc32`/`crc32c`/`crc64nvme`/`sha1`/`sha256` as header or aws-chunked trailer (`BadDigest`), a hex `x-amz-content-sha256` (`XAmzContentSHA256Mismatch`);
+  - the key length limit is 1024 bytes of UTF-8 (`KeyTooLongError`), for every operation;
+  - a refused upload keeps the old version and leaves no file behind, also when the client hangs up mid-body.
+- A2b, limits and leaks:
   - Jetty limits: header size, idle and request timeouts (slowloris);
-  - a cap on requests running at once;
-  - an audit that every stream is closed on every error path, with tests that disconnect mid-upload and mid-download and then check no file handles or tmp files are left.
+  - a cap on requests running at once (`QoSHandler`, 503 `SlowDown`);
+  - an audit that every stream is closed on every error path, with tests that disconnect mid-upload and mid-download and then check no file handles are left;
+  - client hang-ups logged at INFO, not as server errors.
 - Done when: a hostile or broken client can't make the node store wrong data or leak resources.
 
 **A3. Ways of working**
@@ -254,7 +255,7 @@ The network comes later, so bugs here are storage bugs, not network bugs.
 
 **F1. SigV4**
 - Header auth: canonical request, string-to-sign, HMAC chain, 15 min clock skew, `x-amz-content-sha256`.
-- Streaming chunk signatures (`STREAMING-AWS4-HMAC-SHA256-PAYLOAD`) and trailer checksums (`STREAMING-UNSIGNED-PAYLOAD-TRAILER`).
+- Streaming chunk signatures (`STREAMING-AWS4-HMAC-SHA256-PAYLOAD`) and the trailer signature. (Trailer checksums are already checked since A2a.)
 - Access keys from config/env.
 - `SignatureDoesNotMatch` and `AccessDenied`. Constant-time compare.
 - Tested with the AWS SDK v2 and the `aws` CLI.

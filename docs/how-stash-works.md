@@ -39,11 +39,17 @@ The AWS CLI is just an HTTP client. It knows the S3 rules ("an upload is a `PUT`
 PUT /photos/cat.txt HTTP/1.1
 Host: localhost:9000
 Content-Type: text/plain
-x-amz-content-sha256: STREAMING-UNSIGNED-PAYLOAD-TRAILER
+Content-Length: 6
+Expect: 100-continue
+x-amz-content-sha256: 5891b5b5…            SHA-256 of the body
+x-amz-checksum-crc64nvme: akP7S61aVgc=     CRC64NVME of the body
 Authorization: AWS4-HMAC-SHA256 Credential=x/…, Signature=…
 
-<the bytes of cat.txt, wrapped in "aws-chunked" format>
+<the 6 bytes of cat.txt>
 ```
+
+(This is what CLI 2.34 sends over plain HTTP. Other clients and SDKs may wrap the body in
+"aws-chunked" format and send the checksum *after* the body, as a trailer. Stash takes both.)
 
 Normally it sends this to `s3.amazonaws.com`. Setting `AWS_ENDPOINT_URL=http://localhost:9000`
 makes it send exactly the same request to Stash instead. That is the whole trick.
@@ -96,9 +102,18 @@ which is why any fake key works. (Checking it is the SigV4 slice.)
 ### Stop 6: ObjectActions, the HTTP side of the action
 
 - **In:** the routed request.
-- **Does:** reads what HTTP provides (the `Content-Type`, the body). The AWS CLI wraps the body in
-  "aws-chunked" format, so it unwraps that first (`api/body/AwsChunkedInputStream.java`).
-  Then it calls the store with plain values: `store.put("photos", "cat.txt", "text/plain", bytes)`.
+- **Does:** reads what HTTP provides (the `Content-Type`, the body). Before reading a single body
+  byte, it checks the headers (`api/upload/UploadRequest.java`): is there a length, is it at most
+  5 GiB, are `Content-MD5` and `x-amz-checksum-*` well formed? A refusal here reaches the client
+  while it is still waiting for "100 Continue", so it never sends the body.
+  Then it wraps the body: unwrap aws-chunked if needed, and pass every byte through
+  `api/upload/VerifyingInputStream.java`, which counts them and computes the fingerprints the
+  headers promised. Then it calls the store with plain values:
+  `store.put("photos", "cat.txt", "text/plain", bytes)`.
+- **Why the byte check rides inside the stream:** the bytes arrive while LocalStore writes them, so
+  the verdict can only come at the end. The verifier gives it just before "end of stream": on a
+  mismatch, the read throws instead, LocalStore deletes the new data file and never touches the
+  label. The old version stays, and the client gets `BadDigest` / `IncompleteBody`.
 - **Out:** sends `200 OK` with an `ETag` header (the file's MD5 fingerprint) back to the client.
 - **File:** `api/actions/ObjectActions.java` (and `BucketActions.java` for buckets).
 
@@ -269,11 +284,13 @@ src/main/java/dev/stash/
 │   ├── actions/                   stop 6: BucketActions, ObjectActions, ListPage
 │   ├── xml/Xml.java               escapes text for XML replies
 │   ├── body/                      unwraps aws-chunked uploads
-│   └── error/S3Error.java         builds S3 XML errors
+│   ├── upload/                    upload checks: headers first, then bytes as they stream
+│   └── error/                     S3Error builds XML errors; S3Exception = "fail with this error"
 └── storage/                   the disk side (never sees HTTP)
     ├── LocalStore.java            stop 7: folders, labels, boxes
     ├── ObjectMeta.java            the label's fields
     ├── BucketName.java            bucket name rules
+    ├── ObjectKey.java             key rules (at most 1024 bytes)
     └── StorageException.java      "no such bucket", "no such key", …
 
 deploy/

@@ -4,6 +4,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 
 /**
  * Unwraps an "aws-chunked" upload body back into the plain object bytes.
@@ -18,7 +21,8 @@ import java.nio.charset.StandardCharsets;
  * \r\n
  * </pre>
  *
- * Chunk signatures and trailer checksums are skipped here; checking them belongs to the SigV4 slice.
+ * Chunk signatures are skipped here; checking them belongs to the SigV4 slice. Trailer lines are kept so
+ * the upload checks can read a trailer checksum once the body has ended.
  */
 public final class AwsChunkedInputStream extends InputStream {
 
@@ -30,11 +34,13 @@ public final class AwsChunkedInputStream extends InputStream {
     }
 
     private static final int MAX_LINE = 4096;
+    private static final int MAX_TRAILERS = 16;   // S3 sends one; the cap keeps a hostile body from growing the map
 
     private final InputStream in;
     private long remaining;       // data bytes left in the current chunk
     private boolean firstChunk = true;
     private boolean done;
+    private final Map<String, String> trailers = new HashMap<>();
 
     public AwsChunkedInputStream(InputStream in) {
         this.in = in;
@@ -90,19 +96,28 @@ public final class AwsChunkedInputStream extends InputStream {
         }
         if (size == 0) {
             done = true;
-            skipTrailers();
+            readTrailers();
             return false;
         }
         remaining = size;
         return true;
     }
 
-    /** Trailer lines end with an empty line (or simply the end of the body). */
-    private void skipTrailers() throws IOException {
+    /** A trailer value by lower-case name, or null. Only filled in once read() has returned -1. */
+    public String trailer(String name) {
+        return trailers.get(name);
+    }
+
+    /** Trailer lines are "name:value" and end with an empty line (or simply the end of the body). */
+    private void readTrailers() throws IOException {
         String line;
-        do {
-            line = readLineOrNull();
-        } while (line != null && !line.isEmpty());
+        while ((line = readLineOrNull()) != null && !line.isEmpty()) {
+            int colon = line.indexOf(':');
+            if (colon <= 0 || trailers.size() >= MAX_TRAILERS) {
+                throw new ChunkFormatException("Bad trailer line");
+            }
+            trailers.put(line.substring(0, colon).trim().toLowerCase(Locale.ROOT), line.substring(colon + 1).trim());
+        }
     }
 
     private String readLine() throws IOException {

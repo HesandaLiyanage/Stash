@@ -338,6 +338,7 @@ public final class LocalStore {
     }
 
     private Path objectDir(String bucket, String key) {
+        ObjectKey.validate(key);
         byte[] hash = digest("SHA-256").digest(key.getBytes(StandardCharsets.UTF_8));
         return bucketDir(bucket).resolve(HexFormat.of().formatHex(hash));
     }
