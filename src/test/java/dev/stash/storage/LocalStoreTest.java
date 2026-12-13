@@ -244,6 +244,19 @@ class LocalStoreTest {
     }
 
     @Test
+    void labelWithInvalidUtf8IsCorruptNotFatal() throws Exception {
+        // Bit rot can turn a label into bytes that aren't UTF-8 at all. That must not stop the node from starting.
+        store.put("photos", "good.txt", "text/plain", bytes("good"));
+        store.put("photos", "bad.txt", "text/plain", bytes("bad"));
+        Files.write(objectDir("bad.txt").resolve("meta"), new byte[]{'k', 'e', 'y', '=', (byte) 0xFF, '\n'});
+
+        assertEquals(List.of("good.txt"), store.listObjects("photos", "").stream().map(ObjectMeta::key).toList());
+        assertThrows(ObjectMeta.CorruptLabelException.class, () -> store.get("photos", "bad.txt"));
+        assertEquals(new LocalStore.Recovery(0, 0, 0, 1), store.recover());
+        assertEquals("good", read("good.txt"));
+    }
+
+    @Test
     void recoveryKeepsHealthyObjectsAndIsIdempotent() throws Exception {
         store.put("photos", "a.txt", "text/plain", bytes("a"));
         store.put("photos", "b.txt", "text/plain", bytes("b"));
@@ -258,7 +271,7 @@ class LocalStoreTest {
 
     @Test
     void recoveryCreatesTheDataFolder() throws Exception {
-        Path fresh = root.resolve("new/node-data");
+        Path fresh = root.resolve("new/deeper/node-data");   // three folders that don't exist yet
         assertEquals(new LocalStore.Recovery(0, 0, 0, 0), new LocalStore(fresh).recover());
         assertTrue(Files.isDirectory(fresh));
     }

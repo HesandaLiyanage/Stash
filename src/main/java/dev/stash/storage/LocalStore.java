@@ -258,11 +258,7 @@ public final class LocalStore {
      * read is left untouched. Removals are not synced: if a crash undoes one, the next start removes it again.
      */
     public Recovery recover() throws IOException {
-        Files.createDirectories(root);
-        Path parent = root.toAbsolutePath().getParent();
-        if (parent != null) {
-            fsyncDir(parent);   // a data folder created on first start survives a crash
-        }
+        createDurably(root);
         int tmpLabels = 0, orphans = 0, emptyFolders = 0, corrupt = 0;
         for (Path bucket : subfolders(root)) {
             if (!BucketName.isValid(bucket.getFileName().toString())) {
@@ -305,6 +301,21 @@ public final class LocalStore {
         LOG.info("recovery: removed {} tmp labels, {} orphan data files, {} empty folders; kept {} unreadable labels",
                 tmpLabels, orphans, emptyFolders, corrupt);
         return result;
+    }
+
+    /**
+     * Creates the folder and any missing parents, then syncs the parent of each folder it created, so every new
+     * name (not only the last one) survives a crash. Folders that already existed are left as they are.
+     */
+    private static void createDurably(Path dir) throws IOException {
+        List<Path> missing = new ArrayList<>();
+        for (Path p = dir.toAbsolutePath(); p != null && !Files.isDirectory(p); p = p.getParent()) {
+            missing.add(p);
+        }
+        Files.createDirectories(dir);
+        for (Path created : missing) {
+            fsyncDir(created.getParent());
+        }
     }
 
     private static List<Path> subfolders(Path dir) throws IOException {

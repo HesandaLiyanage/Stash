@@ -3,6 +3,7 @@ package dev.stash.storage;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
+import java.nio.charset.CharacterCodingException;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.util.Properties;
@@ -42,6 +43,9 @@ public record ObjectMeta(String key, long size, String etag, String contentType,
                     required(p, "dataFile"));
         } catch (IllegalArgumentException | DateTimeException e) {   // includes NumberFormatException
             throw new CorruptLabelException(e.getMessage());
+        } catch (CharacterCodingException e) {
+            // Bytes that aren't UTF-8 (bit rot). Other IOExceptions are real disk errors and pass through.
+            throw new CorruptLabelException("not valid UTF-8");
         }
     }
 
