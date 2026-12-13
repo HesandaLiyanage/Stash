@@ -1,0 +1,316 @@
+# Stash roadmap
+
+The whole path from today's single-node S3 server to the finished distributed store.
+No deadlines: we build each slice until it is correct, safe and explained, then ship it.
+
+Sources: `1-stash.md` (design), `agent-brief-stash.md` (rules), the 10 Dec status doc, and our talks.
+Where they disagree, the newest decision wins and is logged in `docs/hld.md` → Decisions.
+
+---
+
+## 1. Where we are
+
+**Done (single node):** Jetty 12 on virtual threads, yaml config, Docker Compose with 6 nodes + HAProxy,
+S3 routing, S3 XML errors, local disk storage (new data file + atomic `meta` rename + striped locks),
+aws-chunked bodies, CreateBucket, DeleteBucket, ListBuckets, PutObject, GetObject, HeadObject,
+DeleteObject, ListObjectsV2, step-by-step logs, `docs/how-stash-works.md`.
+
+**Not done:** everything distributed (erasure, cluster, coordinator, quorums, healing),
+SigV4, multipart, ranged GET, and all the proof (chaos, compatibility, benchmark).
+
+**Gaps found in the done part** (fixed in Phase A):
+
+| Gap | Risk |
+|---|---|
+| No fsync of folders after rename, mkdir or delete | Power loss can undo a write the client was told succeeded |
+| Crash leftovers (`meta.tmp-*`, data files no label points to) are never cleaned | Disk slowly fills with garbage |
+| PUT doesn't check the byte count against `Content-Length` / `x-amz-decoded-content-length` | A cut-off upload could be stored as a complete object |
+| `Content-MD5` header is ignored | A corrupted upload is accepted |
+| aws-chunked chunk signatures and trailer checksums are skipped, not checked | Tampered or corrupted chunks are accepted |
+| No key length limit (S3: 1024 bytes) | Huge keys in memory, logs and labels |
+| ListObjects loads every label of the bucket into memory | Memory grows with bucket size |
+| Delete removes files at once | Breaks once healing exists: deleted objects come back (needs tombstones) |
+| `/health` always says OK | HAProxy sends traffic to a node that can't do its job |
+
+---
+
+## 2. The rules every slice must keep
+
+These are the distributed-systems rules. A slice that breaks one is not done.
+
+**Atomic (all or nothing)**
+- An object is visible only after it is committed on at least the write quorum (5 of 6). Never half-visible.
+- Every write goes tmp file → fsync file → atomic rename → fsync folder.
+- A failed write cleans up after itself. Anything a crash leaves behind is cleaned up by recovery or the scanner.
+
+**Durable**
+- Never reply "saved" before the bytes and the label are fsynced on enough nodes.
+
+**Correct bytes**
+- Every shard block carries a CRC32C. Every read checks it. Bytes that fail a check are never sent to a client.
+- The ETag is checked end to end (MD5 of what the client sent).
+
+**Consistent**
+- Every write gets a version id (time + random UUID). The newest version that enough nodes hold wins.
+- Deletes write a tombstone version; they don't just remove files.
+- Concurrent writes to one key through two coordinators: the later version id wins. This is not linearizable, and the README says so.
+
+**Bounded (no memory leaks, no runaway work)**
+- Never hold a whole object in memory. Stream in 1 MiB blocks, reusing buffers.
+- Every stream, file and HTTP body is closed on every path, including errors and client disconnects.
+- Every queue, pool and wait has a limit: request size, key length, header size, timeouts, repair queue, and how many requests run at once.
+
+**Safe (security)**
+- Treat everything from a client as hostile: validate names, sizes and encodings. Escape what goes into XML and logs.
+- Keys never become file paths (they are hashed). Bucket names are validated.
+- The internal node-to-node API is authenticated with a shared secret and is not reachable through HAProxy.
+- Secrets come from env vars or config files that are not in git. Compare signatures in constant time.
+- Error messages never leak stack traces or file paths.
+
+**Retry-safe**
+- Internal calls can be retried: writing the same shard version twice, or committing or deleting twice, must not do harm.
+- HAProxy retries failed connects only, never a request that may have been half sent.
+
+**Observable**
+- Every step logs one readable line, and important counts become metrics (shards healed, degraded reads, quorum failures).
+
+---
+
+## 3. How to thicken a slice
+
+Each slice starts thin (happy path) and is only finished after the checklist below.
+We go through it at the plan step (what applies) and at review (what was done).
+
+| Layer | Questions |
+|---|---|
+| **Correct** | Does it match S3 behaviour (status codes, XML, headers)? Checked against the AWS docs and the real `aws` CLI? |
+| **Reliable** | What happens if a node dies before, during, after? If the process crashes at each line that touches disk? If the client disconnects? If a retry arrives twice? |
+| **Accurate** | Are sizes, checksums and versions checked, not trusted? |
+| **Efficient** | Streaming? Buffers reused? Calls to the 6 nodes in parallel? Any per-request work that grows with bucket size? |
+| **Secure** | Which input crosses a trust boundary here? Is it validated and bounded? Is anything leaked in errors or logs? |
+| **Clean** | What does this slice leave behind on failure, and who removes it? |
+| **Observable** | Log lines for each step; metrics for counts that matter. |
+| **Tested** | Unit tests, then failure tests (crash states, dead nodes, bad bytes), then the real `aws` CLI. Tests first. |
+| **Documented** | Decision one-liners in `hld.md`, the slice's LLD notes, `how-stash-works.md` updated, `PROGRESS.md` entry. |
+| **Explainable** | Can you explain every line and why? For the core parts (quorums, commit, erasure layout, healing) you co-write the code. |
+
+---
+
+## 4. The path
+
+Each phase builds on the one before. Slices inside a phase are done in order.
+"Thicken" lists the extra work that makes a slice reliable, accurate, efficient and safe.
+
+### Phase A — Make the single node solid
+
+The base everything else stands on. Every later slice reuses this storage code.
+
+**A1. Durability and crash recovery**
+- Thin: fsync the folder after the `meta` rename, after creating object and bucket folders, and after deletes.
+- Thicken:
+  - a startup recovery scan that removes `meta.tmp-*` and data files no label points to (only ones older than a grace period, so live uploads are safe);
+  - crash-state tests for every point between "data written" and "label renamed";
+  - a check that folder fsync works on Linux (Docker) and macOS (tests).
+- Done when: every crash state leaves either the old version or the new one, and recovery removes the leftovers.
+
+**A2. Request limits and leak audit**
+- Thin:
+  - PUT checks the bytes received against `Content-Length` (or `x-amz-decoded-content-length` for aws-chunked); short gives `IncompleteBody`;
+  - the key length limit is 1024 bytes (`KeyTooLongError`).
+- Thicken:
+  - `Content-MD5` is checked (`BadDigest`);
+  - trailer checksums (`x-amz-checksum-crc32`/`crc32c`/`sha256`) are checked when sent;
+  - Jetty limits: header size, idle and request timeouts (slowloris);
+  - a cap on requests running at once;
+  - an audit that every stream is closed on every error path, with tests that disconnect mid-upload and mid-download and then check no file handles or tmp files are left.
+- Done when: a hostile or broken client can't make the node store wrong data or leak resources.
+
+**A3. Ways of working**
+- `docs/hld.md` (components, flows, failure model, Decisions section), `PROGRESS.md`, `docs/lld/` per module.
+- Conventional commits (`feat(storage): …`).
+- GitHub Actions running `mvn test` on every PR.
+
+**A4. Small S3 gaps**
+- HeadBucket.
+- User metadata (`x-amz-meta-*`) stored and returned.
+- `Content-Type`, `Cache-Control` and similar headers kept.
+
+### Phase B — Erasure coding and checksums, on one node
+
+Build and prove the hard storage logic with 6 local folders standing in for 6 nodes.
+The network comes later, so bugs here are storage bugs, not network bugs.
+
+**B1. Erasure codec**
+- Thin: Reed-Solomon 4+2 with Backblaze JavaReedSolomon (MIT); check its current API and how to get it, rather than assuming. Encode one 1 MiB block into 4 data + 2 parity pieces of 256 KiB; decode from any 4.
+- Thicken:
+  - streaming over a whole object with reused buffers;
+  - a last block shorter than 1 MiB (padding, real length recorded);
+  - an empty object;
+  - tests for all 15 ways to lose 2 pieces, a clear error when 3 are lost, and random round trips.
+
+**B2. Shard file format and CRC32C**
+- Thin: a byte layout written down in `docs/lld/erasure.md`. A header (magic, format version, k, m, block size, shard index), then for each block a CRC32C and the shard bytes.
+- Thicken:
+  - reads check the CRC per block, so a bad block is found without reading the whole file;
+  - a format version so the layout can change later;
+  - tests that flip bits and cut files short.
+
+**B3. Label format v2 (`meta.json`)**
+- Fields: format version, version id, size, ETag, content type, user metadata, modified time, erasure (k, m, block size, this node's shard index, the node order), parts list, a tombstone flag.
+- Thicken: unknown fields are rejected or kept as the design says; tests for reading old labels (or a clear migration decision).
+
+**B4. ErasureStore over 6 local folders**
+- Thin:
+  - PUT streams blocks → 6 shard writers (tmp files) → commit all;
+  - GET reads 4 data shards, checks CRCs, and decodes with parity when one is missing or bad.
+- Thicken:
+  - a `ShardStore` interface, with a local version now and a remote one in Phase C. The same coordinator code works for both;
+  - parallel shard writes;
+  - a bit-rot test (flip a byte in one shard: GET still returns the right bytes and logs the bad shard);
+  - 2 folders deleted: GET still works.
+- Done when: the single node stores every object as 6 checksummed shards and survives losing any 2 folders.
+
+### Phase C — The cluster
+
+**C1. Membership and placement**
+- Static list of 6 nodes in config (id + internal address).
+- Placement: node order rotated by `hash(bucket/key)`, so parity doesn't always sit on the same nodes.
+- Thicken: config validation (6 unique nodes, this node in the list); tests that placement is stable and evenly spread.
+
+**C2. Internal shard API**
+- Thin:
+  - `PUT /internal/shard` streams into a tmp file;
+  - `POST /internal/commit`;
+  - `GET /internal/shard` (whole shard or a block range);
+  - `GET /internal/meta`, `GET /internal/list`, `DELETE`.
+  - Clients use `java.net.http.HttpClient` with streamed bodies.
+- Thicken:
+  - a separate port that is not in HAProxy;
+  - an HMAC signature on every call with a shared secret and timestamp (replay window);
+  - connect and per-read timeouts;
+  - every call can be retried (keyed by version id);
+  - response bodies always fully read or closed (leak rule);
+  - a "recently failed" mark per peer so a dead node doesn't cost a timeout on every request.
+
+**C3. Real health**
+- `/health` means "this node can coordinate": its disk is writable and it can reach at least 5 nodes.
+- HAProxy uses it to send requests only to nodes that can coordinate.
+
+### Phase D — The coordinator (the core; co-written)
+
+**D1. PUT with write quorum**
+- Thin: new version id → stream blocks → encode → send shard i to node i in parallel → each node writes a tmp file → when 5 confirm, send commit → when 5 have committed, reply 200 with the ETag.
+- Thicken:
+  - fewer than 5 means abort and delete the tmp files, then 503;
+  - backpressure, so the slowest node sets the pace and nothing piles up in memory;
+  - checks on `Content-Length` and MD5;
+  - what happens if the coordinator dies mid-write (orphan tmp files are removed by age; a version committed on fewer than 4 nodes is never visible);
+  - a failure test for each row of the failure table in `hld.md`.
+
+**D2. GET / HEAD with read quorum and degraded reads**
+- Thin:
+  - read labels from all nodes in parallel;
+  - pick the newest version held by at least 4;
+  - stream the 4 data shards; if one is missing or fails its CRC, fetch parity and decode.
+- Thicken:
+  - read ahead a few blocks for speed;
+  - hedged reads (if a node is slow, ask parity instead);
+  - every bad shard reported for healing;
+  - client disconnect closes all shard streams;
+  - tests with 1 or 2 nodes down and with bit rot.
+
+**D3. DELETE with tombstones**
+- A delete writes a tombstone version to the quorum; reads that see it as newest return 404.
+- Deleting twice is fine.
+- Tombstones are removed by the scanner after a grace period.
+
+**D4. Buckets across the cluster**
+- Create, delete, head and list buckets on all nodes with quorum.
+- DeleteBucket fails if any node still holds a live object.
+- Thicken: half-created buckets (created on 3 nodes) are fixed by retry or the scanner.
+
+**D5. Merged listing**
+- Each node lists its labels from the marker with a limit. The coordinator merges the sorted streams, applies the version quorum and tombstones, and reuses `ListPage`.
+- Thicken: no full-bucket load in memory; tests that the listing matches single-node behaviour with 2 nodes down.
+
+**D6. Consistency write-up**
+- In `hld.md`: what is guaranteed (reads survive 2 node failures, writes survive 1, acknowledged writes are never lost), what isn't (linearizable writes to one key), and why.
+- Stretch: a namespace lock per key.
+
+### Phase E — Healing
+
+**E1. Heal-on-read**
+- After a degraded read, a bounded queue (no duplicates) rebuilds the missing or bad shard and writes it back.
+- Thicken: never overwrite a newer version (compare version ids); metrics for shards healed.
+
+**E2. Background scanner**
+- Slowly walks every object: compares versions across nodes, rebuilds missing shards, checks CRCs (scrub), removes old versions, tombstones past their grace period, orphan tmp files and abandoned uploads.
+- Thicken: rate limit; never touches versions younger than the grace period, so it can't fight live writes; survives restart.
+
+**E3. Node comes back**
+- A node that was down catches up through the scanner. Test: stop a node, write 100 objects, start it, wait, check all its shards are back.
+
+### Phase F — The rest of S3
+
+**F1. SigV4**
+- Header auth: canonical request, string-to-sign, HMAC chain, 15 min clock skew, `x-amz-content-sha256`.
+- Streaming chunk signatures (`STREAMING-AWS4-HMAC-SHA256-PAYLOAD`) and trailer checksums (`STREAMING-UNSIGNED-PAYLOAD-TRAILER`).
+- Access keys from config/env.
+- `SignatureDoesNotMatch` and `AccessDenied`. Constant-time compare.
+- Tested with the AWS SDK v2 and the `aws` CLI.
+
+**F2. Ranged GET**
+- `Range: bytes=a-b` → 206 + `Content-Range`. Only the needed blocks are read. `InvalidRange` for bad ranges.
+
+**F3. Multipart upload**
+- Create, UploadPart, Complete, Abort (ListParts if needed).
+- Each part is erasure-coded. Complete writes one label listing the parts.
+- ETag is `md5(md5s)-N`. Ranged GET works across parts.
+- The scanner cleans up abandoned uploads.
+- Needed because the `aws` CLI switches to multipart above 8 MB.
+
+**F4. Undecided extras** (decide later)
+- Configurable k+m (4+2, 3+3, 8+4) with quorums derived from it.
+- Small-object packing into ~64 MB segments with an index and compaction (links to the Apache James compaction work).
+
+### Phase G — Proof
+
+**G1. Integration suite**
+- AWS SDK v2 tests against the 6-node Compose cluster: every supported operation, healthy and with nodes stopped.
+
+**G2. Compatibility**
+- `aws` CLI script, rclone, a subset of Ceph `s3-tests` → `results/compat.md` with pass rates.
+
+**G3. Chaos**
+- Harness with a seeded fault schedule:
+  - `kill -9` during PUT;
+  - `docker pause`;
+  - Toxiproxy latency and partitions;
+  - disk full;
+  - bit rot in shard files.
+- Checker: every acknowledged write reads back with the right SHA-256, no acknowledged write is lost, and no deleted object comes back. 503s are allowed; data loss is not.
+- Result: `results/chaos.md` with the seed, commands and hardware.
+
+**G4. Benchmark**
+- MinIO `warp` put, get and mixed. Throughput and p50/p99 with the cluster healthy, 1 node down and 2 nodes down. Same run against MinIO on the same hardware.
+- Result: `results/bench.md`.
+
+**G5. Metrics** (stretch)
+- Micrometer + Prometheus + Grafana.
+
+**G6. Apache James on Stash** (stretch)
+- James's S3 blob store pointed at Stash.
+
+### Phase H — Ship
+
+- `how-stash-works.md` updated for the cluster.
+- README: pitch, diagram, run-in-1-minute, supported S3 subset, results tables, limitations (HAProxy is a single point of failure, writes to one key are not linearizable).
+- Blog post. CV bullets with measured numbers only (`[X]` until a committed command produced it). Interview quiz.
+
+---
+
+## 5. Out of scope
+
+Object versioning as an S3 feature, IAM and bucket policies, encryption, lifecycle rules, presigned URLs,
+adding or removing nodes (rebalancing), more than one erasure set, cross-region replication, TLS
+(the README will say to put it behind a TLS proxy).
