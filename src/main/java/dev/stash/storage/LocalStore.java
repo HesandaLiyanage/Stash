@@ -80,6 +80,7 @@ public final class LocalStore {
         BucketName.validate(bucket);
         try {
             Files.createDirectory(root.resolve(bucket));
+            fsyncDir(root);   // the new name "photos/" is on disk before we say "created"
             LOG.info("   created folder {}/", bucket);
         } catch (FileAlreadyExistsException e) {
             throw new StorageException(BUCKET_EXISTS, "Bucket already exists: " + bucket);
@@ -90,6 +91,7 @@ public final class LocalStore {
         Path dir = bucketDir(bucket);
         try {
             Files.delete(dir);
+            fsyncDir(root);
             LOG.info("   removed folder {}/", bucket);
         } catch (DirectoryNotEmptyException e) {
             throw new StorageException(BUCKET_NOT_EMPTY, "The bucket you tried to delete is not empty: " + bucket);
@@ -127,7 +129,13 @@ public final class LocalStore {
         int labels = 0;
         try (DirectoryStream<Path> objects = Files.newDirectoryStream(dir)) {
             for (Path objectDir : objects) {
-                ObjectMeta meta = readMeta(objectDir);   // null: first upload still writing, or just deleted
+                ObjectMeta meta;
+                try {
+                    meta = readMeta(objectDir);   // null: first upload still writing, or just deleted
+                } catch (ObjectMeta.CorruptLabelException e) {
+                    LOG.warn("   skipped {}: {}", show(objectDir), e.getMessage());   // one bad label must not hide the rest
+                    continue;
+                }
                 if (meta != null) {
                     labels++;
                     if (meta.key().startsWith(prefix)) {
@@ -160,6 +168,7 @@ public final class LocalStore {
         try (FileOutputStream file = openNew(dir, data)) {
             size = body.transferTo(new DigestOutputStream(file, md5));
             file.getFD().sync();   // bytes are on the disk, not only in the OS cache
+            fsyncDir(dir);         // and so is the name "data-..." in the folder
         } catch (IOException | RuntimeException e) {
             Files.deleteIfExists(data);
             deleteIfEmpty(dir);   // a failed first upload must not leave a folder that blocks DeleteBucket
@@ -170,7 +179,9 @@ public final class LocalStore {
         ObjectMeta meta = new ObjectMeta(key, size, etag, contentType,
                 Instant.now().truncatedTo(ChronoUnit.SECONDS), dataFile);
 
-        // 2. Switch the label to the new data file, then remove the old data file.
+        // 2. Switch the label to the new data file, then remove the old data file. writeMeta has synced the
+        //    rename before the delete, so the label on disk can never point to a deleted file.
+        //    The delete itself is not synced: if a crash undoes it, recovery removes the file again.
         ReentrantLock lock = lockFor(dir);
         lock.lock();
         try {
@@ -223,11 +234,84 @@ public final class LocalStore {
                 return;
             }
             Files.delete(dir.resolve(META));                   // the object is gone from this moment
+            fsyncDir(dir);                                     // ... also after a crash, before we say "deleted"
             Files.deleteIfExists(dir.resolve(meta.dataFile()));
             LOG.info("   removed {} and {}", show(dir.resolve(META)), show(meta.dataFile()));
             deleteIfEmpty(dir);   // not empty = a concurrent upload of the same key is writing; leave it the folder
         } finally {
             lock.unlock();
+        }
+    }
+
+    // ---- crash recovery ----
+
+    /** What {@link #recover()} cleaned up. */
+    public record Recovery(int tmpLabels, int orphanDataFiles, int emptyFolders, int corruptLabels) {
+    }
+
+    /**
+     * Creates the data folder if needed and removes what a crash can leave behind: half-written labels
+     * ("meta.tmp-..."), data files no label points to, and empty object folders.
+     *
+     * <p>Must run before the node serves requests: it takes no locks and assumes no upload is in progress.
+     * It only removes files no label points to, so it never deletes an object. A folder whose label can't be
+     * read is left untouched. Removals are not synced: if a crash undoes one, the next start removes it again.
+     */
+    public Recovery recover() throws IOException {
+        Files.createDirectories(root);
+        Path parent = root.toAbsolutePath().getParent();
+        if (parent != null) {
+            fsyncDir(parent);   // a data folder created on first start survives a crash
+        }
+        int tmpLabels = 0, orphans = 0, emptyFolders = 0, corrupt = 0;
+        for (Path bucket : subfolders(root)) {
+            if (!BucketName.isValid(bucket.getFileName().toString())) {
+                continue;   // not ours (".Trash" and the like)
+            }
+            for (Path dir : subfolders(bucket)) {
+                ObjectMeta meta;
+                try {
+                    meta = readMeta(dir);
+                } catch (ObjectMeta.CorruptLabelException e) {
+                    LOG.warn("recovery: kept {} untouched: {}", show(dir), e.getMessage());
+                    corrupt++;
+                    continue;
+                }
+                List<Path> files;
+                try (var listing = Files.list(dir)) {
+                    files = listing.toList();
+                }
+                for (Path file : files) {
+                    String name = file.getFileName().toString();
+                    if (name.startsWith(META + ".tmp-")) {
+                        Files.delete(file);
+                        tmpLabels++;
+                    } else if (name.startsWith("data-") && (meta == null || !name.equals(meta.dataFile()))) {
+                        Files.delete(file);
+                        orphans++;
+                    } else if (!name.equals(META) && !name.startsWith("data-")) {
+                        LOG.warn("recovery: kept unknown file {}", show(file));
+                    }
+                }
+                try {
+                    Files.delete(dir);   // only succeeds if nothing is left in it
+                    emptyFolders++;
+                } catch (DirectoryNotEmptyException e) {
+                    // holds a live object
+                }
+            }
+        }
+        Recovery result = new Recovery(tmpLabels, orphans, emptyFolders, corrupt);
+        LOG.info("recovery: removed {} tmp labels, {} orphan data files, {} empty folders; kept {} unreadable labels",
+                tmpLabels, orphans, emptyFolders, corrupt);
+        return result;
+    }
+
+    private static List<Path> subfolders(Path dir) throws IOException {
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir, Files::isDirectory)) {
+            List<Path> folders = new ArrayList<>();
+            stream.forEach(folders::add);
+            return folders;
         }
     }
 
@@ -247,10 +331,15 @@ public final class LocalStore {
         return bucketDir(bucket).resolve(HexFormat.of().formatHex(hash));
     }
 
-    /** Creates the object folder if needed; retries once if a concurrent delete removed the empty folder. */
+    /**
+     * Creates the object folder if needed; retries once if a concurrent delete removed the empty folder.
+     * The bucket folder is synced every time: a folder that already exists may have just been created by a
+     * concurrent upload that hasn't synced it yet, and there is no way to tell.
+     */
     private static FileOutputStream openNew(Path dir, Path data) throws IOException {
         for (int attempt = 0; ; attempt++) {
             Files.createDirectories(dir);
+            fsyncDir(dir.getParent());
             try {
                 return new FileOutputStream(Files.createFile(data).toFile());
             } catch (NoSuchFileException e) {
@@ -258,6 +347,17 @@ public final class LocalStore {
                     throw e;
                 }
             }
+        }
+    }
+
+    /**
+     * Makes the folder's list of names durable: created, renamed and deleted entries. fsync on a file only
+     * covers the file's bytes, not its name in the folder.
+     * (On macOS fsync does not flush the drive's own cache; Linux, where nodes run, is the target.)
+     */
+    private static void fsyncDir(Path dir) throws IOException {
+        try (FileChannel channel = FileChannel.open(dir, StandardOpenOption.READ)) {
+            channel.force(true);
         }
     }
 
@@ -286,7 +386,7 @@ public final class LocalStore {
         }
     }
 
-    /** Writes the label to a temp file, syncs it, then renames it over "meta" in one atomic step. */
+    /** Writes the label to a temp file, syncs it, renames it over "meta" in one atomic step, then syncs the folder. */
     private static void writeMeta(Path dir, ObjectMeta meta) throws IOException {
         Path tmp = dir.resolve(META + ".tmp-" + UUID.randomUUID());
         try {
@@ -297,6 +397,7 @@ public final class LocalStore {
                 channel.force(true);
             }
             Files.move(tmp, dir.resolve(META), StandardCopyOption.ATOMIC_MOVE);
+            fsyncDir(dir);   // the rename is on disk: from here the new version survives a crash
         } catch (IOException | RuntimeException e) {
             Files.deleteIfExists(tmp);
             throw e;

@@ -139,12 +139,28 @@ The last line, `dataFile=`, is the link between the label and the box.
 outside its bucket.
 
 **The rule for saving:**
-1. Write the bytes into a **new** box with a random name.
-2. Replace the label in one step (an atomic rename) so it points to the new box.
+1. Write the bytes into a **new** box with a random name. Sync the box, then sync the folder.
+2. Replace the label in one step (an atomic rename) so it points to the new box. Sync the folder.
 3. Delete the old box.
+4. Only now reply "saved".
 
 The file "changes" only at step 2, and that step cannot be half-done. So a reader always gets
 the complete old version or the complete new one, and a crash can at worst leave an unused box behind.
+
+**Why sync the folder too?** The OS changes files and folders in RAM first and writes them to the disk
+later, in any order. Syncing a file saves its bytes; syncing its folder saves the folder's list of names
+(created, renamed, deleted). Without the folder sync, a power cut after "saved" could undo the rename
+but keep the delete, leaving a label that points to a box that is gone. With it, the disk always has
+either the old label and old box, or the new label and new box. Deletes and new buckets are synced the
+same way before the reply.
+
+**Recovery at startup.** Before a node opens its port, it walks its data folder and removes what a crash
+can leave behind: half-written labels (`meta.tmp-…`), boxes no label points to, and empty object folders.
+It never touches a box a label points to, and leaves a folder alone if its label can't be read. It logs:
+
+```
+recovery: removed 1 tmp labels, 2 orphan data files, 1 empty folders; kept 0 unreadable labels
+```
 
 ## 5. The download trip: `aws s3 cp s3://photos/cat.txt -`
 

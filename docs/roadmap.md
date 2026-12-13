@@ -108,9 +108,9 @@ The base everything else stands on. Every later slice reuses this storage code.
 **A1. Durability and crash recovery**
 - Thin: fsync the folder after the `meta` rename, after creating object and bucket folders, and after deletes.
 - Thicken:
-  - a startup recovery scan that removes `meta.tmp-*` and data files no label points to (only ones older than a grace period, so live uploads are safe);
+  - a startup recovery scan that removes `meta.tmp-*`, data files no label points to, and empty folders. It runs before the port opens, so no upload is live and no grace period is needed; the phase E scanner will need one;
   - crash-state tests for every point between "data written" and "label renamed";
-  - a check that folder fsync works on Linux (Docker) and macOS (tests).
+  - a check that folder fsync works on Linux (Docker) and macOS (tests). On macOS, fsync doesn't flush the drive's own cache (`F_FULLFSYNC` would). Linux is the target.
 - Done when: every crash state leaves either the old version or the new one, and recovery removes the leftovers.
 
 **A2. Request limits and leak audit**
