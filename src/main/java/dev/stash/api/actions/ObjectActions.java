@@ -1,7 +1,7 @@
 package dev.stash.api.actions;
 
-import dev.stash.api.body.AwsChunkedInputStream;
 import dev.stash.api.routing.S3Request;
+import dev.stash.api.upload.UploadRequest;
 import dev.stash.storage.LocalStore;
 import dev.stash.storage.ObjectMeta;
 import org.eclipse.jetty.http.HttpFields;
@@ -36,10 +36,9 @@ public final class ObjectActions {
     /** PUT /bucket/key */
     public void put(S3Request s3, Request request, Response response, Callback callback) throws IOException {
         HttpFields headers = request.getHeaders();
-        InputStream body = Content.Source.asInputStream(request);
-        if (AwsChunkedInputStream.isAwsChunked(headers.get(HttpHeader.CONTENT_ENCODING), headers.get("x-amz-content-sha256"))) {
-            body = new AwsChunkedInputStream(body);
-        }
+        // Header checks first: a refused upload is answered before the client sends its body.
+        UploadRequest upload = UploadRequest.from(headers);
+        InputStream body = upload.body(Content.Source.asInputStream(request));
         String contentType = headers.get(HttpHeader.CONTENT_TYPE);
 
         ObjectMeta meta = store.put(s3.bucket(), s3.key(),

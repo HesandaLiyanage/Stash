@@ -8,12 +8,18 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.Socket;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.concurrent.Flow;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -220,5 +226,137 @@ class NodeTest {
         assertEquals(400, badMax.statusCode());
         assertTrue(badMax.body().contains("<Code>InvalidArgument</Code>"), badMax.body());
         assertEquals(400, get("/photos?list-type=2&continuation-token=%25%25").statusCode());
+    }
+
+    // ---- upload integrity: every refused upload keeps the old version and leaves no stray file ----
+
+    /** Uploads "hello" to /photos/cat.txt, so each test can check that a refused upload did not touch it. */
+    private void putFirstVersion() throws Exception {
+        put("/photos", "");
+        assertEquals(200, put("/photos/cat.txt", "hello").statusCode());
+    }
+
+    private void assertFirstVersionIntact() throws Exception {
+        assertEquals("hello", get("/photos/cat.txt").body());
+        assertEquals(1, dataFiles(), "only the first version's data file may exist");
+    }
+
+    private long dataFiles() throws Exception {
+        try (Stream<Path> files = Files.walk(tmp.resolve("data/photos"))) {
+            return files.filter(f -> f.getFileName().toString().startsWith("data-")).count();
+        }
+    }
+
+    private static void assertS3Error(HttpResponse<String> response, int status, String code) {
+        assertEquals(status, response.statusCode(), response.body());
+        assertTrue(response.body().contains("<Code>" + code + "</Code>"), response.body());
+    }
+
+    @Test
+    void wrongContentMd5IsRefused() throws Exception {
+        putFirstVersion();
+        // base64 MD5 of "hello", sent with a different body
+        assertS3Error(put("/photos/cat.txt", "hellO", "Content-MD5", "XUFAKrxLKna5cZ2REBfFkg=="), 400, "BadDigest");
+        assertS3Error(put("/photos/cat.txt", "hellO", "Content-MD5", "nope"), 400, "InvalidDigest");
+        assertFirstVersionIntact();
+        assertEquals(200, put("/photos/cat.txt", "hello", "Content-MD5", "XUFAKrxLKna5cZ2REBfFkg==").statusCode());
+    }
+
+    @Test
+    void wrongChecksumIsRefused() throws Exception {
+        putFirstVersion();
+        assertS3Error(put("/photos/cat.txt", "hellO", "x-amz-checksum-crc64nvme", "akP7S61aVgc="), 400, "BadDigest");
+        assertS3Error(put("/photos/cat.txt", "hellO",
+                "x-amz-content-sha256", "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"),
+                400, "XAmzContentSHA256Mismatch");
+        assertFirstVersionIntact();
+    }
+
+    @Test
+    void wrongTrailerChecksumIsRefused() throws Exception {
+        putFirstVersion();
+        HttpResponse<String> response = put("/photos/cat.txt",
+                "b\r\nhellO world\r\n0\r\nx-amz-checksum-crc32:DUoRhQ==\r\n\r\n",
+                "Content-Encoding", "aws-chunked",
+                "x-amz-content-sha256", "STREAMING-UNSIGNED-PAYLOAD-TRAILER",
+                "x-amz-decoded-content-length", "11",
+                "x-amz-trailer", "x-amz-checksum-crc32");
+        assertS3Error(response, 400, "BadDigest");
+        assertFirstVersionIntact();
+    }
+
+    @Test
+    void uploadWithoutLengthIsRefused() throws Exception {
+        putFirstVersion();
+        // A publisher with no known length makes HttpClient send Transfer-Encoding: chunked.
+        Flow.Publisher<java.nio.ByteBuffer> unknownLength = HttpRequest.BodyPublishers.ofString("hellO")::subscribe;
+        HttpResponse<String> response = send("PUT", "/photos/cat.txt", HttpRequest.BodyPublishers.fromPublisher(unknownLength));
+        assertS3Error(response, 411, "MissingContentLength");
+        assertFirstVersionIntact();
+    }
+
+    @Test
+    void keyLimitIs1024Bytes() throws Exception {
+        put("/photos", "");
+        assertEquals(200, put("/photos/" + "a".repeat(1024), "x").statusCode());
+        assertS3Error(put("/photos/" + "a".repeat(1025), "x"), 400, "KeyTooLongError");
+        // UTF-8 bytes count, not characters: "é" is 2 bytes.
+        assertS3Error(put("/photos/" + "%C3%A9".repeat(513), "x"), 400, "KeyTooLongError");
+        assertEquals(400, get("/photos/" + "a".repeat(1025)).statusCode());
+    }
+
+    @Test
+    void tooLargeIsRefusedBeforeTheBodyIsSent() throws Exception {
+        putFirstVersion();
+        // The client waits for "100 Continue" before sending 6 GiB; we answer with the error instead.
+        String response = raw("PUT /photos/cat.txt HTTP/1.1\r\nHost: x\r\nContent-Length: " + (6L << 30)
+                + "\r\nExpect: 100-continue\r\n\r\n", "");
+        assertTrue(response.startsWith("HTTP/1.1 400"), response);
+        assertTrue(response.contains("<Code>EntityTooLarge</Code>"), response);
+        assertFalse(response.contains("100 Continue"), response);
+        assertFirstVersionIntact();
+    }
+
+    @Test
+    void clientThatHangsUpMidBodyLeavesNothingBehind() throws Exception {
+        putFirstVersion();
+        try (Socket socket = new Socket("localhost", node.port())) {
+            OutputStream out = socket.getOutputStream();
+            out.write(("PUT /photos/cat.txt HTTP/1.1\r\nHost: x\r\nContent-Length: 100\r\n\r\nhellO")
+                    .getBytes(StandardCharsets.US_ASCII));
+            out.flush();
+            Thread.sleep(200);   // let the server start writing the data file
+        }
+        // The server notices the hang-up, then cleans up; wait for that.
+        long deadline = System.nanoTime() + 5_000_000_000L;
+        while (dataFiles() > 1 && System.nanoTime() < deadline) {
+            Thread.sleep(20);
+        }
+        assertFirstVersionIntact();
+    }
+
+    /** Sends raw HTTP and returns everything the server answers until it closes or goes quiet. */
+    private String raw(String head, String body) throws Exception {
+        try (Socket socket = new Socket("localhost", node.port())) {
+            socket.setSoTimeout(2000);
+            OutputStream out = socket.getOutputStream();
+            out.write((head + body).getBytes(StandardCharsets.US_ASCII));
+            out.flush();
+            InputStream in = socket.getInputStream();
+            StringBuilder response = new StringBuilder();
+            byte[] buffer = new byte[4096];
+            try {
+                int n;
+                while ((n = in.read(buffer)) > 0) {
+                    response.append(new String(buffer, 0, n, StandardCharsets.US_ASCII));
+                    if (response.indexOf("</Error>") >= 0) {
+                        break;
+                    }
+                }
+            } catch (java.net.SocketTimeoutException ignored) {
+                // server kept the connection open; what we have is the answer
+            }
+            return response.toString();
+        }
     }
 }

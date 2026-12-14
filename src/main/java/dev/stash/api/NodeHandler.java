@@ -4,6 +4,7 @@ import dev.stash.api.actions.BucketActions;
 import dev.stash.api.actions.ObjectActions;
 import dev.stash.api.body.AwsChunkedInputStream;
 import dev.stash.api.error.S3Error;
+import dev.stash.api.error.S3Exception;
 import dev.stash.api.routing.Router;
 import dev.stash.api.routing.S3Request;
 import dev.stash.storage.LocalStore;
@@ -91,11 +92,16 @@ public final class NodeHandler extends Handler.Abstract {
         } catch (StorageException e) {
             LOG.info("   refused: {}", e.getMessage());
             if (HttpMethod.HEAD.is(request.getMethod())) {
-                // HEAD responses have no body, so only the status tells the client what went wrong.
-                response.setStatus(S3Error.status(e));
-                callback.succeeded();
+                sendStatusOnly(response, callback, S3Error.status(e));
             } else {
                 S3Error.send(response, callback, e, path);
+            }
+        } catch (S3Exception e) {
+            LOG.info("   refused: {} ({})", e.code(), e.getMessage());
+            if (HttpMethod.HEAD.is(request.getMethod())) {
+                sendStatusOnly(response, callback, e.status());
+            } else {
+                S3Error.send(response, callback, e.status(), e.code(), e.getMessage(), path);
             }
         } catch (AwsChunkedInputStream.ChunkFormatException e) {
             LOG.info("   refused: {}", e.getMessage());
@@ -110,5 +116,11 @@ public final class NodeHandler extends Handler.Abstract {
                         "We encountered an internal error. Please try again.", path);
             }
         }
+    }
+
+    /** HEAD responses have no body, so only the status tells the client what went wrong. */
+    private static void sendStatusOnly(Response response, Callback callback, int status) {
+        response.setStatus(status);
+        callback.succeeded();
     }
 }

@@ -1,6 +1,6 @@
 package dev.stash.api.actions;
 
-import dev.stash.api.error.S3Error;
+import dev.stash.api.error.S3Exception;
 import dev.stash.api.routing.S3Request;
 import dev.stash.api.xml.Xml;
 import dev.stash.storage.LocalStore;
@@ -77,7 +77,6 @@ public final class BucketActions {
         String startAfter = q.getOrDefault("start-after", "");
         String token = q.get("continuation-token");
         String encodingType = q.get("encoding-type");
-        String resource = "/" + s3.bucket();
 
         int maxKeys;
         try {
@@ -86,20 +85,17 @@ public final class BucketActions {
             maxKeys = -1;
         }
         if (maxKeys < 0) {
-            invalidArgument(response, callback, "Provided max-keys not an integer or within integer range", resource);
-            return;
+            throw invalidArgument("Provided max-keys not an integer or within integer range");
         }
         if (encodingType != null && !encodingType.equals("url")) {
-            invalidArgument(response, callback, "Invalid Encoding Method specified in Request", resource);
-            return;
+            throw invalidArgument("Invalid Encoding Method specified in Request");
         }
         String after;
         try {
             // The token is our own previous nextMarker, base64'd so clients treat it as opaque.
             after = token != null ? decodeToken(token) : startAfter;
         } catch (IllegalArgumentException e) {
-            invalidArgument(response, callback, "The continuation token provided is incorrect", resource);
-            return;
+            throw invalidArgument("The continuation token provided is incorrect");
         }
 
         List<ObjectMeta> matching = store.listObjects(s3.bucket(), prefix);
@@ -155,9 +151,8 @@ public final class BucketActions {
         Content.Sink.write(response, true, xml, callback);
     }
 
-    private static void invalidArgument(Response response, Callback callback, String message, String resource) {
-        LOG.info("   refused: {}", message);
-        S3Error.send(response, callback, HttpStatus.BAD_REQUEST_400, "InvalidArgument", message, resource);
+    private static S3Exception invalidArgument(String message) {
+        return new S3Exception(HttpStatus.BAD_REQUEST_400, "InvalidArgument", message);
     }
 
     private static String encodeToken(String marker) {

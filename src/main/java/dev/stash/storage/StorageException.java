@@ -8,7 +8,8 @@ public final class StorageException extends RuntimeException {
         NO_SUCH_BUCKET,
         BUCKET_EXISTS,
         BUCKET_NOT_EMPTY,
-        NO_SUCH_KEY
+        NO_SUCH_KEY,
+        KEY_TOO_LONG
     }
 
     private final Reason reason;
