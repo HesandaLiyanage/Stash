@@ -1,5 +1,6 @@
 package dev.stash.api.body;
 
+import dev.stash.api.error.ChunkFormatException;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -25,13 +26,6 @@ import java.util.Map;
  * the upload checks can read a trailer checksum once the body has ended.
  */
 public final class AwsChunkedInputStream extends InputStream {
-
-    /** The body is not valid aws-chunked framing. */
-    public static final class ChunkFormatException extends IOException {
-        ChunkFormatException(String message) {
-            super(message);
-        }
-    }
 
     private static final int MAX_LINE = 4096;
     private static final int MAX_TRAILERS = 16;   // S3 sends one; the cap keeps a hostile body from growing the map

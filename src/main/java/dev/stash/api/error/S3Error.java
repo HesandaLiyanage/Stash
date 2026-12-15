@@ -1,7 +1,7 @@
 package dev.stash.api.error;
 
+import dev.stash.storage.error.StorageException;
 import dev.stash.api.xml.Xml;
-import dev.stash.storage.StorageException;
 import org.eclipse.jetty.http.HttpHeader;
 import org.eclipse.jetty.http.HttpStatus;
 import org.eclipse.jetty.io.Content;
@@ -28,30 +28,21 @@ public final class S3Error {
         return true;
     }
 
-    /** Sends the S3 error matching a storage failure. */
-    public static boolean send(Response response, Callback callback, StorageException e, String resource) {
+    /** The S3 error matching an expected storage failure. */
+    public static S3Exception of(StorageException e) {
         return switch (e.reason()) {
-            case INVALID_BUCKET_NAME -> send(response, callback, status(e), "InvalidBucketName",
-                    "The specified bucket is not valid.", resource);
-            case NO_SUCH_BUCKET -> send(response, callback, status(e), "NoSuchBucket",
-                    "The specified bucket does not exist.", resource);
-            case BUCKET_EXISTS -> send(response, callback, status(e), "BucketAlreadyOwnedByYou",
-                    "Your previous request to create the named bucket succeeded and you already own it.", resource);
-            case BUCKET_NOT_EMPTY -> send(response, callback, status(e), "BucketNotEmpty",
-                    "The bucket you tried to delete is not empty.", resource);
-            case NO_SUCH_KEY -> send(response, callback, status(e), "NoSuchKey",
-                    "The specified key does not exist.", resource);
-            case KEY_TOO_LONG -> send(response, callback, status(e), "KeyTooLongError",
-                    "Your key is too long.", resource);
-        };
-    }
-
-    /** HTTP status for a storage failure (HEAD responses carry only the status, no body). */
-    public static int status(StorageException e) {
-        return switch (e.reason()) {
-            case INVALID_BUCKET_NAME, KEY_TOO_LONG -> HttpStatus.BAD_REQUEST_400;
-            case NO_SUCH_BUCKET, NO_SUCH_KEY -> HttpStatus.NOT_FOUND_404;
-            case BUCKET_EXISTS, BUCKET_NOT_EMPTY -> HttpStatus.CONFLICT_409;
+            case INVALID_BUCKET_NAME -> new S3Exception(HttpStatus.BAD_REQUEST_400, "InvalidBucketName",
+                    "The specified bucket is not valid.");
+            case NO_SUCH_BUCKET -> new S3Exception(HttpStatus.NOT_FOUND_404, "NoSuchBucket",
+                    "The specified bucket does not exist.");
+            case BUCKET_EXISTS -> new S3Exception(HttpStatus.CONFLICT_409, "BucketAlreadyOwnedByYou",
+                    "Your previous request to create the named bucket succeeded and you already own it.");
+            case BUCKET_NOT_EMPTY -> new S3Exception(HttpStatus.CONFLICT_409, "BucketNotEmpty",
+                    "The bucket you tried to delete is not empty.");
+            case NO_SUCH_KEY -> new S3Exception(HttpStatus.NOT_FOUND_404, "NoSuchKey",
+                    "The specified key does not exist.");
+            case KEY_TOO_LONG -> new S3Exception(HttpStatus.BAD_REQUEST_400, "KeyTooLongError",
+                    "Your key is too long.");
         };
     }
 

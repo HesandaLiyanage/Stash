@@ -9,15 +9,19 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.InputStream;
+import java.lang.management.ManagementFactory;
 import java.io.OutputStream;
 import java.net.Socket;
 import java.net.URI;
+import java.nio.channels.FileChannel;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.List;
 import java.util.concurrent.Flow;
 import java.util.stream.Stream;
 
@@ -320,19 +324,192 @@ class NodeTest {
     @Test
     void clientThatHangsUpMidBodyLeavesNothingBehind() throws Exception {
         putFirstVersion();
-        try (Socket socket = new Socket("localhost", node.port())) {
-            OutputStream out = socket.getOutputStream();
-            out.write(("PUT /photos/cat.txt HTTP/1.1\r\nHost: x\r\nContent-Length: 100\r\n\r\nhellO")
-                    .getBytes(StandardCharsets.US_ASCII));
-            out.flush();
-            Thread.sleep(200);   // let the server start writing the data file
-        }
-        // The server notices the hang-up, then cleans up; wait for that.
-        long deadline = System.nanoTime() + 5_000_000_000L;
-        while (dataFiles() > 1 && System.nanoTime() < deadline) {
-            Thread.sleep(20);
+        try (LogCapture log = new LogCapture()) {
+            try (Socket socket = new Socket("localhost", node.port())) {
+                OutputStream out = socket.getOutputStream();
+                out.write(("PUT /photos/cat.txt HTTP/1.1\r\nHost: x\r\nContent-Length: 100\r\n\r\nhellO")
+                        .getBytes(StandardCharsets.US_ASCII));
+                out.flush();
+                // Hang up only once the server is really writing the new version.
+                waitUntil(() -> dataFiles() == 2, "the upload never started writing");
+            }
+            waitUntil(() -> dataFiles() == 1, "the new data file was not cleaned up");
+            assertTrue(log.waitFor("client went away"), log.text());
+            assertServerFaultFree(log.text());
         }
         assertFirstVersionIntact();
+    }
+
+    @Test
+    void clientThatStopsSendingButStillListensGetsNoReply() throws Exception {
+        putFirstVersion();
+        try (Socket socket = new Socket("localhost", node.port())) {
+            socket.setSoTimeout(5000);
+            socket.getOutputStream().write(("PUT /photos/cat.txt HTTP/1.1\r\nHost: x\r\nContent-Length: 100\r\n\r\nhellO")
+                    .getBytes(StandardCharsets.US_ASCII));
+            socket.shutdownOutput();   // half-close: no more body, but still reading
+            String reply = new String(socket.getInputStream().readAllBytes(), StandardCharsets.US_ASCII);
+            assertEquals("", reply, "the connection must be closed without an error page");
+        }
+        waitUntil(() -> dataFiles() == 1, "the new data file was not cleaned up");
+        assertFirstVersionIntact();
+    }
+
+    @Test
+    void clientThatHangsUpMidDownloadIsNotAServerError() throws Exception {
+        put("/photos", "");
+        assertEquals(200, send("PUT", "/photos/big.bin",
+                HttpRequest.BodyPublishers.ofByteArray(new byte[32 << 20])).statusCode());
+        try (LogCapture log = new LogCapture()) {
+            try (Socket socket = new Socket("localhost", node.port())) {
+                socket.getOutputStream().write("GET /photos/big.bin HTTP/1.1\r\nHost: x\r\n\r\n"
+                        .getBytes(StandardCharsets.US_ASCII));
+                readHeaders(socket.getInputStream());
+            }   // hang up with ~32 MB still to send
+            assertTrue(log.waitFor("client went away"), log.text());
+            assertServerFaultFree(log.text());
+        }
+        assertEquals("OK", get("/health").body());
+    }
+
+    @Test
+    void failedRequestsLeakNoFileHandles() throws Exception {
+        putFirstVersion();
+        put("/big", "");   // own bucket, so the data file count of "photos" stays 1
+        assertEquals(200, send("PUT", "/big/big.bin",
+                HttpRequest.BodyPublishers.ofByteArray(new byte[4 << 20])).statusCode());
+        Runnable[] failures = {
+                () -> hangUpMidUpload(),
+                () -> hangUpMidDownload(),
+                () -> rawQuietly("PUT /photos/cat.txt HTTP/1.1\r\nHost: x\r\nContent-Length: 5\r\n"
+                        + "Content-MD5: AAAAAAAAAAAAAAAAAAAAAA==\r\nConnection: close\r\n\r\nhellO"),
+        };
+        for (Runnable failure : failures) {
+            failure.run();   // warm up: classes loaded, pools filled
+        }
+        Thread.sleep(500);
+        long before = openFiles();
+
+        for (int i = 0; i < 30; i++) {
+            for (Runnable failure : failures) {
+                failure.run();
+            }
+        }
+
+        waitUntil(() -> openFiles() <= before + 5, "open files grew: " + before + " before");
+        waitUntil(() -> dataFiles() == 1, "aborted uploads left data files behind");
+        assertFirstVersionIntact();
+    }
+
+    @Test
+    void corruptDataFileIsAServerErrorBeforeAnyBodyIsSent() throws Exception {
+        putFirstVersion();
+        truncate(onlyDataFile(), 2);
+        try (LogCapture log = new LogCapture()) {
+            HttpResponse<String> response = get("/photos/cat.txt");
+            assertS3Error(response, 500, "InternalError");
+            assertTrue(log.waitFor("corrupt object"), log.text());
+        }
+    }
+
+    @Test
+    void dataFileThatShrinksMidDownloadCutsTheConnection() throws Exception {
+        put("/photos", "");
+        int size = 32 << 20;
+        assertEquals(200, send("PUT", "/photos/big.bin",
+                HttpRequest.BodyPublishers.ofByteArray(new byte[size])).statusCode());
+        try (Socket socket = new Socket("localhost", node.port())) {
+            socket.setSoTimeout(5000);
+            socket.getOutputStream().write("GET /photos/big.bin HTTP/1.1\r\nHost: x\r\n\r\n"
+                    .getBytes(StandardCharsets.US_ASCII));
+            InputStream in = socket.getInputStream();
+            String headers = readHeaders(in);
+            assertTrue(headers.startsWith("HTTP/1.1 200"), headers);
+            truncate(onlyDataFile(), 1000);   // the server has the file open and is sending it
+
+            long received = in.transferTo(OutputStream.nullOutputStream());   // ends when the server cuts us off
+            assertTrue(received < size, "a short body must never arrive as a complete response");
+        }
+    }
+
+    // ---- helpers for the failure tests ----
+
+    interface Condition {
+        boolean holds() throws Exception;
+    }
+
+    private static void waitUntil(Condition condition, String message) throws Exception {
+        long deadline = System.nanoTime() + 5_000_000_000L;
+        while (!condition.holds()) {
+            assertTrue(System.nanoTime() < deadline, message);
+            Thread.sleep(20);
+        }
+    }
+
+    /** Nothing may be logged as our fault when the client caused the failure. */
+    private static void assertServerFaultFree(String log) {
+        assertFalse(log.contains(" ERROR ") || log.contains(" WARN ") || log.contains("Exception"), log);
+    }
+
+    private Path onlyDataFile() throws Exception {
+        try (Stream<Path> files = Files.walk(tmp.resolve("data/photos"))) {
+            List<Path> data = files.filter(f -> f.getFileName().toString().startsWith("data-")).toList();
+            assertEquals(1, data.size(), data.toString());
+            return data.getFirst();
+        }
+    }
+
+    private static void truncate(Path file, long size) throws Exception {
+        try (FileChannel channel = FileChannel.open(file, StandardOpenOption.WRITE)) {
+            channel.truncate(size);
+        }
+    }
+
+    private static long openFiles() {
+        return ((com.sun.management.UnixOperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean())
+                .getOpenFileDescriptorCount();
+    }
+
+    /** Reads up to and including the blank line after the response headers. */
+    private static String readHeaders(InputStream in) throws Exception {
+        StringBuilder headers = new StringBuilder();
+        while (!headers.toString().endsWith("\r\n\r\n")) {
+            int c = in.read();
+            if (c < 0) {
+                break;
+            }
+            headers.append((char) c);
+        }
+        return headers.toString();
+    }
+
+    private void hangUpMidUpload() {
+        try (Socket socket = new Socket("localhost", node.port())) {
+            socket.getOutputStream().write(("PUT /photos/cat.txt HTTP/1.1\r\nHost: x\r\nContent-Length: 100\r\n\r\nhel")
+                    .getBytes(StandardCharsets.US_ASCII));
+            socket.getOutputStream().flush();
+            Thread.sleep(20);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void hangUpMidDownload() {
+        try (Socket socket = new Socket("localhost", node.port())) {
+            socket.getOutputStream().write("GET /big/big.bin HTTP/1.1\r\nHost: x\r\n\r\n"
+                    .getBytes(StandardCharsets.US_ASCII));
+            readHeaders(socket.getInputStream());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void rawQuietly(String request) {
+        try {
+            raw(request, "");
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     /** Sends raw HTTP and returns everything the server answers until it closes or goes quiet. */

@@ -19,14 +19,18 @@ Stash is a program that **speaks the same HTTP language as Amazon S3**, so any S
  your laptop                      Stash
 ┌──────────────┐   HTTP    ┌───────────┐   ┌─────────────────────────────── one node ───┐
 │ aws s3 cp …  │ ────────► │  HAProxy  │ ─►│ Jetty ─► NodeHandler ─► Router             │
-└──────────────┘           └───────────┘   │                           │                │
-                                           │                     ObjectActions          │
-                                           │                           │                │
-                                           │                      LocalStore ─► disk    │
+└──────────────┘           └───────────┘   │               │           │                │
+                                           │               │     ObjectActions          │
+                                           │               │     (checks the upload)    │
+                                           │               │           │                │
+                                           │               │      LocalStore ─► disk    │
+                                           │               │                            │
+                                           │        ErrorHandler  ◄── any failure       │
                                            └────────────────────────────────────────────┘
 ```
 
-Seven stops. The next section walks through them in order.
+Seven stops, plus one side door: if anything fails at any stop, the exception goes to ErrorHandler,
+which decides the reply and the log line (section 6). The next section walks through the stops in order.
 
 ## 3. The upload trip: `aws s3 cp cat.txt s3://photos/`
 
@@ -72,13 +76,15 @@ which is why any fake key works. (Checking it is the SigV4 slice.)
   starts a new lightweight (virtual) thread to handle it. Every request gets its own thread.
 - **Out:** a Java `Request` object, handed to our code.
 - **File:** `node/Node.java` sets Jetty up (port, threads, timeouts) once, when the node starts.
+- **Before the first request:** when a node starts, it first cleans up what a crash may have left on
+  its disk (recovery, section 4), and only then opens its port. So no request ever sees a half-done write.
 
 ### Stop 4: NodeHandler, the front door
 
 - **In:** every request that reaches this node.
 - **Does:** writes the first log line (`<-`), asks the Router what the request is, hands it to the
-  right action, and writes the last log line (`->`). If anything fails, it turns the failure into
-  an S3-style XML error (for example `404 NoSuchKey`).
+  right action, and writes the last log line (`->`). If anything fails, it passes the exception to
+  `api/error/ErrorHandler.java` (see "When something fails" below).
 - **Out:** the request plus "this is a PutObject".
 - **File:** `api/NodeHandler.java`, method `handle()`.
 
@@ -90,39 +96,71 @@ which is why any fake key works. (Checking it is the SigV4 slice.)
 - **Out:** `S3Request(action=PUT_OBJECT, bucket="photos", key="cat.txt")`.
 - **File:** `api/routing/Router.java`.
 
-| Request | Action |
-|---|---|
-| `PUT /photos` | CreateBucket |
-| `DELETE /photos` | DeleteBucket |
-| `PUT /photos/cat.txt` | PutObject |
-| `GET /photos/cat.txt` | GetObject |
-| `HEAD /photos/cat.txt` | HeadObject |
-| `DELETE /photos/cat.txt` | DeleteObject |
+| Request | Action | CLI command |
+|---|---|---|
+| `GET /` | ListBuckets | `aws s3 ls` |
+| `PUT /photos` | CreateBucket | `aws s3 mb s3://photos` |
+| `DELETE /photos` | DeleteBucket | `aws s3 rb s3://photos` |
+| `GET /photos?list-type=2&…` | ListObjectsV2 | `aws s3 ls s3://photos/` |
+| `PUT /photos/cat.txt` | PutObject | `aws s3 cp cat.txt s3://photos/` |
+| `GET /photos/cat.txt` | GetObject | `aws s3 cp s3://photos/cat.txt .` |
+| `HEAD /photos/cat.txt` | HeadObject | (sent by `cp` before a download) |
+| `DELETE /photos/cat.txt` | DeleteObject | `aws s3 rm s3://photos/cat.txt` |
+
+Anything else (multipart upload, ListObjects v1, …) is `UNKNOWN` and gets `501 NotImplemented`.
+A path with a broken `%` code gets `400 InvalidURI`. The Router only looks at the *names* of query
+parameters to pick the action; the action reads their values.
 
 ### Stop 6: ObjectActions, the HTTP side of the action
 
 - **In:** the routed request.
-- **Does:** reads what HTTP provides (the `Content-Type`, the body). Before reading a single body
-  byte, it checks the headers (`api/upload/UploadRequest.java`): is there a length, is it at most
-  5 GiB, are `Content-MD5` and `x-amz-checksum-*` well formed? A refusal here reaches the client
-  while it is still waiting for "100 Continue", so it never sends the body.
-  Then it wraps the body: unwrap aws-chunked if needed, and pass every byte through
-  `api/upload/VerifyingInputStream.java`, which counts them and computes the fingerprints the
-  headers promised. Then it calls the store with plain values:
-  `store.put("photos", "cat.txt", "text/plain", bytes)`.
-- **Why the byte check rides inside the stream:** the bytes arrive while LocalStore writes them, so
-  the verdict can only come at the end. The verifier gives it just before "end of stream": on a
-  mismatch, the read throws instead, LocalStore deletes the new data file and never touches the
-  label. The old version stays, and the client gets `BadDigest` / `IncompleteBody`.
+- **Does:** checks the upload, then calls the store with plain values:
+  `store.put("photos", "cat.txt", "text/plain", bytes)`. The checks come in two rounds.
 - **Out:** sends `200 OK` with an `ETag` header (the file's MD5 fingerprint) back to the client.
-- **File:** `api/actions/ObjectActions.java` (and `BucketActions.java` for buckets).
+- **Files:** `api/actions/ObjectActions.java` (and `BucketActions.java` for buckets), `api/upload/`.
+
+**Round 1: the headers, before a single body byte is read** (`api/upload/UploadRequest.java`).
+The CLI sent `Expect: 100-continue`, so it is waiting for a go-ahead before sending the body. A refusal
+here reaches it while it waits: it never uploads 5 GB just to hear "no".
+
+| Check | If it fails |
+|---|---|
+| a length is given (`Content-Length`, or `x-amz-decoded-content-length` for aws-chunked) | `411 MissingContentLength` |
+| the size is at most 5 GiB (S3's limit for one PUT) | `400 EntityTooLarge` |
+| `Content-MD5`, if sent, is 16 bytes of base64 | `400 InvalidDigest` |
+| at most one `x-amz-checksum-*`, as a header or announced in `x-amz-trailer`, well formed | `400 InvalidRequest` |
+| `x-amz-content-sha256` is `UNSIGNED-PAYLOAD`, `STREAMING-…` or a real SHA-256 | `400 InvalidArgument` |
+
+**Round 2: the bytes, while they stream to the disk** (`api/upload/VerifyingInputStream.java`).
+Every byte passes through a checker on its way to LocalStore. It counts them and computes, in one pass,
+every fingerprint the headers promised:
+
+| Promise | If the bytes don't match |
+|---|---|
+| the length | `400 IncompleteBody` |
+| `Content-MD5` | `400 BadDigest` |
+| `x-amz-checksum-crc32` / `crc32c` / `crc64nvme` / `sha1` / `sha256` (header, or trailer after an aws-chunked body) | `400 BadDigest` |
+| `x-amz-content-sha256` as a real hash | `400 XAmzContentSHA256Mismatch` |
+
+The CLI sends a CRC64NVME and a SHA-256 with every upload, so every `aws s3 cp` is checked twice.
+CRC64NVME is not in the JDK; `api/upload/Crc64Nvme.java` implements it.
+
+**Why round 2 rides inside the stream:** the bytes arrive while LocalStore writes them, so the verdict
+can only come at the very end. The checker gives it just before "end of stream": on a mismatch, that read
+throws instead of saying "done". LocalStore then deletes the new box and never touches the label
+(section 4). The old version stays.
+
+If the body is aws-chunked (some SDKs send it), `api/body/AwsChunkedInputStream.java` unwraps it first and
+keeps the trailer lines, so a checksum sent after the body is checked too.
 
 ### Stop 7: LocalStore, the disk
 
 - **In:** bucket, key, content type, a stream of bytes.
-- **Does:** saves the file in two steps, described in the next section.
+- **Does:** checks the names (bucket: 3 to 63 lowercase letters, digits, `.` and `-`, `400 InvalidBucketName`;
+  key: at most 1024 bytes of UTF-8, `400 KeyTooLongError`), then saves the file as described in the next
+  section.
 - **Out:** the file's info (size, MD5).
-- **File:** `storage/LocalStore.java`. It knows nothing about HTTP.
+- **File:** `storage/LocalStore.java`, with `BucketName.java` and `ObjectKey.java`. It knows nothing about HTTP.
 
 ## 4. How a file sits on the disk
 
@@ -162,6 +200,18 @@ outside its bucket.
 The file "changes" only at step 2, and that step cannot be half-done. So a reader always gets
 the complete old version or the complete new one, and a crash can at worst leave an unused box behind.
 
+**The commit point.** Step 2, the rename, is the moment the upload counts. Before it, any failure undoes the
+work (the new box is deleted) and the request fails; the old version is untouched. After it, the upload has
+succeeded: if step 3 fails, that box is only a leftover, logged as a WARN, and recovery removes it at the
+next start. A delete works the same way: once the label is gone and synced, the object is gone, whatever
+happens to its box. One case sits right on the line: the rename worked but syncing the folder failed. The
+new label may already be live, so its box is kept, and the reply is still 500, because we can't promise it
+survives a crash. On a 500 the client retries; PUT and DELETE are safe to repeat (S3 has the same rule).
+
+**Two uploads of the same key at once.** Each writes its own box (random names never clash), outside any
+lock. Only the short step "switch the label, delete the old box" is locked per object folder, so the two
+can't delete each other's boxes. The last one to switch the label wins, as in S3.
+
 **Why sync the folder too?** The OS changes files and folders in RAM first and writes them to the disk
 later, in any order. Syncing a file saves its bytes; syncing its folder saves the folder's list of names
 (created, renamed, deleted). Without the folder sync, a power cut after "saved" could undo the rename
@@ -188,9 +238,21 @@ Same stops, opposite direction for the bytes:
 5. **ObjectActions** sends the label's info as headers (`Content-Length`, `ETag`, …) and streams
    the box's bytes back.
 
-## 5b. The listing trip (`aws s3 ls s3://photos/`)
+**A broken box is never served as fine.** Before sending anything, LocalStore checks that the open box has
+exactly the size the label says. If not, the object is corrupt: 500 and an ERROR line saying
+`corrupt object` (phase E will repair it). If the box still ends early while sending, the reply is not
+finished normally: the connection is cut, so the client sees a failed download, never a short one that
+looks complete.
 
-Same front half, different end. It is one request, and the bucket name is in the path:
+If the client hangs up halfway through a download, that is "client gone" (section 6): one INFO line, the
+open box is closed, nothing else to do.
+
+## 5b. The listing trip (`aws s3 ls`, `aws s3 ls s3://photos/`)
+
+`aws s3 ls` with no bucket is `GET /`: LocalStore lists the bucket folders (skipping any folder whose name
+is not a valid bucket name) and BucketActions writes the `ListAllMyBucketsResult` XML.
+
+Listing what is inside a bucket is also one request, and the bucket name is in the path:
 
 ```
 GET /photos?list-type=2&prefix=&delimiter=%2F&encoding-type=url
@@ -209,8 +271,50 @@ GET /photos?list-type=2&prefix=&delimiter=%2F&encoding-type=url
   (the last entry, base64). The CLI sends it back and gets the next page. `aws s3 rm --recursive` relies on this.
 - **`encoding-type=url`.** The CLI asks for keys percent-encoded so odd characters survive the XML. A `+` must go out as
   `%2B`, because the CLI turns `+` into a space.
+- **`--recursive`** drops the delimiter, so every key is listed and nothing is grouped. `--page-size` sets `max-keys`.
+- **A broken label** (a `meta` that can't be read) is skipped with a WARN line, so one bad object can't hide the rest.
 
-## 6. Watch it happen
+## 6. When something fails
+
+Every failure is one of three kinds, and each has its own reply and log line:
+
+| Kind | Example | Reply | Log |
+|---|---|---|---|
+| client mistake | wrong checksum, no such key | 4xx S3 error | one INFO line |
+| client gone | phone lost Wi-Fi mid-upload | none, the connection is closed | `client went away`, INFO, no stack trace |
+| our fault | disk error, corrupt object, bug | 500 `InternalError`, or a cut connection if the reply had started | ERROR with stack trace |
+
+All three are decided in one place, `api/error/ErrorHandler.java`. Actions and the store only throw.
+
+**Where a `catch` is allowed.** Outside ErrorHandler, a `catch` may do only one of two jobs:
+
+- **undo**: remove what this code just created (the new box, a half-written label, an open file). Only the
+  code that made `data-5c1d…` knows its name; by the time an exception reaches ErrorHandler, that is lost.
+- **give the error a meaning**: turn a low-level error into what it means here. "Reading the client's body
+  failed" means *client gone* (`api/body/ClientStreams.java`); "the folder already exists" means
+  `BucketAlreadyOwnedByYou`; "the box ended early" means *corrupt object*; "the label file is missing"
+  means *no such key*. Deciding that the request still succeeds is a meaning too: a broken label skipped in
+  a listing, a leftover after the commit point.
+
+Anything else, including logging a failure or answering one, belongs to ErrorHandler. Exception classes live
+in one folder per layer: `api/error/` for the HTTP side and `storage/error/` for the disk side (storage
+never depends on the HTTP side).
+
+"Client gone" is told apart from "disk broke" by where the failure happens: only the streams that face the
+client are wrapped, so a failed read of the request or a failed write of the reply is labelled "client gone",
+and a disk error never is. The connection is then aborted without an error page, even if the client still
+listens.
+
+For what "undo" means for an upload or a delete, see the commit point in section 4.
+
+When undoing fails too, the first error is kept and the cleanup error is attached to it ("Suppressed:" in
+the stack trace), so the log always shows what really went wrong. If the first error is a quiet one (client
+mistake or client gone), ErrorHandler logs the attached cleanup error at ERROR on its own line: a disk problem
+never hides behind an INFO line.
+
+A `HEAD` reply has no body, so for HEAD only the status code carries the error.
+
+## 7. Watch it happen
 
 Run one node (stop the Docker cluster first; both use port 9000):
 
@@ -229,10 +333,20 @@ aws s3 cp s3://photos/cat.txt -
 aws s3 rm s3://photos/cat.txt
 ```
 
+Then try the failure cases:
+
+```bash
+aws s3api put-object --bucket photos --key cat.txt --body cat.txt --checksum-crc32 AAAAAA==   # wrong checksum
+aws s3 cp s3://nope/x -                                                                        # no such bucket
+```
+
 The node prints one block per request. `<-` is a request arriving, `->` is the answer leaving,
-and the indented lines are the stops in between. A real run:
+and the indented lines are the stops in between. Real log lines from two runs (timestamps and
+thread names trimmed):
 
 ```
+recovery: removed 0 tmp labels, 0 orphan data files, 0 empty folders; kept 0 unreadable labels
+                                                            ← at startup, before the port opens
 <- PUT /photos                                              create the bucket
    routed: CreateBucket  bucket=photos  key=null
    created folder photos/
@@ -251,6 +365,22 @@ and the indented lines are the stops in between. A real run:
    removed old version data-b4721448…                                    ← old box gone
 -> 200 (7 ms)
 
+<- PUT /photos/cat.txt                                      wrong checksum
+   routed: PutObject  bucket=photos  key=cat.txt
+   refused: BadDigest (The CRC32 you specified did not match the calculated checksum.)
+-> 400 (8 ms)                                               ← no "label" line: the old version stays
+
+<- GET /                                                    aws s3 ls
+   routed: ListBuckets  bucket=null  key=null
+   found   1 buckets
+-> 200 (2 ms)
+
+<- GET /photos?list-type=2&prefix=&delimiter=%2F&encoding-type=url        aws s3 ls s3://photos/
+   routed: ListObjectsV2  bucket=photos  key=null
+   read    1 labels in photos/  (1 match prefix "")
+   listed  1 objects, 0 folders
+-> 200 (3 ms)
+
 <- HEAD /photos/cat.txt                                     download, step 1: size
    routed: HeadObject  bucket=photos  key=cat.txt
    label   photos/887c91b7…/meta  read (12 bytes, md5 78d2b05e…)
@@ -260,6 +390,16 @@ and the indented lines are the stops in between. A real run:
    routed: GetObject  bucket=photos  key=cat.txt
    label   photos/887c91b7…/meta  points to data-f1d40a32…, reading it (12 bytes)
 -> 200 (1 ms)
+
+<- GET /nope/x                                              no such bucket
+   routed: GetObject  bucket=nope  key=x
+   refused: The specified bucket does not exist: nope
+-> 404 (0 ms)
+
+<- PUT /photos/cat.txt                                      the client hung up mid-upload
+   routed: PutObject  bucket=photos  key=cat.txt
+   client went away: Early EOF                              ← its half-written box is already deleted
+-> client went away (313 ms)
 
 <- DELETE /photos/cat.txt                                   delete
    routed: DeleteObject  bucket=photos  key=cat.txt
@@ -271,7 +411,7 @@ Look at the files while you go: `ls -R data/a/photos` and `cat data/a/photos/*/m
 
 To see the raw HTTP the CLI sends, add `--debug` to any `aws` command.
 
-## 7. Where each part lives
+## 8. Where each part lives
 
 ```
 src/main/java/dev/stash/
@@ -283,15 +423,16 @@ src/main/java/dev/stash/
 │   ├── routing/                   stop 5: Router, S3Request, Action
 │   ├── actions/                   stop 6: BucketActions, ObjectActions, ListPage
 │   ├── xml/Xml.java               escapes text for XML replies
-│   ├── body/                      unwraps aws-chunked uploads
-│   ├── upload/                    upload checks: headers first, then bytes as they stream
-│   └── error/                     S3Error builds XML errors; S3Exception = "fail with this error"
+│   ├── body/                      AwsChunkedInputStream unwraps aws-chunked; ClientStreams marks client hang-ups
+│   ├── upload/                    stop 6 checks: UploadRequest (headers), VerifyingInputStream (bytes),
+│   │                                  ChecksumAlgorithm, Crc64Nvme
+│   └── error/                     ErrorHandler (every failure → reply + log), S3Error (XML), the api exceptions
 └── storage/                   the disk side (never sees HTTP)
     ├── LocalStore.java            stop 7: folders, labels, boxes
     ├── ObjectMeta.java            the label's fields
     ├── BucketName.java            bucket name rules
     ├── ObjectKey.java             key rules (at most 1024 bytes)
-    └── StorageException.java      "no such bucket", "no such key", …
+    └── error/                     StorageException ("no such bucket", …), CorruptObjectException, CorruptLabelException
 
 deploy/
 ├── docker-compose.yml         6 nodes + HAProxy
@@ -299,15 +440,20 @@ deploy/
 └── config/node-a…f.yaml       one settings file per node
 ```
 
-## 8. What is not there yet, and where it will go
+## 9. What is not there yet, and where it will go
 
 | Missing | What you see today | Where it will fit in the trip |
 |---|---|---|
 | Signature check (SigV4) | any key is accepted | a new check at stop 4, before routing |
 | Erasure coding + cluster | each node keeps whole files on its own disk, so through HAProxy a download can land on a node that does not have the file | a new stop between 6 and 7: split the file into 6 pieces and send one piece to each node's LocalStore |
-| Multipart upload | `aws s3 cp` fails for files over 8 MB | new actions at stop 6 |
+| Multipart upload | `aws s3 cp` fails for files over 8 MB (the CLI switches to multipart, which gets 501) | new actions at stop 6 |
+| Repeated headers (A2a-fix) | a header sent twice: only the first value is checked | round 1 at stop 6 |
+| Bucket race (A2-race) | a first upload racing DeleteBucket can bring the deleted bucket back | stop 7 |
+| Server limits (A2c) | no cap on header size, slow clients or requests at once | stop 3 (Jetty settings) |
+| Safe, traceable logs (A2d) | a key with a line break can fake a log line; no request id | stop 4 and ErrorHandler |
+| Healing | a corrupt object gets 500 until someone fixes it | phase E: repair from the other pieces |
 
-## 9. Words used in this document
+## 10. Words used in this document
 
 - **Bucket**: a named container for files. On disk, a folder.
 - **Key**: a file's full name inside a bucket, for example `2024/cat.txt`.
@@ -317,3 +463,9 @@ deploy/
 - **ETag**: an MD5 fingerprint of the bytes. Clients use it to check nothing was corrupted.
 - **Action**: one kind of S3 operation, such as PutObject.
 - **Node**: one running copy of Stash. The cluster runs six.
+- **Checksum**: a fingerprint of the bytes sent with an upload (CRC32, CRC64NVME, SHA-256, …), so the
+  server can tell if any byte changed on the way.
+- **aws-chunked**: a body format some SDKs use: the bytes in chunks, with optional checksums after the end.
+- **`Expect: 100-continue`**: "tell me if you'll take this before I send the body."
+- **Commit point**: the moment a change counts (for an upload, the label rename).
+- **Recovery**: the clean-up a node runs at startup, removing what a crash left behind.

@@ -1,5 +1,8 @@
 package dev.stash.api.actions;
 
+import dev.stash.api.body.ClientStreams;
+import dev.stash.api.error.ClientGoneException;
+import dev.stash.storage.error.CorruptObjectException;
 import dev.stash.api.routing.S3Request;
 import dev.stash.api.upload.UploadRequest;
 import dev.stash.storage.LocalStore;
@@ -38,7 +41,7 @@ public final class ObjectActions {
         HttpFields headers = request.getHeaders();
         // Header checks first: a refused upload is answered before the client sends its body.
         UploadRequest upload = UploadRequest.from(headers);
-        InputStream body = upload.body(Content.Source.asInputStream(request));
+        InputStream body = upload.body(ClientStreams.watch(Content.Source.asInputStream(request)));
         String contentType = headers.get(HttpHeader.CONTENT_TYPE);
 
         ObjectMeta meta = store.put(s3.bucket(), s3.key(),
@@ -49,18 +52,41 @@ public final class ObjectActions {
         callback.succeeded();
     }
 
-    /** GET /bucket/key */
+    /**
+     * GET /bucket/key
+     * The reply is closed only after exactly meta.size() bytes went out: closing tells Jetty "complete".
+     * On any failure the reply stays open and NodeHandler fails the callback, which cuts the connection,
+     * so the client sees a broken download, never a short one that looks finished.
+     */
     public void get(S3Request s3, Response response, Callback callback) throws IOException {
         LocalStore.StoredObject object = store.get(s3.bucket(), s3.key());
         try (InputStream in = object.body()) {
             response.setStatus(HttpStatus.OK_200);
             putObjectHeaders(response, object.meta());
-            // Closing the output stream sends the last chunk of the response.
-            try (OutputStream out = Content.Sink.asOutputStream(response)) {
-                in.transferTo(out);
-            }
+            OutputStream out = ClientStreams.watch(Content.Sink.asOutputStream(response));
+            copyExactly(in, out, object.meta().size());
+            out.close();
         }
         callback.succeeded();
+    }
+
+    /**
+     * Not error handling: this replaces {@code in.transferTo(out)}, which stops quietly when the file ends
+     * early and so makes a short file look complete. Counting tells us the file is at fault before the socket
+     * is touched. It only throws; ErrorHandler handles. Disk read failures stay plain IOExceptions (our fault);
+     * write failures arrive as ClientGoneException from ClientStreams.
+     */
+    private static void copyExactly(InputStream in, OutputStream out, long size) throws IOException {
+        byte[] buffer = new byte[64 * 1024];
+        long left = size;
+        while (left > 0) {
+            int n = in.read(buffer, 0, (int) Math.min(buffer.length, left));
+            if (n < 0) {
+                throw new CorruptObjectException("data file ended " + left + " bytes early (label says " + size + ")");
+            }
+            out.write(buffer, 0, n);
+            left -= n;
+        }
     }
 
     /** HEAD /bucket/key: the same headers as GET, no body. */

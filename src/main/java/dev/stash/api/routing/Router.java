@@ -1,5 +1,7 @@
 package dev.stash.api.routing;
 
+import dev.stash.api.error.S3Exception;
+import org.eclipse.jetty.http.HttpStatus;
 import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
@@ -34,7 +36,7 @@ public final class Router {
     /**
      * @param rawPath  path exactly as sent, still percent-encoded, e.g. "/photos/cat%20pic.jpg"
      * @param rawQuery query exactly as sent, without "?", or null
-     * @throws IllegalArgumentException if the path or query holds a broken percent code
+     * @throws S3Exception InvalidURI if the path or query holds a broken percent code
      */
     public static S3Request route(String method, String rawPath, String rawQuery) {
         // Split on the raw "/" before decoding, so an encoded "%2F" stays inside the key.
@@ -125,12 +127,12 @@ public final class Router {
                 break;
             }
             if (percent + 2 >= s.length()) {
-                throw new IllegalArgumentException("Incomplete percent code in: " + s);
+                throw invalidUri();
             }
             int hi = Character.digit(s.charAt(percent + 1), 16);
             int lo = Character.digit(s.charAt(percent + 2), 16);
             if (hi < 0 || lo < 0) {
-                throw new IllegalArgumentException("Bad percent code in: " + s);
+                throw invalidUri();
             }
             bytes.write(hi * 16 + lo);
             i = percent + 3;
@@ -139,7 +141,11 @@ public final class Router {
             // The strict decoder rejects bytes that are not valid UTF-8 instead of silently replacing them.
             return StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes.toByteArray())).toString();
         } catch (CharacterCodingException e) {
-            throw new IllegalArgumentException("Percent codes are not valid UTF-8 in: " + s);
+            throw invalidUri();
         }
+    }
+
+    private static S3Exception invalidUri() {
+        return new S3Exception(HttpStatus.BAD_REQUEST_400, "InvalidURI", "Couldn't parse the specified URI.");
     }
 }
