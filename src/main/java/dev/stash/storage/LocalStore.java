@@ -170,8 +170,8 @@ public final class LocalStore {
             file.getFD().sync();   // bytes are on the disk, not only in the OS cache
             fsyncDir(dir);         // and so is the name "data-..." in the folder
         } catch (IOException | RuntimeException e) {
-            Files.deleteIfExists(data);
-            deleteIfEmpty(dir);   // a failed first upload must not leave a folder that blocks DeleteBucket
+            // a failed first upload must not leave a folder that blocks DeleteBucket
+            cleanUp(e, () -> Files.deleteIfExists(data), () -> deleteIfEmpty(dir));
             throw e;
         }
         String etag = HexFormat.of().formatHex(md5.digest());
@@ -179,18 +179,44 @@ public final class LocalStore {
         ObjectMeta meta = new ObjectMeta(key, size, etag, contentType,
                 Instant.now().truncatedTo(ChronoUnit.SECONDS), dataFile);
 
-        // 2. Switch the label to the new data file, then remove the old data file. writeMeta has synced the
-        //    rename before the delete, so the label on disk can never point to a deleted file.
-        //    The delete itself is not synced: if a crash undoes it, recovery removes the file again.
+        // 2. Switch the label to the new data file. The rename is the commit point:
+        //    - failure before it: the label still points to the old version, so delete our data file and fail;
+        //    - failure after it (the folder sync): the label may point to our file, so keep it and fail,
+        //      because we can't promise the new version survives a crash;
+        //    - once synced, the upload has succeeded, whatever happens to the old data file.
         ReentrantLock lock = lockFor(dir);
         lock.lock();
         try {
-            ObjectMeta old = readMeta(dir);
-            writeMeta(dir, meta);
+            ObjectMeta old;
+            Path tmp = null;
+            boolean renamed = false;
+            try {
+                old = readMeta(dir);
+                tmp = writeTmpMeta(dir, meta);
+                Files.move(tmp, dir.resolve(META), StandardCopyOption.ATOMIC_MOVE);
+                renamed = true;
+                fsyncDir(dir);   // the rename is on disk: from here the new version survives a crash
+            } catch (IOException | RuntimeException e) {
+                Path leftoverTmp = tmp;
+                cleanUp(e, () -> {
+                    if (leftoverTmp != null) {
+                        Files.deleteIfExists(leftoverTmp);
+                    }
+                });
+                if (!renamed) {
+                    cleanUp(e, () -> Files.deleteIfExists(data), () -> deleteIfEmpty(dir));
+                }
+                throw e;
+            }
             LOG.info("   label   {}  now points to {}", show(dir.resolve(META)), show(dataFile));
             if (old != null) {
-                Files.deleteIfExists(dir.resolve(old.dataFile()));
-                LOG.info("   removed old version {}", show(old.dataFile()));
+                // After the commit point a failure here is only a leftover: recovery removes it at the next start.
+                try {
+                    Files.deleteIfExists(dir.resolve(old.dataFile()));
+                    LOG.info("   removed old version {}", show(old.dataFile()));
+                } catch (IOException e) {
+                    LOG.warn("   could not remove old version {} ({}); recovery will", show(old.dataFile()), e.toString());
+                }
             }
         } finally {
             lock.unlock();
@@ -204,7 +230,9 @@ public final class LocalStore {
             ObjectMeta meta = requireMeta(dir, key);
             try {
                 // Once open, the stream keeps reading this version even if an overwrite deletes the file.
-                InputStream body = Files.newInputStream(dir.resolve(meta.dataFile()));
+                FileChannel channel = FileChannel.open(dir.resolve(meta.dataFile()), StandardOpenOption.READ);
+                checkSize(channel, meta, bucket, key);
+                InputStream body = Channels.newInputStream(channel);
                 LOG.info("   label   {}  points to {}, reading it ({} bytes)",
                         show(dir.resolve(META)), show(meta.dataFile()), meta.size());
                 return new StoredObject(meta, body);
@@ -235,9 +263,14 @@ public final class LocalStore {
             }
             Files.delete(dir.resolve(META));                   // the object is gone from this moment
             fsyncDir(dir);                                     // ... also after a crash, before we say "deleted"
-            Files.deleteIfExists(dir.resolve(meta.dataFile()));
-            LOG.info("   removed {} and {}", show(dir.resolve(META)), show(meta.dataFile()));
-            deleteIfEmpty(dir);   // not empty = a concurrent upload of the same key is writing; leave it the folder
+            // Committed: the rest is tidying, and a failure only leaves something for recovery.
+            try {
+                Files.deleteIfExists(dir.resolve(meta.dataFile()));
+                LOG.info("   removed {} and {}", show(dir.resolve(META)), show(meta.dataFile()));
+                deleteIfEmpty(dir);   // not empty = a concurrent upload of the same key is writing; leave it the folder
+            } catch (IOException e) {
+                LOG.warn("   could not remove {} ({}); recovery will", show(meta.dataFile()), e.toString());
+            }
         } finally {
             lock.unlock();
         }
@@ -373,6 +406,45 @@ public final class LocalStore {
         }
     }
 
+    /** One step of undoing a failed operation. */
+    interface CleanupStep {
+        void run() throws IOException;
+    }
+
+    /**
+     * Runs every step even if one fails, and never lets a cleanup failure replace the original one:
+     * it is attached to {@code failure} (shown as "Suppressed:" in the stack trace) instead.
+     */
+    static void cleanUp(Throwable failure, CleanupStep... steps) {
+        for (CleanupStep step : steps) {
+            try {
+                step.run();
+            } catch (IOException | RuntimeException e) {
+                failure.addSuppressed(e);
+            }
+        }
+    }
+
+    /**
+     * A data file whose size differs from its label is corrupt: refuse it before a single byte is sent.
+     * The size comes from the open file itself, so a concurrent overwrite can't swap the file in between.
+     */
+    private static void checkSize(FileChannel channel, ObjectMeta meta, String bucket, String key) throws IOException {
+        long actual;
+        try {
+            actual = channel.size();
+        } catch (IOException | RuntimeException e) {
+            cleanUp(e, channel::close);
+            throw e;
+        }
+        if (actual != meta.size()) {
+            CorruptObjectException e = new CorruptObjectException(bucket + "/" + key + ": label says "
+                    + meta.size() + " bytes, " + meta.dataFile() + " has " + actual);
+            cleanUp(e, channel::close);
+            throw e;
+        }
+    }
+
     private static void deleteIfEmpty(Path dir) throws IOException {
         try {
             Files.deleteIfExists(dir);
@@ -398,22 +470,19 @@ public final class LocalStore {
         }
     }
 
-    /** Writes the label to a temp file, syncs it, renames it over "meta" in one atomic step, then syncs the folder. */
-    private static void writeMeta(Path dir, ObjectMeta meta) throws IOException {
+    /** Writes the label to a new temp file and syncs it; the caller renames it over "meta". Deletes it on failure. */
+    private static Path writeTmpMeta(Path dir, ObjectMeta meta) throws IOException {
         Path tmp = dir.resolve(META + ".tmp-" + UUID.randomUUID());
-        try {
-            try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
-                 Writer out = Channels.newWriter(channel, StandardCharsets.UTF_8)) {
-                meta.writeTo(out);
-                out.flush();
-                channel.force(true);
-            }
-            Files.move(tmp, dir.resolve(META), StandardCopyOption.ATOMIC_MOVE);
-            fsyncDir(dir);   // the rename is on disk: from here the new version survives a crash
+        try (FileChannel channel = FileChannel.open(tmp, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+             Writer out = Channels.newWriter(channel, StandardCharsets.UTF_8)) {
+            meta.writeTo(out);
+            out.flush();
+            channel.force(true);
         } catch (IOException | RuntimeException e) {
-            Files.deleteIfExists(tmp);
+            cleanUp(e, () -> Files.deleteIfExists(tmp));
             throw e;
         }
+        return tmp;
     }
 
     /** Path relative to the data folder, shortened for log lines. */

@@ -3,6 +3,7 @@ package dev.stash.api;
 import dev.stash.api.actions.BucketActions;
 import dev.stash.api.actions.ObjectActions;
 import dev.stash.api.body.AwsChunkedInputStream;
+import dev.stash.api.body.ClientGoneException;
 import dev.stash.api.error.S3Error;
 import dev.stash.api.error.S3Exception;
 import dev.stash.api.routing.Router;
@@ -56,15 +57,31 @@ public final class NodeHandler extends Handler.Abstract {
         String query = request.getHttpURI().getQuery();
         LOG.info("<- {} {}", request.getMethod(), query == null ? path : path + "?" + query);
         long start = System.nanoTime();
+        boolean answered = false;
         try {
-            handleS3(request, response, callback, path, query);
+            answered = handleS3(request, response, callback, path, query);
         } finally {
-            LOG.info("-> {} ({} ms)", response.getStatus(), (System.nanoTime() - start) / 1_000_000);
+            long ms = (System.nanoTime() - start) / 1_000_000;
+            if (answered) {
+                LOG.info("-> {} ({} ms)", response.getStatus(), ms);
+            } else {
+                LOG.info("-> client went away ({} ms)", ms);
+            }
         }
         return true;
     }
 
-    private void handleS3(Request request, Response response, Callback callback, String path, String query) {
+    /**
+     * Every failure is one of three kinds, each with its own reply and log level:
+     * <ul>
+     *   <li>client mistake (StorageException, S3Exception, bad aws-chunked framing): 4xx, INFO;</li>
+     *   <li>client gone (ClientGoneException): no reply, the connection is closed, INFO without stack trace;</li>
+     *   <li>our fault (any other exception): 500, or a cut connection if the reply has started; ERROR with stack trace.</li>
+     * </ul>
+     *
+     * @return false if the client went away, so there was nobody to answer
+     */
+    private boolean handleS3(Request request, Response response, Callback callback, String path, String query) {
         S3Request s3;
         try {
             s3 = Router.route(request.getMethod(), path, query);
@@ -72,7 +89,7 @@ public final class NodeHandler extends Handler.Abstract {
             LOG.info("   routed: bad URI ({})", e.getMessage());
             S3Error.send(response, callback, HttpStatus.BAD_REQUEST_400, "InvalidURI",
                     "Couldn't parse the specified URI.", path);
-            return;
+            return true;
         }
         LOG.info("   routed: {}  bucket={}  key={}", s3.action().s3Name, s3.bucket(), s3.key());
 
@@ -107,15 +124,20 @@ public final class NodeHandler extends Handler.Abstract {
             LOG.info("   refused: {}", e.getMessage());
             S3Error.send(response, callback, HttpStatus.BAD_REQUEST_400, "IncompleteBody",
                     "The request body is not valid aws-chunked data.", path);
+        } catch (ClientGoneException e) {
+            LOG.info("   client went away: {}", e.getMessage());
+            callback.failed(e);   // nobody to answer; failing the callback closes the connection
+            return false;
         } catch (IOException | RuntimeException e) {
-            LOG.warn("{} {} failed", request.getMethod(), path, e);
+            LOG.error("{} {} failed", request.getMethod(), path, e);
             if (response.isCommitted()) {
-                callback.failed(e);   // headers already sent: all we can do is cut the connection
+                callback.failed(e);   // the reply has started: cut the connection so it can't look complete
             } else {
                 S3Error.send(response, callback, HttpStatus.INTERNAL_SERVER_ERROR_500, "InternalError",
                         "We encountered an internal error. Please try again.", path);
             }
         }
+        return true;
     }
 
     /** HEAD responses have no body, so only the status tells the client what went wrong. */

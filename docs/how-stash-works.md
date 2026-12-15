@@ -77,8 +77,8 @@ which is why any fake key works. (Checking it is the SigV4 slice.)
 
 - **In:** every request that reaches this node.
 - **Does:** writes the first log line (`<-`), asks the Router what the request is, hands it to the
-  right action, and writes the last log line (`->`). If anything fails, it turns the failure into
-  an S3-style XML error (for example `404 NoSuchKey`).
+  right action, and writes the last log line (`->`). If anything fails, it sorts the failure into one
+  of three kinds (see "When something fails" below).
 - **Out:** the request plus "this is a PutObject".
 - **File:** `api/NodeHandler.java`, method `handle()`.
 
@@ -177,6 +177,29 @@ It never touches a box a label points to, and leaves a folder alone if its label
 recovery: removed 1 tmp labels, 2 orphan data files, 1 empty folders; kept 0 unreadable labels
 ```
 
+**When something fails.** Every failure is one of three kinds, and each has its own reply and log line:
+
+| Kind | Example | Reply | Log |
+|---|---|---|---|
+| client mistake | wrong checksum, no such key | 4xx S3 error | one INFO line |
+| client gone | phone lost Wi-Fi mid-upload | none, the connection is closed | `client went away`, INFO, no stack trace |
+| our fault | disk error, corrupt object, bug | 500 `InternalError`, or a cut connection if the reply had started | ERROR with stack trace |
+
+"Client gone" is told apart from "disk broke" by where the failure happens: only the streams that face the
+client are wrapped (`api/body/ClientGoneException.java`), so a failed read of the request or a failed write
+of the reply is labelled "client gone", and a disk error never is.
+
+An upload has a **commit point**: the moment the label is renamed. Before it, any failure undoes the work
+(the new box is deleted) and the request fails. After it, the upload has succeeded: if deleting the old
+box fails, that is only a leftover, logged as a WARN, and recovery removes it at the next start. Deletes
+work the same way once the label is gone. One case sits right on the line: the rename worked but syncing the
+folder failed. Then the new label may already be live, so its box is kept, and the reply is still 500,
+because we can't promise it survives a crash. On a 500 the client retries, and PUT and DELETE are safe
+to repeat (S3 has the same rule).
+
+When undoing fails too, the first error is kept and the cleanup error is attached to it ("Suppressed:" in
+the stack trace), so the log always shows what really went wrong.
+
 ## 5. The download trip: `aws s3 cp s3://photos/cat.txt -`
 
 Same stops, opposite direction for the bytes:
@@ -187,6 +210,12 @@ Same stops, opposite direction for the bytes:
 4. **LocalStore** reads the label, follows `dataFile=` to the box, and opens it.
 5. **ObjectActions** sends the label's info as headers (`Content-Length`, `ETag`, …) and streams
    the box's bytes back.
+
+**A broken box is never served as fine.** Before sending anything, LocalStore checks that the open box has
+exactly the size the label says. If not, the object is corrupt: 500 and an ERROR line saying
+`corrupt object` (phase E will repair it). If the box still ends early while sending, the reply is not
+finished normally: the connection is cut, so the client sees a failed download, never a short one that
+looks complete.
 
 ## 5b. The listing trip (`aws s3 ls s3://photos/`)
 
@@ -283,7 +312,7 @@ src/main/java/dev/stash/
 │   ├── routing/                   stop 5: Router, S3Request, Action
 │   ├── actions/                   stop 6: BucketActions, ObjectActions, ListPage
 │   ├── xml/Xml.java               escapes text for XML replies
-│   ├── body/                      unwraps aws-chunked uploads
+│   ├── body/                      unwraps aws-chunked uploads; ClientGoneException marks client hang-ups
 │   ├── upload/                    upload checks: headers first, then bytes as they stream
 │   └── error/                     S3Error builds XML errors; S3Exception = "fail with this error"
 └── storage/                   the disk side (never sees HTTP)
@@ -291,7 +320,8 @@ src/main/java/dev/stash/
     ├── ObjectMeta.java            the label's fields
     ├── BucketName.java            bucket name rules
     ├── ObjectKey.java             key rules (at most 1024 bytes)
-    └── StorageException.java      "no such bucket", "no such key", …
+    ├── StorageException.java      "no such bucket", "no such key", …
+    └── CorruptObjectException.java  a box that doesn't match its label (a server fault)
 
 deploy/
 ├── docker-compose.yml         6 nodes + HAProxy

@@ -114,17 +114,34 @@ The base everything else stands on. Every later slice reuses this storage code.
 - Done when: every crash state leaves either the old version or the new one, and recovery removes the leftovers.
 
 **A2. Request limits and leak audit**
+
+Order: A2a, A2a-fix, A2-race, A2b, A2c, A2d. One theme per slice.
+
 - A2a, upload integrity (done):
   - header checks before the body is read: length required (`MissingContentLength` 411), at most 5 GiB (`EntityTooLarge`), `Content-MD5` well formed (`InvalidDigest`), one `x-amz-checksum-*` header or trailer, well formed (`InvalidRequest`);
   - byte checks while streaming, verdict before the label switch: bytes vs declared length (`IncompleteBody`), `Content-MD5` (`BadDigest`), `x-amz-checksum-crc32`/`crc32c`/`crc64nvme`/`sha1`/`sha256` as header or aws-chunked trailer (`BadDigest`), a hex `x-amz-content-sha256` (`XAmzContentSHA256Mismatch`);
   - the key length limit is 1024 bytes of UTF-8 (`KeyTooLongError`), for every operation;
   - a refused upload keeps the old version and leaves no file behind, also when the client hangs up mid-body.
-- A2b, limits and leaks:
+- A2a-fix, repeated headers (input checks, left over from A2a):
+  - a header that must appear once (`Content-MD5`, `x-amz-checksum-*`, `x-amz-content-sha256`, `x-amz-trailer`, `x-amz-decoded-content-length`) is refused when sent twice; today only the first value is read.
+- A2-race, a deleted bucket can come back (isolation, not error handling):
+  - a first upload checks the bucket exists, DeleteBucket then succeeds on the still-empty bucket, and the upload recreates the bucket folder;
+  - fix: an upload creates only its own object folder, never the bucket folder; if the bucket is gone the upload gets `NoSuchBucket`;
+  - test: two threads racing "first upload" against "delete bucket" many times; a deleted bucket never holds an object afterwards;
+  - D4 (buckets cluster-wide) meets the same race at cluster scale.
+- A2b, failure handling: when a request fails, react correctly and leave nothing behind:
+  - three kinds of failure, each with its own reply and log: client mistake (4xx, INFO), client gone (no reply, INFO, no stack trace), our fault (500, ERROR with stack trace);
+  - a cleanup failure never hides the original error;
+  - a failed label switch removes the new data file at once, unless the label already points to it;
+  - a data file that doesn't match its label is caught before sending (500, "corrupt object"); if a download still breaks midway, the connection is cut so the client sees a failed download, never a short "complete" one;
+  - tests: hang-ups mid-upload and mid-download, open file count back to baseline after many failed requests, the hang-up test waits for the data file before disconnecting.
+- A2c, server limits:
   - Jetty limits: header size, idle and request timeouts (slowloris);
-  - a cap on requests running at once (`QoSHandler`, 503 `SlowDown`);
-  - an audit that every stream is closed on every error path, with tests that disconnect mid-upload and mid-download and then check no file handles are left;
-  - client hang-ups logged at INFO, not as server errors.
-- Done when: a hostile or broken client can't make the node store wrong data or leak resources.
+  - a cap on requests running at once (`QoSHandler`, 503 `SlowDown`).
+- A2d, safe and traceable logs:
+  - client values (keys, paths, queries) are escaped in log lines, so a key with a line break can't fake a log line;
+  - every request gets an id, sent as `x-amz-request-id` and in error XML, and printed on its log lines.
+- Done when: a hostile or broken client can't make the node store wrong data or leak resources, and every failure is traceable.
 
 **A3. Ways of working**
 - `docs/hld.md` (components, flows, failure model, Decisions section), `PROGRESS.md`, `docs/lld/` per module.

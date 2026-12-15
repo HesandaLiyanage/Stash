@@ -275,4 +275,74 @@ class LocalStoreTest {
         assertEquals(new LocalStore.Recovery(0, 0, 0, 0), new LocalStore(fresh).recover());
         assertTrue(Files.isDirectory(fresh));
     }
+
+    // ---- failure handling: undo before the commit point, succeed after it, never hide the first error ----
+
+    private Path dataFileOf(String key) throws Exception {
+        try (Stream<Path> files = Files.list(objectDir(key))) {
+            return files.filter(f -> f.getFileName().toString().startsWith("data-")).findFirst().orElseThrow();
+        }
+    }
+
+    /** Turns a data file into a folder with something inside, so deleting it fails. */
+    private static void makeUndeletable(Path file) throws IOException {
+        Files.delete(file);
+        Files.createDirectory(file);
+        Files.writeString(file.resolve("blocker"), "x");
+    }
+
+    @Test
+    void cleanupFailureIsAttachedToTheOriginalError() {
+        IOException original = new IOException("disk failed while writing");
+        IOException cleanupFailure = new IOException("could not delete data file");
+        boolean[] secondStepRan = {false};
+
+        LocalStore.cleanUp(original, () -> { throw cleanupFailure; }, () -> secondStepRan[0] = true);
+
+        assertArrayEquals(new Throwable[]{cleanupFailure}, original.getSuppressed());
+        assertTrue(secondStepRan[0], "a failed step must not stop the next one");
+    }
+
+    @Test
+    void failedLabelSwitchRemovesTheNewDataFile() throws Exception {
+        store.put("photos", "cat.jpg", "image/jpeg", bytes("version 1"));
+        Files.writeString(objectDir("cat.jpg").resolve("meta"), "junk that is not a label");
+
+        assertThrows(ObjectMeta.CorruptLabelException.class,
+                () -> store.put("photos", "cat.jpg", "image/jpeg", bytes("version 2")));
+
+        assertEquals(2, filesInBucket().size(), "meta + version 1 data only: " + filesInBucket());
+        assertEquals("junk that is not a label", Files.readString(objectDir("cat.jpg").resolve("meta")));
+    }
+
+    @Test
+    void oldDataThatCannotBeRemovedDoesNotFailTheUpload() throws Exception {
+        store.put("photos", "cat.jpg", "image/jpeg", bytes("version 1"));
+        makeUndeletable(dataFileOf("cat.jpg"));
+
+        store.put("photos", "cat.jpg", "image/jpeg", bytes("version 2"));   // committed: must not throw
+
+        assertEquals("version 2", read("cat.jpg"));
+    }
+
+    @Test
+    void dataThatCannotBeRemovedDoesNotFailTheDelete() throws Exception {
+        store.put("photos", "cat.jpg", "image/jpeg", bytes("version 1"));
+        makeUndeletable(dataFileOf("cat.jpg"));
+
+        store.delete("photos", "cat.jpg");   // label gone and synced: must not throw
+
+        assertEquals(NO_SUCH_KEY, reasonOf(() -> store.head("photos", "cat.jpg")));
+    }
+
+    @Test
+    void dataFileShorterThanItsLabelIsCorrupt() throws Exception {
+        store.put("photos", "cat.jpg", "image/jpeg", bytes("hello world"));
+        try (var channel = java.nio.channels.FileChannel.open(dataFileOf("cat.jpg"), java.nio.file.StandardOpenOption.WRITE)) {
+            channel.truncate(5);
+        }
+
+        CorruptObjectException e = assertThrows(CorruptObjectException.class, () -> store.get("photos", "cat.jpg"));
+        assertTrue(e.getMessage().contains("11") && e.getMessage().contains("5"), e.getMessage());
+    }
 }
