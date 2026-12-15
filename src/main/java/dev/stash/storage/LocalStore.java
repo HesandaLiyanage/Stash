@@ -1,5 +1,8 @@
 package dev.stash.storage;
 
+import dev.stash.storage.error.CorruptLabelException;
+import dev.stash.storage.error.CorruptObjectException;
+import dev.stash.storage.error.StorageException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -33,7 +36,7 @@ import java.util.concurrent.locks.ReentrantLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static dev.stash.storage.StorageException.Reason.*;
+import static dev.stash.storage.error.StorageException.Reason.*;
 
 /**
  * Buckets and objects on this node's own disk. Knows nothing about HTTP.
@@ -132,7 +135,7 @@ public final class LocalStore {
                 ObjectMeta meta;
                 try {
                     meta = readMeta(objectDir);   // null: first upload still writing, or just deleted
-                } catch (ObjectMeta.CorruptLabelException e) {
+                } catch (CorruptLabelException e) {
                     LOG.warn("   skipped {}: {}", show(objectDir), e.getMessage());   // one bad label must not hide the rest
                     continue;
                 }
@@ -197,26 +200,25 @@ public final class LocalStore {
                 renamed = true;
                 fsyncDir(dir);   // the rename is on disk: from here the new version survives a crash
             } catch (IOException | RuntimeException e) {
-                Path leftoverTmp = tmp;
-                cleanUp(e, () -> {
+                Path leftoverTmp = tmp;   // set only if the rename itself failed
+                CleanupStep removeTmp = () -> {
                     if (leftoverTmp != null) {
                         Files.deleteIfExists(leftoverTmp);
                     }
-                });
-                if (!renamed) {
-                    cleanUp(e, () -> Files.deleteIfExists(data), () -> deleteIfEmpty(dir));
+                };
+                if (renamed) {
+                    cleanUp(e, removeTmp);   // the label may point to our data file: keep it
+                } else {
+                    cleanUp(e, removeTmp, () -> Files.deleteIfExists(data), () -> deleteIfEmpty(dir));
                 }
                 throw e;
             }
             LOG.info("   label   {}  now points to {}", show(dir.resolve(META)), show(dataFile));
             if (old != null) {
-                // After the commit point a failure here is only a leftover: recovery removes it at the next start.
-                try {
+                tidyAfterCommit("old version " + show(old.dataFile()), () -> {
                     Files.deleteIfExists(dir.resolve(old.dataFile()));
                     LOG.info("   removed old version {}", show(old.dataFile()));
-                } catch (IOException e) {
-                    LOG.warn("   could not remove old version {} ({}); recovery will", show(old.dataFile()), e.toString());
-                }
+                });
             }
         } finally {
             lock.unlock();
@@ -228,16 +230,21 @@ public final class LocalStore {
         Path dir = objectDir(bucket, key);
         for (int attempt = 0; attempt < 3; attempt++) {
             ObjectMeta meta = requireMeta(dir, key);
+            FileChannel channel;
             try {
-                // Once open, the stream keeps reading this version even if an overwrite deletes the file.
-                FileChannel channel = FileChannel.open(dir.resolve(meta.dataFile()), StandardOpenOption.READ);
+                // Once open, the file keeps reading this version even if an overwrite deletes it.
+                channel = FileChannel.open(dir.resolve(meta.dataFile()), StandardOpenOption.READ);
+            } catch (NoSuchFileException e) {
+                continue;   // overwritten or deleted between reading the label and opening the data: read the label again
+            }
+            try {
                 checkSize(channel, meta, bucket, key);
-                InputStream body = Channels.newInputStream(channel);
                 LOG.info("   label   {}  points to {}, reading it ({} bytes)",
                         show(dir.resolve(META)), show(meta.dataFile()), meta.size());
-                return new StoredObject(meta, body);
-            } catch (NoSuchFileException e) {
-                // Overwritten or deleted between reading the label and opening the data: read the label again.
+                return new StoredObject(meta, Channels.newInputStream(channel));
+            } catch (IOException | RuntimeException e) {
+                cleanUp(e, channel::close);
+                throw e;
             }
         }
         throw new IOException("Object kept changing while being opened: " + key);
@@ -263,14 +270,11 @@ public final class LocalStore {
             }
             Files.delete(dir.resolve(META));                   // the object is gone from this moment
             fsyncDir(dir);                                     // ... also after a crash, before we say "deleted"
-            // Committed: the rest is tidying, and a failure only leaves something for recovery.
-            try {
+            tidyAfterCommit(show(meta.dataFile()), () -> {
                 Files.deleteIfExists(dir.resolve(meta.dataFile()));
                 LOG.info("   removed {} and {}", show(dir.resolve(META)), show(meta.dataFile()));
                 deleteIfEmpty(dir);   // not empty = a concurrent upload of the same key is writing; leave it the folder
-            } catch (IOException e) {
-                LOG.warn("   could not remove {} ({}); recovery will", show(meta.dataFile()), e.toString());
-            }
+            });
         } finally {
             lock.unlock();
         }
@@ -301,7 +305,7 @@ public final class LocalStore {
                 ObjectMeta meta;
                 try {
                     meta = readMeta(dir);
-                } catch (ObjectMeta.CorruptLabelException e) {
+                } catch (CorruptLabelException e) {
                     LOG.warn("recovery: kept {} untouched: {}", show(dir), e.getMessage());
                     corrupt++;
                     continue;
@@ -322,11 +326,8 @@ public final class LocalStore {
                         LOG.warn("recovery: kept unknown file {}", show(file));
                     }
                 }
-                try {
-                    Files.delete(dir);   // only succeeds if nothing is left in it
+                if (deleteIfEmpty(dir)) {   // not empty = holds a live object
                     emptyFolders++;
-                } catch (DirectoryNotEmptyException e) {
-                    // holds a live object
                 }
             }
         }
@@ -430,26 +431,31 @@ public final class LocalStore {
      * The size comes from the open file itself, so a concurrent overwrite can't swap the file in between.
      */
     private static void checkSize(FileChannel channel, ObjectMeta meta, String bucket, String key) throws IOException {
-        long actual;
-        try {
-            actual = channel.size();
-        } catch (IOException | RuntimeException e) {
-            cleanUp(e, channel::close);
-            throw e;
-        }
+        long actual = channel.size();
         if (actual != meta.size()) {
-            CorruptObjectException e = new CorruptObjectException(bucket + "/" + key + ": label says "
+            throw new CorruptObjectException(bucket + "/" + key + ": label says "
                     + meta.size() + " bytes, " + meta.dataFile() + " has " + actual);
-            cleanUp(e, channel::close);
-            throw e;
         }
     }
 
-    private static void deleteIfEmpty(Path dir) throws IOException {
+    /** @return true if the folder was empty and is now gone */
+    private static boolean deleteIfEmpty(Path dir) throws IOException {
         try {
-            Files.deleteIfExists(dir);
+            return Files.deleteIfExists(dir);
         } catch (DirectoryNotEmptyException e) {
-            // still in use
+            return false;   // still in use
+        }
+    }
+
+    /**
+     * Runs tidy-up steps after the commit point. The request has already succeeded, so a failure here is
+     * only a leftover: logged as a WARN, and recovery removes it at the next start.
+     */
+    private void tidyAfterCommit(String what, CleanupStep step) {
+        try {
+            step.run();
+        } catch (IOException | RuntimeException e) {
+            LOG.warn("   could not remove {} ({}); recovery will", what, e.toString());
         }
     }
 

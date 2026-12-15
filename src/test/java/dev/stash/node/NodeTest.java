@@ -341,6 +341,21 @@ class NodeTest {
     }
 
     @Test
+    void clientThatStopsSendingButStillListensGetsNoReply() throws Exception {
+        putFirstVersion();
+        try (Socket socket = new Socket("localhost", node.port())) {
+            socket.setSoTimeout(5000);
+            socket.getOutputStream().write(("PUT /photos/cat.txt HTTP/1.1\r\nHost: x\r\nContent-Length: 100\r\n\r\nhellO")
+                    .getBytes(StandardCharsets.US_ASCII));
+            socket.shutdownOutput();   // half-close: no more body, but still reading
+            String reply = new String(socket.getInputStream().readAllBytes(), StandardCharsets.US_ASCII);
+            assertEquals("", reply, "the connection must be closed without an error page");
+        }
+        waitUntil(() -> dataFiles() == 1, "the new data file was not cleaned up");
+        assertFirstVersionIntact();
+    }
+
+    @Test
     void clientThatHangsUpMidDownloadIsNotAServerError() throws Exception {
         put("/photos", "");
         assertEquals(200, send("PUT", "/photos/big.bin",

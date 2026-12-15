@@ -1,4 +1,4 @@
-package dev.stash.storage;
+package dev.stash.storage.error;
 
 /** An expected storage failure (missing bucket, missing key, ...). The API layer maps each reason to an S3 error. */
 public final class StorageException extends RuntimeException {

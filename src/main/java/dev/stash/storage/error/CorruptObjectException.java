@@ -1,4 +1,4 @@
-package dev.stash.storage;
+package dev.stash.storage.error;
 
 import java.io.IOException;
 

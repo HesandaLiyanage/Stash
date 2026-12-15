@@ -1,5 +1,6 @@
 package dev.stash.storage;
 
+import dev.stash.storage.error.StorageException;
 import java.nio.charset.StandardCharsets;
 
 /**

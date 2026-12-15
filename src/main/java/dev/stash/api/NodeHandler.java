@@ -2,14 +2,11 @@ package dev.stash.api;
 
 import dev.stash.api.actions.BucketActions;
 import dev.stash.api.actions.ObjectActions;
-import dev.stash.api.body.AwsChunkedInputStream;
-import dev.stash.api.body.ClientGoneException;
-import dev.stash.api.error.S3Error;
+import dev.stash.api.error.ErrorHandler;
 import dev.stash.api.error.S3Exception;
 import dev.stash.api.routing.Router;
 import dev.stash.api.routing.S3Request;
 import dev.stash.storage.LocalStore;
-import dev.stash.storage.StorageException;
 import org.eclipse.jetty.http.HttpHeader;
 import org.eclipse.jetty.http.HttpMethod;
 import org.eclipse.jetty.http.HttpStatus;
@@ -24,8 +21,8 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 
 /**
- * Entry point for every HTTP request: route it, hand it to the matching action, and turn failures into
- * S3 errors.
+ * Entry point for every HTTP request: route it and hand it to the matching action.
+ * Any failure goes to {@link ErrorHandler}.
  * Contract of handle(): return true = "I took this request", and then the callback MUST be
  * completed (succeeded or failed) exactly once, or the client waits forever.
  */
@@ -72,28 +69,14 @@ public final class NodeHandler extends Handler.Abstract {
     }
 
     /**
-     * Every failure is one of three kinds, each with its own reply and log level:
-     * <ul>
-     *   <li>client mistake (StorageException, S3Exception, bad aws-chunked framing): 4xx, INFO;</li>
-     *   <li>client gone (ClientGoneException): no reply, the connection is closed, INFO without stack trace;</li>
-     *   <li>our fault (any other exception): 500, or a cut connection if the reply has started; ERROR with stack trace.</li>
-     * </ul>
+     * Routes the request and runs its action. Failures are not handled here: they all go to ErrorHandler.
      *
      * @return false if the client went away, so there was nobody to answer
      */
     private boolean handleS3(Request request, Response response, Callback callback, String path, String query) {
-        S3Request s3;
         try {
-            s3 = Router.route(request.getMethod(), path, query);
-        } catch (IllegalArgumentException e) {
-            LOG.info("   routed: bad URI ({})", e.getMessage());
-            S3Error.send(response, callback, HttpStatus.BAD_REQUEST_400, "InvalidURI",
-                    "Couldn't parse the specified URI.", path);
-            return true;
-        }
-        LOG.info("   routed: {}  bucket={}  key={}", s3.action().s3Name, s3.bucket(), s3.key());
-
-        try {
+            S3Request s3 = Router.route(request.getMethod(), path, query);
+            LOG.info("   routed: {}  bucket={}  key={}", s3.action().s3Name, s3.bucket(), s3.key());
             switch (s3.action()) {
                 case LIST_BUCKETS -> buckets.listBuckets(response, callback);
                 case CREATE_BUCKET -> buckets.create(s3, response, callback);
@@ -103,46 +86,12 @@ public final class NodeHandler extends Handler.Abstract {
                 case GET_OBJECT -> objects.get(s3, response, callback);
                 case HEAD_OBJECT -> objects.head(s3, response, callback);
                 case DELETE_OBJECT -> objects.delete(s3, response, callback);
-                case UNKNOWN -> S3Error.send(response, callback, HttpStatus.NOT_IMPLEMENTED_501, "NotImplemented",
-                        "This operation is not implemented yet.", path);
+                case UNKNOWN -> throw new S3Exception(HttpStatus.NOT_IMPLEMENTED_501, "NotImplemented",
+                        "This operation is not implemented yet.");
             }
-        } catch (StorageException e) {
-            LOG.info("   refused: {}", e.getMessage());
-            if (HttpMethod.HEAD.is(request.getMethod())) {
-                sendStatusOnly(response, callback, S3Error.status(e));
-            } else {
-                S3Error.send(response, callback, e, path);
-            }
-        } catch (S3Exception e) {
-            LOG.info("   refused: {} ({})", e.code(), e.getMessage());
-            if (HttpMethod.HEAD.is(request.getMethod())) {
-                sendStatusOnly(response, callback, e.status());
-            } else {
-                S3Error.send(response, callback, e.status(), e.code(), e.getMessage(), path);
-            }
-        } catch (AwsChunkedInputStream.ChunkFormatException e) {
-            LOG.info("   refused: {}", e.getMessage());
-            S3Error.send(response, callback, HttpStatus.BAD_REQUEST_400, "IncompleteBody",
-                    "The request body is not valid aws-chunked data.", path);
-        } catch (ClientGoneException e) {
-            LOG.info("   client went away: {}", e.getMessage());
-            callback.failed(e);   // nobody to answer; failing the callback closes the connection
-            return false;
+            return true;
         } catch (IOException | RuntimeException e) {
-            LOG.error("{} {} failed", request.getMethod(), path, e);
-            if (response.isCommitted()) {
-                callback.failed(e);   // the reply has started: cut the connection so it can't look complete
-            } else {
-                S3Error.send(response, callback, HttpStatus.INTERNAL_SERVER_ERROR_500, "InternalError",
-                        "We encountered an internal error. Please try again.", path);
-            }
+            return ErrorHandler.handle(e, request, response, callback);
         }
-        return true;
-    }
-
-    /** HEAD responses have no body, so only the status tells the client what went wrong. */
-    private static void sendStatusOnly(Response response, Callback callback, int status) {
-        response.setStatus(status);
-        callback.succeeded();
     }
 }

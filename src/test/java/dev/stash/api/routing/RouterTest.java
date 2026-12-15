@@ -1,5 +1,6 @@
 package dev.stash.api.routing;
 
+import dev.stash.api.error.S3Exception;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -71,9 +72,9 @@ class RouterTest {
 
     @Test
     void brokenPercentCodeIsRejected() {
-        assertThrows(IllegalArgumentException.class, () -> Router.route("GET", "/b/a%zz", null));
-        assertThrows(IllegalArgumentException.class, () -> Router.route("GET", "/b/a%2", null));
-        assertThrows(IllegalArgumentException.class, () -> Router.route("GET", "/b/a%FF", null));   // not UTF-8
-        assertThrows(IllegalArgumentException.class, () -> Router.route("GET", "/b", "prefix=%g1"));
+        assertThrows(S3Exception.class, () -> Router.route("GET", "/b/a%zz", null));
+        assertThrows(S3Exception.class, () -> Router.route("GET", "/b/a%2", null));
+        assertThrows(S3Exception.class, () -> Router.route("GET", "/b/a%FF", null));   // not UTF-8
+        assertThrows(S3Exception.class, () -> Router.route("GET", "/b", "prefix=%g1"));
     }
 }

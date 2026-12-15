@@ -1,5 +1,6 @@
 package dev.stash.storage;
 
+import dev.stash.storage.error.CorruptLabelException;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
@@ -58,9 +59,4 @@ public record ObjectMeta(String key, long size, String etag, String contentType,
     }
 
     /** A label that exists but can't be read. Its folder is left alone: nobody knows which data file is current. */
-    public static final class CorruptLabelException extends IOException {
-        CorruptLabelException(String detail) {
-            super("corrupt label: " + detail);
-        }
-    }
 }

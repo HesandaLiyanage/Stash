@@ -1,9 +1,10 @@
 package dev.stash.api.actions;
 
-import dev.stash.api.body.ClientGoneException;
+import dev.stash.api.body.ClientStreams;
+import dev.stash.api.error.ClientGoneException;
+import dev.stash.storage.error.CorruptObjectException;
 import dev.stash.api.routing.S3Request;
 import dev.stash.api.upload.UploadRequest;
-import dev.stash.storage.CorruptObjectException;
 import dev.stash.storage.LocalStore;
 import dev.stash.storage.ObjectMeta;
 import org.eclipse.jetty.http.HttpFields;
@@ -40,7 +41,7 @@ public final class ObjectActions {
         HttpFields headers = request.getHeaders();
         // Header checks first: a refused upload is answered before the client sends its body.
         UploadRequest upload = UploadRequest.from(headers);
-        InputStream body = upload.body(ClientGoneException.watch(Content.Source.asInputStream(request)));
+        InputStream body = upload.body(ClientStreams.watch(Content.Source.asInputStream(request)));
         String contentType = headers.get(HttpHeader.CONTENT_TYPE);
 
         ObjectMeta meta = store.put(s3.bucket(), s3.key(),
@@ -62,14 +63,19 @@ public final class ObjectActions {
         try (InputStream in = object.body()) {
             response.setStatus(HttpStatus.OK_200);
             putObjectHeaders(response, object.meta());
-            OutputStream out = ClientGoneException.watch(Content.Sink.asOutputStream(response));
+            OutputStream out = ClientStreams.watch(Content.Sink.asOutputStream(response));
             copyExactly(in, out, object.meta().size());
             out.close();
         }
         callback.succeeded();
     }
 
-    /** Disk read failures stay plain IOExceptions (our fault); write failures arrive as ClientGoneException. */
+    /**
+     * Not error handling: this replaces {@code in.transferTo(out)}, which stops quietly when the file ends
+     * early and so makes a short file look complete. Counting tells us the file is at fault before the socket
+     * is touched. It only throws; ErrorHandler handles. Disk read failures stay plain IOExceptions (our fault);
+     * write failures arrive as ClientGoneException from ClientStreams.
+     */
     private static void copyExactly(InputStream in, OutputStream out, long size) throws IOException {
         byte[] buffer = new byte[64 * 1024];
         long left = size;
