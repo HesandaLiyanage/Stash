@@ -1,15 +1,16 @@
 package dev.stash.api;
 
+import dev.stash.api.error.ChunkFormatException;
+import dev.stash.api.error.ClientGoneException;
+import dev.stash.storage.error.StorageException;
 import dev.stash.api.actions.BucketActions;
 import dev.stash.api.actions.ObjectActions;
 import dev.stash.api.body.AwsChunkedInputStream;
-import dev.stash.api.body.ClientGoneException;
 import dev.stash.api.error.S3Error;
 import dev.stash.api.error.S3Exception;
 import dev.stash.api.routing.Router;
 import dev.stash.api.routing.S3Request;
 import dev.stash.storage.LocalStore;
-import dev.stash.storage.StorageException;
 import org.eclipse.jetty.http.HttpHeader;
 import org.eclipse.jetty.http.HttpMethod;
 import org.eclipse.jetty.http.HttpStatus;
@@ -120,7 +121,7 @@ public final class NodeHandler extends Handler.Abstract {
             } else {
                 S3Error.send(response, callback, e.status(), e.code(), e.getMessage(), path);
             }
-        } catch (AwsChunkedInputStream.ChunkFormatException e) {
+        } catch (ChunkFormatException e) {
             LOG.info("   refused: {}", e.getMessage());
             S3Error.send(response, callback, HttpStatus.BAD_REQUEST_400, "IncompleteBody",
                     "The request body is not valid aws-chunked data.", path);

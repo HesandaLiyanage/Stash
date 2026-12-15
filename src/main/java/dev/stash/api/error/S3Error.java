@@ -1,7 +1,7 @@
 package dev.stash.api.error;
 
+import dev.stash.storage.error.StorageException;
 import dev.stash.api.xml.Xml;
-import dev.stash.storage.StorageException;
 import org.eclipse.jetty.http.HttpHeader;
 import org.eclipse.jetty.http.HttpStatus;
 import org.eclipse.jetty.io.Content;

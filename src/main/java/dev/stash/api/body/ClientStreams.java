@@ -1,6 +1,6 @@
 package dev.stash.api.body;
 
-import org.eclipse.jetty.io.QuietException;
+import dev.stash.api.error.ClientGoneException;
 
 import java.io.FilterInputStream;
 import java.io.FilterOutputStream;
@@ -9,18 +9,12 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * The client hung up or stalled: reading its request body or writing our reply failed.
- * Normal life (a phone loses Wi-Fi), not a server fault, so it is logged quietly and not answered.
- *
- * <p>The label is put on where the failure happens, by wrapping only the streams that face the client.
- * A disk error never passes through these wrappers, so it stays a plain IOException: our fault.
- * It extends IOException so LocalStore's cleanup treats it like any other failed upload.
- * It is a Jetty QuietException, so Jetty doesn't log its own warning when the failed request is closed.
+ * Wraps the two streams that face the client, so their failures get the meaning "the client is gone".
+ * This is where the meaning is given: later, a plain IOException can't tell a hang-up from a disk error.
  */
-public final class ClientGoneException extends IOException implements QuietException {
+public final class ClientStreams {
 
-    private ClientGoneException(IOException cause) {
-        super(cause.getMessage() == null ? cause.getClass().getSimpleName() : cause.getMessage(), cause);
+    private ClientStreams() {
     }
 
     /** The request body: any read failure means the client is gone. */

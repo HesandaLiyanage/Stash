@@ -1,5 +1,8 @@
 package dev.stash.storage;
 
+import dev.stash.storage.error.CorruptLabelException;
+import dev.stash.storage.error.CorruptObjectException;
+import dev.stash.storage.error.StorageException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -16,7 +19,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 
-import static dev.stash.storage.StorageException.Reason.*;
+import static dev.stash.storage.error.StorageException.Reason.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class LocalStoreTest {
@@ -236,7 +239,7 @@ class LocalStoreTest {
         Files.writeString(objectDir("bad.txt").resolve("meta"), "junk that is not a label");
 
         assertEquals(List.of("good.txt"), store.listObjects("photos", "").stream().map(ObjectMeta::key).toList());
-        assertThrows(ObjectMeta.CorruptLabelException.class, () -> store.get("photos", "bad.txt"));
+        assertThrows(CorruptLabelException.class, () -> store.get("photos", "bad.txt"));
 
         // Without a readable label nobody knows which data file is current, so nothing in that folder is touched.
         assertEquals(new LocalStore.Recovery(0, 0, 0, 1), store.recover());
@@ -251,7 +254,7 @@ class LocalStoreTest {
         Files.write(objectDir("bad.txt").resolve("meta"), new byte[]{'k', 'e', 'y', '=', (byte) 0xFF, '\n'});
 
         assertEquals(List.of("good.txt"), store.listObjects("photos", "").stream().map(ObjectMeta::key).toList());
-        assertThrows(ObjectMeta.CorruptLabelException.class, () -> store.get("photos", "bad.txt"));
+        assertThrows(CorruptLabelException.class, () -> store.get("photos", "bad.txt"));
         assertEquals(new LocalStore.Recovery(0, 0, 0, 1), store.recover());
         assertEquals("good", read("good.txt"));
     }
@@ -308,7 +311,7 @@ class LocalStoreTest {
         store.put("photos", "cat.jpg", "image/jpeg", bytes("version 1"));
         Files.writeString(objectDir("cat.jpg").resolve("meta"), "junk that is not a label");
 
-        assertThrows(ObjectMeta.CorruptLabelException.class,
+        assertThrows(CorruptLabelException.class,
                 () -> store.put("photos", "cat.jpg", "image/jpeg", bytes("version 2")));
 
         assertEquals(2, filesInBucket().size(), "meta + version 1 data only: " + filesInBucket());

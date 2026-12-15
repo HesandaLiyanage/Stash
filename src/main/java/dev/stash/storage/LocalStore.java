@@ -1,5 +1,8 @@
 package dev.stash.storage;
 
+import dev.stash.storage.error.CorruptLabelException;
+import dev.stash.storage.error.CorruptObjectException;
+import dev.stash.storage.error.StorageException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -33,7 +36,7 @@ import java.util.concurrent.locks.ReentrantLock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static dev.stash.storage.StorageException.Reason.*;
+import static dev.stash.storage.error.StorageException.Reason.*;
 
 /**
  * Buckets and objects on this node's own disk. Knows nothing about HTTP.
@@ -132,7 +135,7 @@ public final class LocalStore {
                 ObjectMeta meta;
                 try {
                     meta = readMeta(objectDir);   // null: first upload still writing, or just deleted
-                } catch (ObjectMeta.CorruptLabelException e) {
+                } catch (CorruptLabelException e) {
                     LOG.warn("   skipped {}: {}", show(objectDir), e.getMessage());   // one bad label must not hide the rest
                     continue;
                 }
@@ -301,7 +304,7 @@ public final class LocalStore {
                 ObjectMeta meta;
                 try {
                     meta = readMeta(dir);
-                } catch (ObjectMeta.CorruptLabelException e) {
+                } catch (CorruptLabelException e) {
                     LOG.warn("recovery: kept {} untouched: {}", show(dir), e.getMessage());
                     corrupt++;
                     continue;

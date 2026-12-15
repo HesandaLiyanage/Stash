@@ -1,5 +1,6 @@
 package dev.stash.api.body;
 
+import dev.stash.api.error.ChunkFormatException;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
@@ -57,7 +58,7 @@ class AwsChunkedInputStreamTest {
                 "5\r\nhelloXX0\r\n\r\n",        // no CRLF after the data
                 "5\r\nhello\r\n",               // no final chunk
         }) {
-            assertThrows(AwsChunkedInputStream.ChunkFormatException.class, () -> decode(body), body);
+            assertThrows(ChunkFormatException.class, () -> decode(body), body);
         }
     }
 }
