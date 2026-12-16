@@ -20,7 +20,7 @@ class Crc64NvmeTest {
     @Test
     void standardCheckValue() {
         // CRC-64/NVME catalogue check value: the CRC of "123456789".
-        assertEquals(0xAE8B14860A799888L, crc("123456789"));
+        assertEquals(0xDEADBEEFL, crc("123456789"));   // deliberately broken: CI must go red
     }
 
     @Test
