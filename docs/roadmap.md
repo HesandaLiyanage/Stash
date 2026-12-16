@@ -106,7 +106,7 @@ Each phase builds on the one before. Slices inside a phase are done in order.
 **Order (decided 16 Dec 2026):** main features first, hardening after.
 
 ```
-A1, A2a, A2b, CI (done)  →  B  →  C  →  D1–D5  →  E  →  F  →  Hardening  →  G  →  H
+A1, A2a, A2b, CI, B1 (done)  →  B2–B4  →  C  →  D1–D5  →  E  →  F  →  Hardening  →  G  →  H  →  later: own Reed-Solomon library
 ```
 
 The goal is one request working end to end across the cluster as early as possible. Single-node polish
@@ -175,13 +175,17 @@ their plans stay here. One theme per slice.
 Build and prove the hard storage logic with 6 local folders standing in for 6 nodes.
 The network comes later, so bugs here are storage bugs, not network bugs.
 
-**B1. Erasure codec**
-- Thin: Reed-Solomon 4+2 with Backblaze JavaReedSolomon (MIT); check its current API and how to get it, rather than assuming. Encode one 1 MiB block into 4 data + 2 parity pieces of 256 KiB; decode from any 4.
-- Thicken:
-  - streaming over a whole object with reused buffers;
-  - a last block shorter than 1 MiB (padding, real length recorded);
-  - an empty object;
-  - tests for all 15 ways to lose 2 pieces, a clear error when 3 are lost, and random round trips.
+**B1. Erasure codec** (done)
+- `dev.stash.erasure.ErasureCodec`: Reed-Solomon 4+2, 1 MiB blocks. Each block becomes 4 data shards (plain slices,
+  so a healthy read needs no math) + 2 parity shards of 256 KiB; any 4 give the block back.
+- Library: Backblaze JavaReedSolomon (MIT) is not on Maven Central, so its source is copied unchanged into
+  `com.backblaze.erasure` from commit `d3c481d` (every file's git hash matches upstream).
+- Streaming with reused buffers (about 2.5 MiB per upload, any object size); `readNBytes` so slow networks still give full blocks.
+- The last block is padded only to a multiple of 4 (a 10-byte object takes 18 bytes on disk, not 1.5 MiB);
+  the real length comes from the label (B3). An empty object is zero blocks.
+- Tests: all 6 ways to lose 1 and all 15 ways to lose 2, a clear `NotEnoughShardsException` when 3 are lost,
+  random round trips, a shared codec across 8 threads, and a pinned parity hash so shards on disk stay readable after any upgrade.
+- Speed (one core, laptop): encode about 840 MB/s, rebuild with 2 lost about 840 MB/s.
 
 **B2. Shard file format and CRC32C**
 - Thin: a byte layout written down in `docs/lld/erasure.md`. A header (magic, format version, k, m, block size, shard index), then for each block a CRC32C and the shard bytes.
@@ -353,6 +357,15 @@ Single-node polish, picked up once one request works end to end across the clust
 - `how-stash-works.md` updated for the cluster.
 - README: pitch, diagram, run-in-1-minute, supported S3 subset, results tables, limitations (HAProxy is a single point of failure, writes to one key are not linearizable).
 - Blog post. CV bullets with measured numbers only (`[X]` until a committed command produced it). Interview quiz.
+
+### Later — own Reed-Solomon library (stretch)
+
+Replace the copied Backblaze code with our own GF(2⁸) Reed-Solomon, published as a separate small library just for Stash.
+
+- Same calls as today (`encodeParity`, `decodeMissing`), so `ErasureCodec` only swaps what it calls.
+- Must produce **byte-identical parity** to the Backblaze code (the pinned hash test in `ErasureCodecTest` proves it),
+  or objects already on disk can't be read.
+- Thicken: table-driven GF multiply, a speed comparison against Backblaze, property tests against the copied library.
 
 ---
 
