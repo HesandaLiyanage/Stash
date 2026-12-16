@@ -1,0 +1,43 @@
+# Runs every test on Linux (where the nodes run) for each pull request into main and each push to main.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# The workflow may read the code and nothing else: no pushing, commenting or changing settings.
+permissions:
+  contents: read
+
+# A new push to the same branch cancels the run still going for the previous one.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: mvn verify (Linux, Java 25)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15   # a hung socket test must not run until GitHub's 6-hour limit
+    steps:
+      # Actions are pinned to a commit, not a tag: a tag can be moved to other code, a commit can't.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      # verify = compile, all tests, and build target/stash.jar, so a broken jar fails the check too.
+      - run: mvn -B -ntp verify
+
+      # When a test fails, its full output (including captured node logs) can be downloaded from the run.
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
+          retention-days: 14

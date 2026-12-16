@@ -13,24 +13,26 @@ Where they disagree, the newest decision wins and is logged in `docs/hld.md` →
 **Done (single node):** Jetty 12 on virtual threads, yaml config, Docker Compose with 6 nodes + HAProxy,
 S3 routing, S3 XML errors, local disk storage (new data file + atomic `meta` rename + striped locks),
 aws-chunked bodies, CreateBucket, DeleteBucket, ListBuckets, PutObject, GetObject, HeadObject,
-DeleteObject, ListObjectsV2, step-by-step logs, `docs/how-stash-works.md`.
+DeleteObject, ListObjectsV2, step-by-step logs, `docs/how-stash-works.md`,
+durable saves + startup recovery (A1), upload integrity checks (A2a), failure handling with one
+ErrorHandler (A2b), CI on every pull request.
 
 **Not done:** everything distributed (erasure, cluster, coordinator, quorums, healing),
 SigV4, multipart, ranged GET, and all the proof (chaos, compatibility, benchmark).
 
-**Gaps found in the done part** (fixed in Phase A):
+**Gaps found in the done part:**
 
-| Gap | Risk |
-|---|---|
-| No fsync of folders after rename, mkdir or delete | Power loss can undo a write the client was told succeeded |
-| Crash leftovers (`meta.tmp-*`, data files no label points to) are never cleaned | Disk slowly fills with garbage |
-| PUT doesn't check the byte count against `Content-Length` / `x-amz-decoded-content-length` | A cut-off upload could be stored as a complete object |
-| `Content-MD5` header is ignored | A corrupted upload is accepted |
-| aws-chunked chunk signatures and trailer checksums are skipped, not checked | Tampered or corrupted chunks are accepted |
-| No key length limit (S3: 1024 bytes) | Huge keys in memory, logs and labels |
-| ListObjects loads every label of the bucket into memory | Memory grows with bucket size |
-| Delete removes files at once | Breaks once healing exists: deleted objects come back (needs tombstones) |
-| `/health` always says OK | HAProxy sends traffic to a node that can't do its job |
+| Gap | Risk | Status |
+|---|---|---|
+| No fsync of folders after rename, mkdir or delete | Power loss can undo a write the client was told succeeded | fixed (A1) |
+| Crash leftovers (`meta.tmp-*`, data files no label points to) are never cleaned | Disk slowly fills with garbage | fixed (A1) |
+| PUT doesn't check the byte count against `Content-Length` / `x-amz-decoded-content-length` | A cut-off upload could be stored as a complete object | fixed (A2a) |
+| `Content-MD5` header is ignored | A corrupted upload is accepted | fixed (A2a) |
+| aws-chunked trailer checksums are skipped | Corrupted chunks are accepted | fixed (A2a); chunk *signatures* wait for F1 |
+| No key length limit (S3: 1024 bytes) | Huge keys in memory, logs and labels | fixed (A2a) |
+| ListObjects loads every label of the bucket into memory | Memory grows with bucket size | open (D5) |
+| Delete removes files at once | Breaks once healing exists: deleted objects come back (needs tombstones) | open (D3) |
+| `/health` always says OK | HAProxy sends traffic to a node that can't do its job | open (C3) |
 
 ---
 
@@ -101,6 +103,17 @@ We go through it at the plan step (what applies) and at review (what was done).
 Each phase builds on the one before. Slices inside a phase are done in order.
 "Thicken" lists the extra work that makes a slice reliable, accurate, efficient and safe.
 
+**Order (decided 16 Dec 2026):** main features first, hardening after.
+
+```
+A1, A2a, A2b, CI (done)  →  B  →  C  →  D1–D5  →  E  →  F  →  Hardening  →  G  →  H
+```
+
+The goal is one request working end to end across the cluster as early as possible. Single-node polish
+(repeated headers, the bucket race, server limits, log safety, small S3 gaps) moves to the Hardening phase.
+Distributed atomicity does **not** move: how a PUT stays consistent across 6 nodes (quorum, prepare/commit,
+versions) is designed into phase D itself, because bolting it on later would mean rewriting PUT and GET.
+
 ### Phase A — Make the single node solid
 
 The base everything else stands on. Every later slice reuses this storage code.
@@ -115,7 +128,8 @@ The base everything else stands on. Every later slice reuses this storage code.
 
 **A2. Request limits and leak audit**
 
-Order: A2a, A2a-fix, A2-race, A2b, A2c, A2d. One theme per slice.
+A2a and A2b are done. A2a-fix, A2-race, A2c and A2d moved to the Hardening phase (see the order above);
+their plans stay here. One theme per slice.
 
 - A2a, upload integrity (done):
   - header checks before the body is read: length required (`MissingContentLength` 411), at most 5 GiB (`EntityTooLarge`), `Content-MD5` well formed (`InvalidDigest`), one `x-amz-checksum-*` header or trailer, well formed (`InvalidRequest`);
@@ -144,11 +158,14 @@ Order: A2a, A2a-fix, A2-race, A2b, A2c, A2d. One theme per slice.
 - Done when: a hostile or broken client can't make the node store wrong data or leak resources, and every failure is traceable.
 
 **A3. Ways of working**
-- `docs/hld.md` (components, flows, failure model, Decisions section), `PROGRESS.md`, `docs/lld/` per module.
-- Conventional commits (`feat(storage): …`).
-- GitHub Actions running `mvn test` on every PR.
+- Done: conventional commits (`feat(storage): …`).
+- Done: GitHub Actions (`.github/workflows/ci.yml`) runs `mvn verify` (all tests + the jar) on Linux, Java 25,
+  for every pull request into `main` and every push to `main`. Read-only permissions, actions pinned to a commit,
+  15-minute timeout, test reports attached when a run fails.
+- Moved to Hardening: `docs/hld.md` (components, flows, failure model, Decisions section), `PROGRESS.md`,
+  `docs/lld/` per module.
 
-**A4. Small S3 gaps**
+**A4. Small S3 gaps** (moved to Hardening)
 - HeadBucket.
 - User metadata (`x-amz-meta-*`) stored and returned.
 - `Content-Type`, `Cache-Control` and similar headers kept.
@@ -290,6 +307,18 @@ The network comes later, so bugs here are storage bugs, not network bugs.
 **F4. Undecided extras** (decide later)
 - Configurable k+m (4+2, 3+3, 8+4) with quorums derived from it.
 - Small-object packing into ~64 MB segments with an index and compaction (links to the Apache James compaction work).
+
+### Hardening — after the features, before the proof
+
+Single-node polish, picked up once one request works end to end across the cluster:
+
+- A2a-fix (repeated headers), A2-race (deleted bucket can come back), A2c (server limits), A2d (safe and
+  traceable logs): plans in Phase A above.
+- The rest of A3: `docs/hld.md`, `PROGRESS.md`, `docs/lld/`.
+- A4: HeadBucket, user metadata, kept headers.
+- Concurrency tests for every write path (two writers on one key, write vs delete, write vs DeleteBucket),
+  now on the distributed paths too.
+- D6 consistency write-up, if not already written with phase D.
 
 ### Phase G — Proof
 
