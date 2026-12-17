@@ -23,7 +23,10 @@ Stash is a program that **speaks the same HTTP language as Amazon S3**, so any S
                                            │               │     ObjectActions          │
                                            │               │     (checks the upload)    │
                                            │               │           │                │
-                                           │               │      LocalStore ─► disk    │
+                                           │               │     ErasureStore           │
+                                           │               │  (codec: 6 pieces/block)   │
+                                           │               │           │                │
+                                           │               │  LocalStore × 6 ─► disk-0…5│
                                            │               │                            │
                                            │        ErrorHandler  ◄── any failure       │
                                            └────────────────────────────────────────────┘
@@ -132,7 +135,7 @@ here reaches it while it waits: it never uploads 5 GB just to hear "no".
 | `x-amz-content-sha256` is `UNSIGNED-PAYLOAD`, `STREAMING-…` or a real SHA-256 | `400 InvalidArgument` |
 
 **Round 2: the bytes, while they stream to the disk** (`api/upload/VerifyingInputStream.java`).
-Every byte passes through a checker on its way to LocalStore. It counts them and computes, in one pass,
+Every byte passes through a checker on its way to ErasureStore. It counts them and computes, in one pass,
 every fingerprint the headers promised:
 
 | Promise | If the bytes don't match |
@@ -145,36 +148,53 @@ every fingerprint the headers promised:
 The CLI sends a CRC64NVME and a SHA-256 with every upload, so every `aws s3 cp` is checked twice.
 CRC64NVME is not in the JDK; `api/upload/Crc64Nvme.java` implements it.
 
-**Why round 2 rides inside the stream:** the bytes arrive while LocalStore writes them, so the verdict
+**Why round 2 rides inside the stream:** the bytes arrive while ErasureStore writes them, so the verdict
 can only come at the very end. The checker gives it just before "end of stream": on a mismatch, that read
-throws instead of saying "done". LocalStore then deletes the new box and never touches the label
+throws instead of saying "done". ErasureStore then deletes the 6 new boxes and never touches the labels
 (section 4). The old version stays.
 
 If the body is aws-chunked (some SDKs send it), `api/body/AwsChunkedInputStream.java` unwraps it first and
 keeps the trailer lines, so a checksum sent after the body is checked too.
 
-### Stop 7: LocalStore, the disk
+### Stop 7: ErasureStore, splitting the file over 6 disks
 
 - **In:** bucket, key, content type, a stream of bytes.
 - **Does:** checks the names (bucket: 3 to 63 lowercase letters, digits, `.` and `-`, `400 InvalidBucketName`;
-  key: at most 1024 bytes of UTF-8, `400 KeyTooLongError`), then saves the file as described in the next
-  section.
-- **Out:** the file's info (size, MD5).
-- **File:** `storage/LocalStore.java`, with `BucketName.java` and `ObjectKey.java`. It knows nothing about HTTP.
+  key: at most 1024 bytes of UTF-8, `400 KeyTooLongError`), then cuts the stream into **1 MiB blocks**. The
+  **codec** turns each block into 6 pieces: 4 data pieces (plain quarters of the block) and 2 parity pieces
+  computed from them. Any 4 of the 6 give the block back. Piece *i* of every block is appended, after its own
+  CRC32C checksum, to the shard file on **disk *i***.
+- **Out:** the file's info (size, MD5 of the whole file).
+- **Files:** `erasure/ErasureStore.java` (the plug), `erasure/ErasureCodec.java` (the math, with the Reed-Solomon
+  code from Backblaze in `com/backblaze/erasure/`), and `storage/LocalStore.java` (one per disk: saves one shard
+  file with the save rule below). None of them know anything about HTTP.
+
+```
+stream ─► 1 MiB block ─► codec ─► 6 pieces ─► [CRC][piece] appended to the shard file on disk-0 … disk-5
+       ─► next block … until the stream ends
+```
+
+Memory per upload stays about 2.5 MiB (one block and its 6 pieces, reused), whatever the file size.
 
 ## 4. How a file sits on the disk
 
-A bucket is a folder. Each file gets its own small folder, holding two things:
+The node's data folder holds **6 disk folders**, standing in for 6 disks (and, from the cluster step on, for
+6 nodes). A bucket is a folder on every disk. Each file gets its own small folder on every disk, holding two
+things:
 
 ```
 data/
-└── photos/                      ← bucket "photos"
-    └── 887c91b7…/               ← one folder per file; the name is a hash of "cat.txt"
-        ├── meta                 ← the LABEL: what this file is
-        └── data-f1d40a32…       ← the BOX: the actual bytes
+├── disk-0/
+│   └── photos/                      ← bucket "photos"
+│       └── 887c91b7…/               ← one folder per file; the name is a hash of "cat.txt"
+│           ├── meta                 ← the LABEL: what this file is, and which shard this disk holds
+│           └── data-1734…-f1d40a32… ← the BOX: shard 0 of every block
+├── disk-1/ … same, with shard 1
+…
+└── disk-5/ … same, with shard 5 (parity)
 ```
 
-`meta` is a small text file:
+`meta` is a small text file, the same on every disk except `shardIndex`:
 
 ```
 key=cat.txt
@@ -182,35 +202,66 @@ size=12
 etag=78d2b05e9b1de272664f15f0d8159415
 contentType=text/plain
 lastModified=2026-12-09T14:45:07Z
-dataFile=data-f1d40a32-…
+dataFile=data-1734420000000-f1d40a32-…
+shardIndex=2
+dataShards=4
+parityShards=2
+blockSize=1048576
 ```
 
-The last line, `dataFile=`, is the link between the label and the box.
+`dataFile=` is the link between the label and the box. Its name is the **version id** of the upload (time +
+random), the same on all 6 disks, so a reader never mixes shards from two uploads. `dataShards`, `parityShards`
+and `blockSize` record how the file was split, so it stays readable even if the defaults change later.
+
+A shard file is the pieces of every block, one after another, each behind its checksum:
+
+```
+[CRC32C][piece of block 0] [CRC32C][piece of block 1] … [CRC32C][piece of the last block]
+```
+
+A full block gives pieces of 256 KiB. The last block is padded only to a multiple of 4 bytes, so a 10-byte file
+takes 3 bytes per shard, not 256 KiB. In all, a file takes **1.5× its size** on disk (3× for plain copies).
+
+**Why a CRC per piece?** Reed-Solomon can rebuild a piece that is **missing**, but it can't tell that a piece
+is **wrong**. A disk can rot silently: one bit flips and the file still "exists". The CRC (a 4-byte
+fingerprint) tells a reader which piece is bad; that piece is then treated as missing and rebuilt from the others.
 
 **Why a hash for the folder name?** The key comes from the user and could be anything, even
 `../../etc/passwd`. A hash turns any key into 64 safe characters, so a file can never land
 outside its bucket.
 
-**The rule for saving:**
-1. Write the bytes into a **new** box with a random name. Sync the box, then sync the folder.
+**The rule for saving, on each disk:**
+1. Write the bytes into a **new** box with the new version's name. Sync the box, then sync the folder.
 2. Replace the label in one step (an atomic rename) so it points to the new box. Sync the folder.
 3. Delete the old box.
-4. Only now reply "saved".
 
-The file "changes" only at step 2, and that step cannot be half-done. So a reader always gets
-the complete old version or the complete new one, and a crash can at worst leave an unused box behind.
+Across the 6 disks: **step 1 runs on all 6 disks first**, and only then step 2 and 3 on each disk. Only after
+all 6 does the node reply "saved". A failure during step 1 (client gone, a failed checksum) deletes the 6 new
+boxes, and the old version is untouched.
 
-**The commit point.** Step 2, the rename, is the moment the upload counts. Before it, any failure undoes the
-work (the new box is deleted) and the request fails; the old version is untouched. After it, the upload has
-succeeded: if step 3 fails, that box is only a leftover, logged as a WARN, and recovery removes it at the
-next start. A delete works the same way: once the label is gone and synced, the object is gone, whatever
-happens to its box. One case sits right on the line: the rename worked but syncing the folder failed. The
-new label may already be live, so its box is kept, and the reply is still 500, because we can't promise it
-survives a crash. On a 500 the client retries; PUT and DELETE are safe to repeat (S3 has the same rule).
+On one disk, the file "changes" only at step 2, and that step cannot be half-done. So a reader of that disk
+always gets the complete old version or the complete new one, and a crash can at worst leave an unused box
+behind.
 
-**Two uploads of the same key at once.** Each writes its own box (random names never clash), outside any
-lock. Only the short step "switch the label, delete the old box" is locked per object folder, so the two
-can't delete each other's boxes. The last one to switch the label wins, as in S3.
+**The commit point.** Step 2, the rename, is the moment the upload counts on that disk. Before it, any
+failure undoes the work (the new box is deleted) and the request fails; the old version is untouched. After
+it, the upload has succeeded there: if step 3 fails, that box is only a leftover, logged as a WARN, and
+recovery removes it at the next start. A delete works the same way: once the label is gone and synced, the
+object is gone from that disk, whatever happens to its box. One case sits right on the line: the rename worked
+but syncing the folder failed. The new label may already be live, so its box is kept, and the reply is still
+500, because we can't promise it survives a crash. On a 500 the client retries; PUT and DELETE are safe to
+repeat (S3 has the same rule).
+
+**A crash between disks.** The 6 label switches happen one disk after another, so a crash can leave, say,
+3 disks on the new version and 3 on the old. Recovery fixes that at the next start: the new version's boxes
+were synced on **all 6** disks before any label moved, so it **rolls the new version forward** on the
+disks that are behind. A delete that crashed halfway (fewer than 4 disks still hold the file) is finished,
+since the file could never be read again anyway.
+
+**Two uploads of the same key at once.** Each writes its own boxes (version names never clash), outside any
+lock. Only the short step "switch the 6 labels, delete the old boxes" is locked per key, and readers take the
+same lock for the moment they read the labels and open the boxes. So a reader never sees 3 disks switched and
+3 not. The last upload to switch the labels wins, as in S3.
 
 **Why sync the folder too?** The OS changes files and folders in RAM first and writes them to the disk
 later, in any order. Syncing a file saves its bytes; syncing its folder saves the folder's list of names
@@ -219,12 +270,15 @@ but keep the delete, leaving a label that points to a box that is gone. With it,
 either the old label and old box, or the new label and new box. Deletes and new buckets are synced the
 same way before the reply.
 
-**Recovery at startup.** Before a node opens its port, it walks its data folder and removes what a crash
-can leave behind: half-written labels (`meta.tmp-…`), boxes no label points to, and empty object folders.
-It never touches a box a label points to, and leaves a folder alone if its label can't be read. It logs:
+**Recovery at startup.** Before a node opens its port, it settles crashes between disks (above), recreates
+bucket folders on a disk that was replaced, then lets each disk remove what a crash can leave behind:
+half-written labels (`meta.tmp-…`), boxes no label points to, and empty object folders. It never touches a
+box a label points to, and leaves a folder alone if its label can't be read. It logs:
 
 ```
-recovery: removed 1 tmp labels, 2 orphan data files, 1 empty folders; kept 0 unreadable labels
+recovery disk-0: removed 1 tmp labels, 2 orphan data files, 1 empty folders; kept 0 unreadable labels
+…
+recovery: rolled 0 labels forward, removed 0 unreadable objects
 ```
 
 ## 5. The download trip: `aws s3 cp s3://photos/cat.txt -`
@@ -234,22 +288,29 @@ Same stops, opposite direction for the bytes:
 1. **AWS CLI** sends `HEAD /photos/cat.txt` first (to learn the size), then `GET /photos/cat.txt`.
 2. **HAProxy** forwards each to a node.
 3. **Jetty, NodeHandler, Router** route it: HeadObject, then GetObject.
-4. **LocalStore** reads the label, follows `dataFile=` to the box, and opens it.
-5. **ObjectActions** sends the label's info as headers (`Content-Length`, `ETag`, …) and streams
-   the box's bytes back.
+4. **ErasureStore** reads the 6 labels and picks the version that **at least 4** agree on. Then, block by block:
+   - read the 4 data pieces and check each one's CRC;
+   - all good: join them, no math (the normal case; parity is never read);
+   - one missing or bad: read a parity piece instead, and the codec rebuilds the block. The bad piece is
+     logged: `bad block 1 in shard 2 of photos/cat.txt (CRC mismatch): treating it as missing`.
+5. **ObjectActions** sends the label's info as headers (`Content-Length`, `ETag`, …) and streams the
+   rebuilt bytes back.
 
-**A broken box is never served as fine.** Before sending anything, LocalStore checks that the open box has
-exactly the size the label says. If not, the object is corrupt: 500 and an ERROR line saying
-`corrupt object` (phase E will repair it). If the box still ends early while sending, the reply is not
-finished normally: the connection is cut, so the client sees a failed download, never a short one that
-looks complete.
+**What it survives.** Any 2 lost or damaged pieces per block: 2 deleted disk folders, or 1 deleted folder plus
+a rotten byte somewhere else. The client gets the exact bytes and never knows. Phase E (healing) will also
+write the repaired piece back.
+
+**A broken file is never served as fine.** If fewer than 4 good pieces are left for a block:
+- in the first block: nothing has been sent yet, so the reply is a 500 (`NotEnoughShardsException`);
+- in a later block: the reply has started, so the connection is cut and the client sees a failed download,
+  never a short one that looks complete, and never wrong bytes.
 
 If the client hangs up halfway through a download, that is "client gone" (section 6): one INFO line, the
-open box is closed, nothing else to do.
+open shard files are closed, nothing else to do.
 
 ## 5b. The listing trip (`aws s3 ls`, `aws s3 ls s3://photos/`)
 
-`aws s3 ls` with no bucket is `GET /`: LocalStore lists the bucket folders (skipping any folder whose name
+`aws s3 ls` with no bucket is `GET /`: ErasureStore lists the bucket folders of every disk (skipping any folder whose name
 is not a valid bucket name) and BucketActions writes the `ListAllMyBucketsResult` XML.
 
 Listing what is inside a bucket is also one request, and the bucket name is in the path:
@@ -258,7 +319,8 @@ Listing what is inside a bucket is also one request, and the bucket name is in t
 GET /photos?list-type=2&prefix=&delimiter=%2F&encoding-type=url
   Router          ListObjectsV2, bucket=photos
   BucketActions   reads prefix, delimiter, page size, continuation token
-  LocalStore      opens every meta file in photos/ and keeps the keys that start with the prefix, sorted
+  ErasureStore    opens every meta file in photos/ on every disk, keeps a key if at least 4 disks agree on
+                  one version of it and it starts with the prefix, sorted
   ListPage        groups "cats/tom.jpg" and "cats/kit.jpg" into one folder "cats/", cuts a page of at most 1000
   BucketActions   writes the XML reply
 ```
@@ -427,8 +489,12 @@ src/main/java/dev/stash/
 │   ├── upload/                    stop 6 checks: UploadRequest (headers), VerifyingInputStream (bytes),
 │   │                                  ChecksumAlgorithm, Crc64Nvme
 │   └── error/                     ErrorHandler (every failure → reply + log), S3Error (XML), the api exceptions
-└── storage/                   the disk side (never sees HTTP)
-    ├── LocalStore.java            stop 7: folders, labels, boxes
+├── erasure/                   stop 7: the file over 6 disks (never sees HTTP)
+│   ├── ErasureStore.java          blocks → codec → 6 shard files with a CRC per piece; reads, rebuilds, recovery
+│   ├── ErasureCodec.java          1 block ↔ 4 data + 2 parity pieces (Reed-Solomon)
+│   └── error/                     NotEnoughShardsException (fewer than 4 good pieces)
+└── storage/                   one disk folder (never sees HTTP)
+    ├── LocalStore.java            folders, labels, boxes; the save rule on one disk
     ├── ObjectMeta.java            the label's fields
     ├── BucketName.java            bucket name rules
     ├── ObjectKey.java             key rules (at most 1024 bytes)
@@ -445,13 +511,13 @@ deploy/
 | Missing | What you see today | Where it will fit in the trip |
 |---|---|---|
 | Signature check (SigV4) | any key is accepted | a new check at stop 4, before routing |
-| Erasure coding + cluster | each node keeps whole files on its own disk, so through HAProxy a download can land on a node that does not have the file | a new stop between 6 and 7: split the file into 6 pieces and send one piece to each node's LocalStore |
+| Cluster | each node splits files over its own 6 disk folders, so through HAProxy a download can land on a node that does not have the file | stop 7: the 6 disk folders become 6 nodes (day 2) |
 | Multipart upload | `aws s3 cp` fails for files over 8 MB (the CLI switches to multipart, which gets 501) | new actions at stop 6 |
 | Repeated headers (A2a-fix) | a header sent twice: only the first value is checked | round 1 at stop 6 |
 | Bucket race (A2-race) | a first upload racing DeleteBucket can bring the deleted bucket back | stop 7 |
 | Server limits (A2c) | no cap on header size, slow clients or requests at once | stop 3 (Jetty settings) |
 | Safe, traceable logs (A2d) | a key with a line break can fake a log line; no request id | stop 4 and ErrorHandler |
-| Healing | a corrupt object gets 500 until someone fixes it | phase E: repair from the other pieces |
+| Healing | a bad piece is rebuilt for each read but stays bad on disk | phase E: write the rebuilt piece back |
 
 ## 10. Words used in this document
 

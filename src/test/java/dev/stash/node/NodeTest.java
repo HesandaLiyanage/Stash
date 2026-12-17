@@ -242,13 +242,21 @@ class NodeTest {
 
     private void assertFirstVersionIntact() throws Exception {
         assertEquals("hello", get("/photos/cat.txt").body());
-        assertEquals(1, dataFiles(), "only the first version's data file may exist");
+        assertEquals(6, shardFiles(), "only the first version's 6 shard files may exist");
     }
 
-    private long dataFiles() throws Exception {
-        try (Stream<Path> files = Files.walk(tmp.resolve("data/photos"))) {
-            return files.filter(f -> f.getFileName().toString().startsWith("data-")).count();
+    /** Shard files of bucket "photos" over all 6 disk folders: 6 per stored version. */
+    private long shardFiles() throws Exception {
+        long count = 0;
+        for (int disk = 0; disk < 6; disk++) {
+            Path bucket = tmp.resolve("data/disk-" + disk + "/photos");
+            if (Files.isDirectory(bucket)) {
+                try (Stream<Path> files = Files.walk(bucket)) {
+                    count += files.filter(f -> f.getFileName().toString().startsWith("data-")).count();
+                }
+            }
         }
+        return count;
     }
 
     private static void assertS3Error(HttpResponse<String> response, int status, String code) {
@@ -331,9 +339,9 @@ class NodeTest {
                         .getBytes(StandardCharsets.US_ASCII));
                 out.flush();
                 // Hang up only once the server is really writing the new version.
-                waitUntil(() -> dataFiles() == 2, "the upload never started writing");
+                waitUntil(() -> shardFiles() == 12, "the upload never started writing");
             }
-            waitUntil(() -> dataFiles() == 1, "the new data file was not cleaned up");
+            waitUntil(() -> shardFiles() == 6, "the new shard files were not cleaned up");
             assertTrue(log.waitFor("client went away"), log.text());
             assertServerFaultFree(log.text());
         }
@@ -351,7 +359,7 @@ class NodeTest {
             String reply = new String(socket.getInputStream().readAllBytes(), StandardCharsets.US_ASCII);
             assertEquals("", reply, "the connection must be closed without an error page");
         }
-        waitUntil(() -> dataFiles() == 1, "the new data file was not cleaned up");
+        waitUntil(() -> shardFiles() == 6, "the new shard files were not cleaned up");
         assertFirstVersionIntact();
     }
 
@@ -375,7 +383,7 @@ class NodeTest {
     @Test
     void failedRequestsLeakNoFileHandles() throws Exception {
         putFirstVersion();
-        put("/big", "");   // own bucket, so the data file count of "photos" stays 1
+        put("/big", "");   // own bucket, so the shard file count of "photos" stays 6
         assertEquals(200, send("PUT", "/big/big.bin",
                 HttpRequest.BodyPublishers.ofByteArray(new byte[4 << 20])).statusCode());
         Runnable[] failures = {
@@ -397,23 +405,36 @@ class NodeTest {
         }
 
         waitUntil(() -> openFiles() <= before + 5, "open files grew: " + before + " before");
-        waitUntil(() -> dataFiles() == 1, "aborted uploads left data files behind");
+        waitUntil(() -> shardFiles() == 6, "aborted uploads left shard files behind");
         assertFirstVersionIntact();
     }
 
     @Test
-    void corruptDataFileIsAServerErrorBeforeAnyBodyIsSent() throws Exception {
+    void twoDamagedShardsAreRebuiltAndTheDownloadIsCorrect() throws Exception {
         putFirstVersion();
-        truncate(onlyDataFile(), 2);
+        truncate(shardFile(0), 2);
+        Files.delete(shardFile(3));
         try (LogCapture log = new LogCapture()) {
-            HttpResponse<String> response = get("/photos/cat.txt");
-            assertS3Error(response, 500, "InternalError");
-            assertTrue(log.waitFor("corrupt object"), log.text());
+            assertEquals("hello", get("/photos/cat.txt").body());
+            assertTrue(log.waitFor("bad block 0 in shard 0"), log.text());
         }
     }
 
     @Test
-    void dataFileThatShrinksMidDownloadCutsTheConnection() throws Exception {
+    void threeDamagedShardsAreAServerErrorBeforeAnyBodyIsSent() throws Exception {
+        putFirstVersion();
+        for (int disk : new int[] {0, 1, 4}) {
+            truncate(shardFile(disk), 2);
+        }
+        try (LogCapture log = new LogCapture()) {
+            HttpResponse<String> response = get("/photos/cat.txt");
+            assertS3Error(response, 500, "InternalError");
+            assertTrue(log.waitFor("NotEnoughShardsException"), log.text());
+        }
+    }
+
+    @Test
+    void shardFilesThatShrinkMidDownloadCutTheConnection() throws Exception {
         put("/photos", "");
         int size = 32 << 20;
         assertEquals(200, send("PUT", "/photos/big.bin",
@@ -425,7 +446,9 @@ class NodeTest {
             InputStream in = socket.getInputStream();
             String headers = readHeaders(in);
             assertTrue(headers.startsWith("HTTP/1.1 200"), headers);
-            truncate(onlyDataFile(), 1000);   // the server has the file open and is sending it
+            for (int disk : new int[] {0, 1, 2}) {
+                truncate(shardFile(disk), 1000);   // the server has the files open and is sending them
+            }
 
             long received = in.transferTo(OutputStream.nullOutputStream());   // ends when the server cuts us off
             assertTrue(received < size, "a short body must never arrive as a complete response");
@@ -451,8 +474,10 @@ class NodeTest {
         assertFalse(log.contains(" ERROR ") || log.contains(" WARN ") || log.contains("Exception"), log);
     }
 
-    private Path onlyDataFile() throws Exception {
-        try (Stream<Path> files = Files.walk(tmp.resolve("data/photos"))) {
+    /** The one shard file on a disk (tests that use it store a single object). */
+    private Path shardFile(int disk) throws Exception {
+        Path root = tmp.resolve("data/disk-" + disk);
+        try (Stream<Path> files = Files.walk(root)) {
             List<Path> data = files.filter(f -> f.getFileName().toString().startsWith("data-")).toList();
             assertEquals(1, data.size(), data.toString());
             return data.getFirst();

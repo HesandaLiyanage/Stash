@@ -1,7 +1,6 @@
 package dev.stash.storage;
 
 import dev.stash.storage.error.CorruptLabelException;
-import dev.stash.storage.error.CorruptObjectException;
 import dev.stash.storage.error.StorageException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -10,10 +9,13 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.channels.Channels;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
@@ -40,10 +42,45 @@ class LocalStoreTest {
     }
 
     private String read(String key) throws IOException {
-        LocalStore.StoredObject object = store.get("photos", key);
-        try (InputStream in = object.body()) {
+        try (InputStream in = get("photos", key)) {
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
+    }
+
+    /** One whole write the way ErasureStore drives each disk: begin, stream, seal, commit. */
+    private ObjectMeta put(String bucket, String key, String contentType, InputStream body) throws Exception {
+        String dataFile = "data-" + String.format("%013d", System.currentTimeMillis()) + "-" + UUID.randomUUID();
+        LocalStore.PendingWrite write = store.begin(bucket, key, dataFile);
+        MessageDigest md5 = MessageDigest.getInstance("MD5");
+        long size;
+        try {
+            size = body.transferTo(new java.security.DigestOutputStream(write.out(), md5));
+            store.seal(write);
+        } catch (IOException | RuntimeException e) {
+            store.abort(write, e);
+            throw e;
+        }
+        ObjectMeta meta = new ObjectMeta(key, size, HexFormat.of().formatHex(md5.digest()), contentType,
+                Instant.now().truncatedTo(ChronoUnit.SECONDS), dataFile, 0, 4, 2, 1 << 20);
+        store.commit(write, meta);
+        return meta;
+    }
+
+    /** The current version's bytes, or NO_SUCH_KEY. */
+    private InputStream get(String bucket, String key) throws IOException {
+        LocalStore.OpenData open = store.open(bucket, key);
+        if (open == null) {
+            throw new StorageException(NO_SUCH_KEY, "no label");
+        }
+        return Channels.newInputStream(open.channel());
+    }
+
+    private ObjectMeta head(String bucket, String key) throws IOException {
+        ObjectMeta meta = store.label(bucket, key);
+        if (meta == null) {
+            throw new StorageException(NO_SUCH_KEY, "no label");
+        }
+        return meta;
     }
 
     private static StorageException.Reason reasonOf(ThrowingAction action) {
@@ -63,53 +100,53 @@ class LocalStoreTest {
     }
 
     @Test
-    void putGetHeadDelete() throws IOException {
-        ObjectMeta meta = store.put("photos", "cat.jpg", "image/jpeg", bytes("hello"));
+    void putGetHeadDelete() throws Exception {
+        ObjectMeta meta = put("photos", "cat.jpg", "image/jpeg", bytes("hello"));
         assertEquals("cat.jpg", meta.key());
         assertEquals(5, meta.size());
         assertEquals("5d41402abc4b2a76b9719d911017c592", meta.etag());   // MD5("hello")
         assertEquals("image/jpeg", meta.contentType());
 
         assertEquals("hello", read("cat.jpg"));
-        assertEquals(meta, store.head("photos", "cat.jpg"));
+        assertEquals(meta, head("photos", "cat.jpg"));
 
         store.delete("photos", "cat.jpg");
-        assertEquals(NO_SUCH_KEY, reasonOf(() -> store.get("photos", "cat.jpg")));
-        assertEquals(NO_SUCH_KEY, reasonOf(() -> store.head("photos", "cat.jpg")));
+        assertEquals(NO_SUCH_KEY, reasonOf(() -> get("photos", "cat.jpg")));
+        assertEquals(NO_SUCH_KEY, reasonOf(() -> head("photos", "cat.jpg")));
         assertEquals(List.of(), filesInBucket());
     }
 
     @Test
-    void overwriteKeepsOnlyTheNewVersion() throws IOException {
-        store.put("photos", "cat.jpg", "image/jpeg", bytes("version 1"));
-        store.put("photos", "cat.jpg", "image/jpeg", bytes("version 2"));
+    void overwriteKeepsOnlyTheNewVersion() throws Exception {
+        put("photos", "cat.jpg", "image/jpeg", bytes("version 1"));
+        put("photos", "cat.jpg", "image/jpeg", bytes("version 2"));
 
         assertEquals("version 2", read("cat.jpg"));
         assertEquals(2, filesInBucket().size(), "one meta + one data file: " + filesInBucket());
     }
 
     @Test
-    void openReaderKeepsOldVersionDuringOverwrite() throws IOException {
-        store.put("photos", "cat.jpg", "image/jpeg", bytes("version 1"));
-        LocalStore.StoredObject opened = store.get("photos", "cat.jpg");
+    void openReaderKeepsOldVersionDuringOverwrite() throws Exception {
+        put("photos", "cat.jpg", "image/jpeg", bytes("version 1"));
+        InputStream opened = get("photos", "cat.jpg");
 
-        store.put("photos", "cat.jpg", "image/jpeg", bytes("version 2"));   // deletes the old data file
+        put("photos", "cat.jpg", "image/jpeg", bytes("version 2"));   // deletes the old data file
 
-        try (InputStream in = opened.body()) {
+        try (InputStream in = opened) {
             assertEquals("version 1", new String(in.readAllBytes(), StandardCharsets.UTF_8));
         }
         assertEquals("version 2", read("cat.jpg"));
     }
 
     @Test
-    void anyKeyStaysInsideItsBucket() throws IOException {
+    void anyKeyStaysInsideItsBucket() throws Exception {
         for (String key : new String[]{"../escape", "../../etc/passwd", "a//b", "/abs", "2024/cat.jpg", "x".repeat(1024)}) {
-            store.put("photos", key, "text/plain", bytes(key));
+            put("photos", key, "text/plain", bytes(key));
             assertEquals(key, read(key));
         }
         assertEquals(List.of("photos"), Files.list(root).map(p -> p.getFileName().toString()).toList());
         for (String file : filesInBucket()) {
-            assertTrue(file.matches("[0-9a-f]{64}/(meta|data-[0-9a-f-]{36})"), file);
+            assertTrue(file.matches("[0-9a-f]{64}/(meta|data-\\d{13}-[0-9a-f-]{36})"), file);
         }
     }
 
@@ -120,16 +157,16 @@ class LocalStoreTest {
 
     @Test
     void missingBucket() {
-        assertEquals(NO_SUCH_BUCKET, reasonOf(() -> store.put("nope", "k", "text/plain", bytes("x"))));
-        assertEquals(NO_SUCH_BUCKET, reasonOf(() -> store.get("nope", "k")));
+        assertEquals(NO_SUCH_BUCKET, reasonOf(() -> put("nope", "k", "text/plain", bytes("x"))));
+        assertEquals(NO_SUCH_BUCKET, reasonOf(() -> get("nope", "k")));
         assertEquals(NO_SUCH_BUCKET, reasonOf(() -> store.deleteBucket("nope")));
     }
 
     @Test
-    void bucketLifecycle() throws IOException {
+    void bucketLifecycle() throws Exception {
         assertEquals(BUCKET_EXISTS, reasonOf(() -> store.createBucket("photos")));
 
-        store.put("photos", "cat.jpg", "image/jpeg", bytes("x"));
+        put("photos", "cat.jpg", "image/jpeg", bytes("x"));
         assertEquals(BUCKET_NOT_EMPTY, reasonOf(() -> store.deleteBucket("photos")));
 
         store.delete("photos", "cat.jpg");
@@ -145,9 +182,9 @@ class LocalStoreTest {
     }
 
     @Test
-    void listObjectsFiltersByPrefixAndSortsByKey() throws IOException {
+    void listObjectsFiltersByPrefixAndSortsByKey() throws Exception {
         for (String key : List.of("b.txt", "cats/tom.jpg", "a.txt", "cats/kit.jpg", "dogs/rex.jpg")) {
-            store.put("photos", key, "text/plain", bytes(key));
+            put("photos", key, "text/plain", bytes(key));
         }
         assertEquals(List.of("a.txt", "b.txt", "cats/kit.jpg", "cats/tom.jpg", "dogs/rex.jpg"),
                 store.listObjects("photos", "").stream().map(ObjectMeta::key).toList());
@@ -190,7 +227,7 @@ class LocalStoreTest {
     void orphanDataFileIsIgnoredAndRemoved() throws Exception {
         // Crash after a new data file was written but before the label pointed to it
         // (or after the label switched but before the old data file was deleted): same files on disk.
-        store.put("photos", "cat.jpg", "image/jpeg", bytes("version 1"));
+        put("photos", "cat.jpg", "image/jpeg", bytes("version 1"));
         Files.writeString(objectDir("cat.jpg").resolve(strayDataFile()), "version 2, never labelled");
 
         assertEquals("version 1", read("cat.jpg"));
@@ -202,7 +239,7 @@ class LocalStoreTest {
     @Test
     void leftoverTmpLabelIsIgnoredAndRemoved() throws Exception {
         // Crash while writing a new label, before the rename.
-        store.put("photos", "cat.jpg", "image/jpeg", bytes("hello"));
+        put("photos", "cat.jpg", "image/jpeg", bytes("hello"));
         Files.writeString(objectDir("cat.jpg").resolve("meta.tmp-" + UUID.randomUUID()), "half a label");
 
         assertEquals("hello", read("cat.jpg"));
@@ -217,7 +254,7 @@ class LocalStoreTest {
         Path dir = Files.createDirectory(objectDir("cat.jpg"));
         Files.writeString(dir.resolve(strayDataFile()), "partial");
 
-        assertEquals(NO_SUCH_KEY, reasonOf(() -> store.get("photos", "cat.jpg")));
+        assertEquals(NO_SUCH_KEY, reasonOf(() -> get("photos", "cat.jpg")));
         assertEquals(List.of(), store.listObjects("photos", ""));
         assertEquals(BUCKET_NOT_EMPTY, reasonOf(() -> store.deleteBucket("photos")));
 
@@ -234,12 +271,12 @@ class LocalStoreTest {
 
     @Test
     void corruptLabelIsSkippedByListingAndKeptByRecovery() throws Exception {
-        store.put("photos", "good.txt", "text/plain", bytes("good"));
-        store.put("photos", "bad.txt", "text/plain", bytes("bad"));
+        put("photos", "good.txt", "text/plain", bytes("good"));
+        put("photos", "bad.txt", "text/plain", bytes("bad"));
         Files.writeString(objectDir("bad.txt").resolve("meta"), "junk that is not a label");
 
         assertEquals(List.of("good.txt"), store.listObjects("photos", "").stream().map(ObjectMeta::key).toList());
-        assertThrows(CorruptLabelException.class, () -> store.get("photos", "bad.txt"));
+        assertThrows(CorruptLabelException.class, () -> get("photos", "bad.txt"));
 
         // Without a readable label nobody knows which data file is current, so nothing in that folder is touched.
         assertEquals(new LocalStore.Recovery(0, 0, 0, 1), store.recover());
@@ -249,21 +286,21 @@ class LocalStoreTest {
     @Test
     void labelWithInvalidUtf8IsCorruptNotFatal() throws Exception {
         // Bit rot can turn a label into bytes that aren't UTF-8 at all. That must not stop the node from starting.
-        store.put("photos", "good.txt", "text/plain", bytes("good"));
-        store.put("photos", "bad.txt", "text/plain", bytes("bad"));
+        put("photos", "good.txt", "text/plain", bytes("good"));
+        put("photos", "bad.txt", "text/plain", bytes("bad"));
         Files.write(objectDir("bad.txt").resolve("meta"), new byte[]{'k', 'e', 'y', '=', (byte) 0xFF, '\n'});
 
         assertEquals(List.of("good.txt"), store.listObjects("photos", "").stream().map(ObjectMeta::key).toList());
-        assertThrows(CorruptLabelException.class, () -> store.get("photos", "bad.txt"));
+        assertThrows(CorruptLabelException.class, () -> get("photos", "bad.txt"));
         assertEquals(new LocalStore.Recovery(0, 0, 0, 1), store.recover());
         assertEquals("good", read("good.txt"));
     }
 
     @Test
     void recoveryKeepsHealthyObjectsAndIsIdempotent() throws Exception {
-        store.put("photos", "a.txt", "text/plain", bytes("a"));
-        store.put("photos", "b.txt", "text/plain", bytes("b"));
-        store.put("photos", "b.txt", "text/plain", bytes("b2"));
+        put("photos", "a.txt", "text/plain", bytes("a"));
+        put("photos", "b.txt", "text/plain", bytes("b"));
+        put("photos", "b.txt", "text/plain", bytes("b2"));
         Files.writeString(objectDir("a.txt").resolve(strayDataFile()), "stray");
 
         assertEquals(new LocalStore.Recovery(0, 1, 0, 0), store.recover());
@@ -308,44 +345,63 @@ class LocalStoreTest {
 
     @Test
     void failedLabelSwitchRemovesTheNewDataFile() throws Exception {
-        store.put("photos", "cat.jpg", "image/jpeg", bytes("version 1"));
+        Path dir = Files.createDirectories(objectDir("cat.jpg"));
+        Files.createDirectory(dir.resolve("meta"));   // a non-empty folder named "meta": the rename can't replace it
+        Files.writeString(dir.resolve("meta").resolve("blocker"), "x");
+
+        assertThrows(IOException.class, () -> put("photos", "cat.jpg", "image/jpeg", bytes("version 2")));
+
+        assertEquals(List.of("blocker"), filesInBucket().stream().map(f -> Path.of(f).getFileName().toString()).toList(),
+                "no data file and no temp label left: " + filesInBucket());
+    }
+
+    @Test
+    void anUploadReplacesACorruptLabel() throws Exception {
+        put("photos", "cat.jpg", "image/jpeg", bytes("version 1"));
         Files.writeString(objectDir("cat.jpg").resolve("meta"), "junk that is not a label");
 
-        assertThrows(CorruptLabelException.class,
-                () -> store.put("photos", "cat.jpg", "image/jpeg", bytes("version 2")));
+        put("photos", "cat.jpg", "image/jpeg", bytes("version 2"));   // the new version is the truth now
 
-        assertEquals(2, filesInBucket().size(), "meta + version 1 data only: " + filesInBucket());
-        assertEquals("junk that is not a label", Files.readString(objectDir("cat.jpg").resolve("meta")));
+        assertEquals("version 2", read("cat.jpg"));
+    }
+
+    @Test
+    void abortedWriteLeavesNothing() throws Exception {
+        LocalStore.PendingWrite write = store.begin("photos", "cat.jpg", "data-0000000000001-x");
+        write.out().write(new byte[100]);
+        store.abort(write, new IOException("client went away"));
+        assertEquals(List.of(), filesInBucket());
+    }
+
+    @Test
+    void commitRefusesAnUnsealedOrDifferentDataFile() throws Exception {
+        LocalStore.PendingWrite write = store.begin("photos", "cat.jpg", "data-0000000000001-x");
+        ObjectMeta meta = new ObjectMeta("cat.jpg", 0, "e", "t", Instant.EPOCH, "data-0000000000001-x", 0, 4, 2, 1 << 20);
+        assertThrows(IllegalStateException.class, () -> store.commit(write, meta));
+        store.seal(write);
+        assertThrows(IllegalStateException.class,
+                () -> store.commit(write, new ObjectMeta("cat.jpg", 0, "e", "t", Instant.EPOCH, "data-other", 0, 4, 2, 1 << 20)));
+        store.commit(write, meta);
+        assertEquals(meta, head("photos", "cat.jpg"));
     }
 
     @Test
     void oldDataThatCannotBeRemovedDoesNotFailTheUpload() throws Exception {
-        store.put("photos", "cat.jpg", "image/jpeg", bytes("version 1"));
+        put("photos", "cat.jpg", "image/jpeg", bytes("version 1"));
         makeUndeletable(dataFileOf("cat.jpg"));
 
-        store.put("photos", "cat.jpg", "image/jpeg", bytes("version 2"));   // committed: must not throw
+        put("photos", "cat.jpg", "image/jpeg", bytes("version 2"));   // committed: must not throw
 
         assertEquals("version 2", read("cat.jpg"));
     }
 
     @Test
     void dataThatCannotBeRemovedDoesNotFailTheDelete() throws Exception {
-        store.put("photos", "cat.jpg", "image/jpeg", bytes("version 1"));
+        put("photos", "cat.jpg", "image/jpeg", bytes("version 1"));
         makeUndeletable(dataFileOf("cat.jpg"));
 
         store.delete("photos", "cat.jpg");   // label gone and synced: must not throw
 
-        assertEquals(NO_SUCH_KEY, reasonOf(() -> store.head("photos", "cat.jpg")));
-    }
-
-    @Test
-    void dataFileShorterThanItsLabelIsCorrupt() throws Exception {
-        store.put("photos", "cat.jpg", "image/jpeg", bytes("hello world"));
-        try (var channel = java.nio.channels.FileChannel.open(dataFileOf("cat.jpg"), java.nio.file.StandardOpenOption.WRITE)) {
-            channel.truncate(5);
-        }
-
-        CorruptObjectException e = assertThrows(CorruptObjectException.class, () -> store.get("photos", "cat.jpg"));
-        assertTrue(e.getMessage().contains("11") && e.getMessage().contains("5"), e.getMessage());
+        assertEquals(NO_SUCH_KEY, reasonOf(() -> head("photos", "cat.jpg")));
     }
 }

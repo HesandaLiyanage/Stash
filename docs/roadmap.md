@@ -106,7 +106,7 @@ Each phase builds on the one before. Slices inside a phase are done in order.
 **Order (decided 16 Dec 2026):** main features first, hardening after.
 
 ```
-A1, A2a, A2b, CI, B1 (done)  →  B2–B4  →  C  →  D1–D5  →  E  →  F  →  Hardening  →  G  →  H  →  later: own Reed-Solomon library
+A1, A2a, A2b, CI, B (done)  →  C  →  D1–D5  →  E  →  F  →  Hardening  →  G  →  H  →  later: own Reed-Solomon library
 ```
 
 The goal is one request working end to end across the cluster as early as possible. Single-node polish
@@ -187,27 +187,21 @@ The network comes later, so bugs here are storage bugs, not network bugs.
   random round trips, a shared codec across 8 threads, and a pinned parity hash so shards on disk stay readable after any upgrade.
 - Speed (one core, laptop): encode about 840 MB/s, rebuild with 2 lost about 840 MB/s.
 
-**B2. Shard file format and CRC32C**
-- Thin: a byte layout written down in `docs/lld/erasure.md`. A header (magic, format version, k, m, block size, shard index), then for each block a CRC32C and the shard bytes.
-- Thicken:
-  - reads check the CRC per block, so a bad block is found without reading the whole file;
-  - a format version so the layout can change later;
-  - tests that flip bits and cut files short.
-
-**B3. Label format v2 (`meta.json`)**
-- Fields: format version, version id, size, ETag, content type, user metadata, modified time, erasure (k, m, block size, this node's shard index, the node order), parts list, a tombstone flag.
-- Thicken: unknown fields are rejected or kept as the design says; tests for reading old labels (or a clear migration decision).
-
-**B4. ErasureStore over 6 local folders**
-- Thin:
-  - PUT streams blocks → 6 shard writers (tmp files) → commit all;
-  - GET reads 4 data shards, checks CRCs, and decodes with parity when one is missing or bad.
-- Thicken:
-  - a `ShardStore` interface, with a local version now and a remote one in Phase C. The same coordinator code works for both;
-  - parallel shard writes;
-  - a bit-rot test (flip a byte in one shard: GET still returns the right bytes and logs the bad shard);
-  - 2 folders deleted: GET still works.
-- Done when: the single node stores every object as 6 checksummed shards and survives losing any 2 folders.
+**B2–B4. Codec plugged into storage** (done, one slice)
+- `ErasureStore` runs one `LocalStore` per disk folder (`dataDir/disk-0..5`). PUT: stream → 1 MiB blocks → codec →
+  `[CRC32C][piece]` appended to each disk's shard file; GET: read 4 pieces per block, check CRCs, read parity
+  only for a missing or bad piece, decode.
+- Shard file: just `[CRC][piece]` per block, no header. The label already says which shard, version and settings.
+- Label stays the `meta` properties file, with `shardIndex`, `dataShards`, `parityShards`, `blockSize`.
+  Version id = data file name `data-<millis>-<uuid>`, the same on all 6 disks.
+- LocalStore split into `begin` / `seal` / `commit` / `abort`: all 6 shard files are made durable before any label
+  switches; recovery rolls a write forward on disks a crash left behind, and finishes a delete that left fewer
+  than 4 disks.
+- Per-key lock around the label switches and the reader's "read labels + open files", so a reader never sees
+  3 old and 3 new labels.
+- Proof: real aws CLI, 7 MiB file, 1 lost disk + 1 rotten piece, then 2 lost disks: identical bytes;
+  3 bad pieces in one block: connection cut, never wrong bytes; 3 lost disks: 500.
+- Done when: the single node stores every object as 6 checksummed shards and survives losing any 2 folders. ✓
 
 ### Phase C — The cluster
 

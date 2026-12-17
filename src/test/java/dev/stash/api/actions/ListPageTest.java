@@ -14,7 +14,7 @@ class ListPageTest {
 
     private static final List<ObjectMeta> KEYS = Stream.of(
                     "a.txt", "cats/kit.jpg", "cats/tom.jpg", "cats/young/bob.jpg", "dogs/rex.jpg", "z.txt")
-            .map(key -> new ObjectMeta(key, 1, "etag", "text/plain", Instant.EPOCH, "data-x"))
+            .map(key -> new ObjectMeta(key, 1, "etag", "text/plain", Instant.EPOCH, "data-x", 0, 4, 2, 1 << 20))
             .toList();
 
     private static List<String> keys(ListPage page) {

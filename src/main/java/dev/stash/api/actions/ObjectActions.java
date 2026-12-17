@@ -5,7 +5,7 @@ import dev.stash.api.error.ClientGoneException;
 import dev.stash.storage.error.CorruptObjectException;
 import dev.stash.api.routing.S3Request;
 import dev.stash.api.upload.UploadRequest;
-import dev.stash.storage.LocalStore;
+import dev.stash.erasure.ErasureStore;
 import dev.stash.storage.ObjectMeta;
 import org.eclipse.jetty.http.HttpFields;
 import org.eclipse.jetty.http.HttpHeader;
@@ -30,9 +30,9 @@ public final class ObjectActions {
 
     private static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
 
-    private final LocalStore store;
+    private final ErasureStore store;
 
-    public ObjectActions(LocalStore store) {
+    public ObjectActions(ErasureStore store) {
         this.store = store;
     }
 
@@ -59,7 +59,7 @@ public final class ObjectActions {
      * so the client sees a broken download, never a short one that looks finished.
      */
     public void get(S3Request s3, Response response, Callback callback) throws IOException {
-        LocalStore.StoredObject object = store.get(s3.bucket(), s3.key());
+        ErasureStore.StoredObject object = store.get(s3.bucket(), s3.key());
         try (InputStream in = object.body()) {
             response.setStatus(HttpStatus.OK_200);
             putObjectHeaders(response, object.meta());
