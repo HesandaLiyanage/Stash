@@ -106,6 +106,10 @@ public final class NodeHandler extends Handler.Abstract {
                 case GET_OBJECT -> objects.get(s3, request, response, callback);
                 case HEAD_OBJECT -> objects.head(s3, response, callback);
                 case DELETE_OBJECT -> objects.delete(s3, response, callback);
+                case CREATE_MULTIPART, UPLOAD_PART, COMPLETE_MULTIPART, ABORT_MULTIPART, LIST_PARTS -> {
+                    if (cluster==null) throw new S3Exception(501,"NotImplemented","Requires cluster mode.");
+                    new dev.stash.api.actions.Multipart(cluster).handle(s3,request,response,callback);
+                }
                 case UNKNOWN -> throw new S3Exception(HttpStatus.NOT_IMPLEMENTED_501, "NotImplemented",
                         "This operation is not implemented yet.");
             }

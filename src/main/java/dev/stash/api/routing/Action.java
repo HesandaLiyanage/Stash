@@ -11,6 +11,11 @@ public enum Action {
     GET_OBJECT("GetObject"),
     HEAD_OBJECT("HeadObject"),
     DELETE_OBJECT("DeleteObject"),
+    CREATE_MULTIPART("CreateMultipartUpload"),
+    UPLOAD_PART("UploadPart"),
+    COMPLETE_MULTIPART("CompleteMultipartUpload"),
+    ABORT_MULTIPART("AbortMultipartUpload"),
+    LIST_PARTS("ListParts"),
     UNKNOWN("Unknown");
 
     /** The operation's name in the S3 API docs, used in messages and logs. */

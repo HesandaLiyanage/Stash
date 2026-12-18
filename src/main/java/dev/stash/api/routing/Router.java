@@ -72,6 +72,19 @@ public final class Router {
                 default -> Action.UNKNOWN;
             };
         }
+        if (key.indexOf(0)>=0) throw invalidUri();
+        if (query.containsKey("uploads") && only(query,Set.of(X_ID,"uploads")) && method.equals("POST"))
+            return Action.CREATE_MULTIPART;
+        if (query.containsKey("uploadId")) {
+            if (query.containsKey("partNumber") && method.equals("PUT") && only(query,Set.of(X_ID,"uploadId","partNumber")))
+                return Action.UPLOAD_PART;
+            if (only(query,Set.of(X_ID,"uploadId"))) return switch(method) {
+                case "GET" -> Action.LIST_PARTS;
+                case "DELETE" -> Action.ABORT_MULTIPART;
+                case "POST" -> Action.COMPLETE_MULTIPART;
+                default -> Action.UNKNOWN;
+            };
+        }
         if (!only(query, NO_PARAMS)) {
             return Action.UNKNOWN;
         }

@@ -180,7 +180,7 @@ public final class Coordinator implements Store, AutoCloseable {
     @Override public List<ObjectMeta> listObjects(String b,String prefix) throws IOException {
         var found = new TreeMap<String,ObjectMeta>(LocalStore::compareUtf8);
         groups(b,query("list",b,prefix,R)).forEach((m,nodes) -> {
-            if (nodes.size()>=R && !m.tombstone()) found.put(m.key(),m);
+            if (nodes.size()>=R && !m.tombstone() && (prefix.startsWith("\0") || !m.key().startsWith("\0"))) found.put(m.key(),m);
         });
         return List.copyOf(found.values());
     }

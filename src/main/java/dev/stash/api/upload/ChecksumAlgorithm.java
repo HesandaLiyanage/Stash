@@ -18,7 +18,7 @@ public enum ChecksumAlgorithm {
     SHA256("x-amz-checksum-sha256", 32, () -> digest("SHA-256"));
 
     /** Something that eats bytes and gives a fingerprint at the end. */
-    interface Hasher {
+    public interface Hasher {
         void update(byte[] b, int off, int len);
 
         byte[] finish();
@@ -44,7 +44,7 @@ public enum ChecksumAlgorithm {
         return size;
     }
 
-    Hasher newHasher() {
+    public Hasher newHasher() {
         return hasher.get();
     }
 

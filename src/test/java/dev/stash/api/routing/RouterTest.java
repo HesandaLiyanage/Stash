@@ -64,8 +64,8 @@ class RouterTest {
     @Test
     void unknownQueryParamIsUnknown() {
         // Multipart requests must not be mistaken for plain object operations.
-        assertEquals(Action.UNKNOWN, action("PUT", "/photos/cat.jpg", "partNumber=1&uploadId=x"));
-        assertEquals(Action.UNKNOWN, action("POST", "/photos/cat.jpg", "uploads"));
+        assertEquals(Action.UPLOAD_PART, action("PUT", "/photos/cat.jpg", "partNumber=1&uploadId=x"));
+        assertEquals(Action.CREATE_MULTIPART, action("POST", "/photos/cat.jpg", "uploads"));
         assertEquals(Action.UNKNOWN, action("GET", "/photos", "versioning"));
         assertEquals(Action.UNKNOWN, action("POST", "/photos/cat.jpg", null));
     }
