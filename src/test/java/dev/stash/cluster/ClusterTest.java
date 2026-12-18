@@ -80,6 +80,85 @@ class ClusterTest {
         assertEquals(List.of("dog"),reader.listObjects("photos","").stream().map(m->m.key()).toList());
     }
 
+    @Test void everyPairCanDisappearAcrossCoordinators() throws Exception {
+        var writer = nodes[0].cluster();
+        writer.createBucket("photos");
+        byte[] data = new byte[1048593];
+        new Random(709).nextBytes(data);
+        writer.put("photos","large","application/octet-stream",new ByteArrayInputStream(data));
+        for (int a=0;a<6;a++) for (int b=a+1;b<6;b++) {
+            nodes[a].stop();
+            nodes[b].stop();
+            int alive = 0;
+            while (alive==a || alive==b) alive++;
+            var reader = nodes[alive].cluster();
+            try (var body = reader.get("photos","large").body()) {
+                assertArrayEquals(data,body.readAllBytes(),"missing "+a+" and "+b);
+            }
+            start(a);
+            start(b);
+            await(() -> reader.live()==6);
+        }
+    }
+
+    @Test void idlePeerAndUnauthorizedInternalCall() throws Exception {
+        var reader = nodes[0].cluster();
+        try (var http = java.net.http.HttpClient.newHttpClient()) {
+            var request = java.net.http.HttpRequest.newBuilder(java.net.URI.create(urls.getFirst()+"/internal/shard")).build();
+            var response = http.send(request,java.net.http.HttpResponse.BodyHandlers.discarding());
+            assertEquals(403,response.statusCode());
+        }
+        nodes[4].stop();
+        try (var stalled = new java.net.ServerSocket(java.net.URI.create(urls.get(4)).getPort())) {
+            var before = System.nanoTime();
+            await(() -> reader.live()==5);
+            assertTrue(System.nanoTime()-before<5_000_000_000L);
+        }
+        start(4);
+        await(() -> reader.live()==6);
+    }
+
+    @Test void midUploadFailureAndCompetingWriters() throws Exception {
+        var writer = nodes[0].cluster();
+        writer.createBucket("photos");
+        byte[] data = new byte[2097171];
+        new Random(1).nextBytes(data);
+        var source = new FilterInputStream(new ByteArrayInputStream(data)) {
+            boolean stopped;
+            @Override public int read(byte[] bytes,int off,int len) throws IOException {
+                if (!stopped && available()<data.length) {
+                    stopped=true;
+                    try { nodes[5].stop(); }
+                    catch (Exception e) { throw new IOException(e); }
+                }
+                return super.read(bytes,off,len);
+            }
+        };
+        writer.put("photos","during","x",source);
+        try (var in = nodes[1].cluster().get("photos","during").body()) {
+            assertArrayEquals(data,in.readAllBytes());
+        }
+        start(5);
+        await(() -> writer.live()==6);
+        byte[] other = new byte[12345];
+        try (var pool = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
+            var first = pool.submit(() -> writer.put("photos","race","x",new ByteArrayInputStream(data)));
+            var second = pool.submit(() -> nodes[1].cluster().put("photos","race","x",new ByteArrayInputStream(other)));
+            int successes=0;
+            for (var f : List.of(first,second)) {
+                try { f.get(); successes++; }
+                catch (java.util.concurrent.ExecutionException e) {
+                    assertEquals(503,assertInstanceOf(S3Exception.class,e.getCause()).status());
+                }
+            }
+            assertTrue(successes>=1);
+        }
+        try (var in = writer.get("photos","race").body()) {
+            byte[] seen = in.readAllBytes();
+            assertTrue(Arrays.equals(data,seen)||Arrays.equals(other,seen));
+        }
+    }
+
     static void await(java.util.concurrent.Callable<Boolean> check) throws Exception {
         for(int i=0;i<150;i++) {
             if(check.call()) return;
