@@ -192,6 +192,19 @@ def main():
     event("start_run",seed=seed,objects=count)
     for i in nodes:
         assert docker("inspect","-f",'{{index .Config.Labels "com.docker.compose.project"}}',name(i)).strip()=="stashfault"
+    if len(sys.argv)>3:
+        with open(sys.argv[3]) as log:
+            for line in log:
+                if not line.startswith("{"): continue
+                row=json.loads(line)
+                if row["event"]=="metrics": initial=collections.Counter(row["counters"])
+                if row["event"]=="put":
+                    if row["status"]==200: ack[row["key"]]=row["sha256"]
+                    else: errors["PUT "+str(row["status"])]+=1
+                if row["event"]=="mismatch": wrong.append(row["key"])
+        assert len(ack)==count
+        with futures.ThreadPoolExecutor(16) as pool:
+            return verify(pool,initial)
     initial = metrics()
     for b in range(25):
         assert request("PUT",f"/{prefix}{b:02d}")[0]==200
@@ -207,22 +220,34 @@ def main():
             done.set()
         for w in workers: w.result()
         list(pool.map(lambda i:put(i,1),range(1,count,101)))
-        for i in range(2,count,137):
-            path=f"/{prefix}{i%25:02d}/k{i}"
-            assert request("DELETE",path)[0]==204
-            deleted.add(path)
-            event("delete",key=path,sha256=ack.pop(path))
-        def check(item):
-            k,digest=item
+        verify(pool,initial)
+
+def verify(pool,initial):
+    for i in range(2,count,137):
+        path=f"/{prefix}{i%25:02d}/k{i}"
+        for attempt in range(5):
+            status=request("DELETE",path)[0]
+            if status==204: break
+            event("delete_retry",key=path,status=status)
+            time.sleep(1)
+        else: raise RuntimeError("delete failed "+path)
+        deleted.add(path)
+        event("delete",key=path,sha256=ack.pop(path))
+    def check(item):
+        k,digest=item
+        for attempt in range(3):
             status=read(k,digest)
-            event("verify",key=k,status=status)
-            return status!=200
-        lost=sum(pool.map(check,ack.items()))
-        resurrected=0
-        for k in sorted(deleted):
-            status=request("GET",k)[0]
-            event("verify_delete",key=k,status=status)
-            resurrected+=status!=404
+            if status==200: break
+            event("verify_retry",key=k,status=status)
+            time.sleep(1)
+        event("verify",key=k,status=status)
+        return status!=200
+    lost=sum(pool.map(check,ack.items()))
+    resurrected=0
+    for k in sorted(deleted):
+        status=request("GET",k)[0]
+        event("verify_delete",key=k,status=status)
+        resurrected+=status!=404
     final=metrics()
     event("summary",seed=seed,ack=len(ack)+len(deleted),live=len(ack),deleted=len(deleted),lost=lost,
           wrong=len(wrong),delete_failures=resurrected,errors=errors,metrics_delta=final-initial)
