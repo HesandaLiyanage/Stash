@@ -251,8 +251,16 @@ class NodeTest {
         for (int disk = 0; disk < 6; disk++) {
             Path bucket = tmp.resolve("data/disk-" + disk + "/photos");
             if (Files.isDirectory(bucket)) {
-                try (Stream<Path> files = Files.walk(bucket)) {
-                    count += files.filter(f -> f.getFileName().toString().startsWith("data-")).count();
+                // Files.walk stats each file after enumeration. A concurrent abort can
+                // unlink the shard in that interval, so count directory entries directly.
+                try (Stream<Path> directories = Files.list(bucket)) {
+                    for (Path dir : directories.toList()) {
+                        try (var files = Files.newDirectoryStream(dir,"data-*")) {
+                            for (Path ignored : files) count++;
+                        } catch (java.nio.file.NoSuchFileException removedDuringAbort) {
+                            // A vanished directory no longer contains staged writes.
+                        }
+                    }
                 }
             }
         }
