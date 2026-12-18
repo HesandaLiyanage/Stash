@@ -1,11 +1,10 @@
 package dev.stash.storage;
 
 import dev.stash.storage.error.CorruptLabelException;
-import dev.stash.storage.error.CorruptObjectException;
 import dev.stash.storage.error.StorageException;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.Reader;
 import java.io.Writer;
 import java.nio.channels.Channels;
@@ -20,7 +19,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.BasicFileAttributes;
-import java.security.DigestOutputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
@@ -39,19 +37,21 @@ import org.slf4j.LoggerFactory;
 import static dev.stash.storage.error.StorageException.Reason.*;
 
 /**
- * Buckets and objects on this node's own disk. Knows nothing about HTTP.
+ * Buckets and objects in one disk folder. Knows nothing about HTTP or erasure coding: the data file is opaque
+ * bytes (in Stash, one shard of the object; see {@code ErasureStore}, which runs one LocalStore per disk folder).
  *
  * <pre>
  * root/
  *   photos/                    bucket = folder
  *     3b7e...a9/               object folder = SHA-256 of the key (any key becomes 64 safe characters)
- *       meta                   the label: key, size, etag, ..., dataFile=data-5c1d...
- *       data-5c1d...           the bytes; every upload gets a new random name
+ *       meta                   the label: key, size, etag, ..., dataFile=data-0001734...-5c1d...
+ *       data-0001734...-5c1d   the bytes; every upload gets a new name (its version id)
  * </pre>
  *
- * The rule that keeps objects consistent: bytes are written to a new data file first, and the object only
- * changes when "meta" is replaced by one atomic rename. A reader therefore sees the whole old version or
- * the whole new one, and a crash can at worst leave an unreferenced data file behind.
+ * The rule that keeps objects consistent: bytes are written to a new data file first ({@link #begin},
+ * {@link #seal}), and the object only changes when "meta" is replaced by one atomic rename ({@link #commit}).
+ * A reader therefore sees the whole old version or the whole new one, and a crash can at worst leave an
+ * unreferenced data file behind.
  */
 public final class LocalStore {
 
@@ -73,8 +73,31 @@ public final class LocalStore {
         }
     }
 
-    /** An open object: its label and a stream of its bytes. The caller must close the stream. */
-    public record StoredObject(ObjectMeta meta, InputStream body) {
+    /** An open data file and the label that points to it. The caller must close the channel. */
+    public record OpenData(ObjectMeta meta, FileChannel channel) {
+    }
+
+    /** A data file being written by {@link #begin}; finish it with {@link #seal} then {@link #commit}, or {@link #abort}. */
+    public static final class PendingWrite {
+        private final Path dir;
+        private final Path data;
+        private final FileOutputStream file;
+        private boolean sealed;
+
+        private PendingWrite(Path dir, Path data, FileOutputStream file) {
+            this.dir = dir;
+            this.data = data;
+            this.file = file;
+        }
+
+        /** Where the bytes go. Not buffered: write in large chunks. */
+        public OutputStream out() {
+            return file;
+        }
+
+        public String dataFile() {
+            return data.getFileName().toString();
+        }
     }
 
     // ---- buckets ----
@@ -84,7 +107,7 @@ public final class LocalStore {
         try {
             Files.createDirectory(root.resolve(bucket));
             fsyncDir(root);   // the new name "photos/" is on disk before we say "created"
-            LOG.info("   created folder {}/", bucket);
+            LOG.debug("   created folder {}/", bucket);
         } catch (FileAlreadyExistsException e) {
             throw new StorageException(BUCKET_EXISTS, "Bucket already exists: " + bucket);
         }
@@ -95,7 +118,7 @@ public final class LocalStore {
         try {
             Files.delete(dir);
             fsyncDir(root);
-            LOG.info("   removed folder {}/", bucket);
+            LOG.debug("   removed folder {}/", bucket);
         } catch (DirectoryNotEmptyException e) {
             throw new StorageException(BUCKET_NOT_EMPTY, "The bucket you tried to delete is not empty: " + bucket);
         }
@@ -118,7 +141,7 @@ public final class LocalStore {
             }
         }
         buckets.sort(Comparator.comparing(BucketInfo::name));
-        LOG.info("   found   {} buckets", buckets.size());
+        LOG.debug("   found   {} buckets", buckets.size());
         return buckets;
     }
 
@@ -148,7 +171,7 @@ public final class LocalStore {
             }
         }
         found.sort((a, b) -> compareUtf8(a.key(), b.key()));
-        LOG.info("   read    {} labels in {}/  ({} match prefix \"{}\")", labels, bucket, found.size(), prefix);
+        LOG.debug("   read    {} labels in {}/  ({} match prefix \"{}\")", labels, bucket, found.size(), prefix);
         return found;
     }
 
@@ -159,34 +182,127 @@ public final class LocalStore {
 
     // ---- objects ----
 
-    /** Streams {@code body} to disk and makes it the current version of the key. Does not close {@code body}. */
-    public ObjectMeta put(String bucket, String key, String contentType, InputStream body) throws IOException {
+    /**
+     * Step 1 of a write: creates the object folder if needed and a new, empty data file named {@code dataFile}.
+     * Nothing a reader can see changes until {@link #commit}.
+     */
+    public PendingWrite begin(String bucket, String key, String dataFile) throws IOException {
         Path dir = objectDir(bucket, key);
-        String dataFile = "data-" + UUID.randomUUID();
         Path data = dir.resolve(dataFile);
+        return new PendingWrite(dir, data, openNew(dir, data));
+    }
 
-        // 1. Write the bytes to a new data file, computing size and MD5 on the way.
-        MessageDigest md5 = digest("MD5");
-        long size;
-        try (FileOutputStream file = openNew(dir, data)) {
-            size = body.transferTo(new DigestOutputStream(file, md5));
-            file.getFD().sync();   // bytes are on the disk, not only in the OS cache
-            fsyncDir(dir);         // and so is the name "data-..." in the folder
-        } catch (IOException | RuntimeException e) {
-            // a failed first upload must not leave a folder that blocks DeleteBucket
-            cleanUp(e, () -> Files.deleteIfExists(data), () -> deleteIfEmpty(dir));
-            throw e;
+    /**
+     * Step 2: the bytes and the file's name are on the disk, not only in the OS cache. Closes the file.
+     * Separate from {@link #commit} so a caller writing several folders can make every data file durable
+     * before switching any label.
+     */
+    public void seal(PendingWrite write) throws IOException {
+        try (FileOutputStream file = write.file) {
+            file.getFD().sync();
         }
-        String etag = HexFormat.of().formatHex(md5.digest());
-        LOG.info("   wrote   {}  ({} bytes, md5 {})", show(data), size, etag);
-        ObjectMeta meta = new ObjectMeta(key, size, etag, contentType,
-                Instant.now().truncatedTo(ChronoUnit.SECONDS), dataFile);
+        fsyncDir(write.dir);
+        write.sealed = true;
+        LOG.debug("   wrote   {}  ({} bytes)", show(write.data), Files.size(write.data));
+    }
 
-        // 2. Switch the label to the new data file. The rename is the commit point:
-        //    - failure before it: the label still points to the old version, so delete our data file and fail;
-        //    - failure after it (the folder sync): the label may point to our file, so keep it and fail,
-        //      because we can't promise the new version survives a crash;
-        //    - once synced, the upload has succeeded, whatever happens to the old data file.
+    /**
+     * Step 3: switches the label to the sealed data file. The rename is the commit point:
+     * <ul>
+     *   <li>failure before it: the label still points to the old version, so delete our data file and fail;</li>
+     *   <li>failure after it (the folder sync): the label may point to our file, so keep it and fail,
+     *       because we can't promise the new version survives a crash;</li>
+     *   <li>once synced, the write has succeeded, whatever happens to the old data file.</li>
+     * </ul>
+     */
+    public void commit(PendingWrite write, ObjectMeta meta) throws IOException {
+        if (!write.sealed || !meta.dataFile().equals(write.dataFile())) {
+            throw new IllegalStateException("commit needs the sealed data file the label names: " + write.dataFile());
+        }
+        switchLabel(write.dir, meta, () -> Files.deleteIfExists(write.data), () -> deleteIfEmpty(write.dir));
+    }
+
+    /** Undoes {@link #begin}: closes and deletes the data file. Problems are attached to {@code failure}. */
+    public void abort(PendingWrite write, Throwable failure) {
+        cleanUp(failure, write.file::close, () -> Files.deleteIfExists(write.data), () -> deleteIfEmpty(write.dir));
+    }
+
+    /**
+     * Opens the current version: its label and its data file. Once open, the file keeps reading this version
+     * even if an overwrite deletes it.
+     *
+     * @return null if the key has no label in this folder
+     * @throws CorruptLabelException if the label can't be read
+     */
+    public OpenData open(String bucket, String key) throws IOException {
+        Path dir = objectDir(bucket, key);
+        for (int attempt = 0; attempt < 3; attempt++) {
+            ObjectMeta meta = readMeta(dir);
+            if (meta == null) {
+                return null;
+            }
+            try {
+                return new OpenData(meta, FileChannel.open(dir.resolve(meta.dataFile()), StandardOpenOption.READ));
+            } catch (NoSuchFileException e) {
+                // overwritten or deleted between reading the label and opening the data: read the label again
+            }
+        }
+        throw new IOException("Object kept changing while being opened: " + key);
+    }
+
+    /**
+     * The current label, or null if the key has none in this folder.
+     *
+     * @throws CorruptLabelException if the label can't be read
+     */
+    public ObjectMeta label(String bucket, String key) throws IOException {
+        return readMeta(objectDir(bucket, key));
+    }
+
+    /** Whether this disk folder exists (a lost disk doesn't until {@link #createRoot} or {@link #recover}). */
+    public boolean exists() {
+        return Files.isDirectory(root);
+    }
+
+    /** Creates this disk folder, durably, if it is missing. */
+    public void createRoot() throws IOException {
+        createDurably(root);
+    }
+
+    /** Whether the bucket folder exists here. */
+    public boolean hasBucket(String bucket) {
+        BucketName.validate(bucket);
+        return Files.isDirectory(root.resolve(bucket));
+    }
+
+    /** Deleting a key that does not exist is not an error (same as S3). */
+    public void delete(String bucket, String key) throws IOException {
+        Path dir = objectDir(bucket, key);
+        ReentrantLock lock = lockFor(dir);
+        lock.lock();
+        try {
+            ObjectMeta meta = readMeta(dir);
+            if (meta == null) {
+                LOG.debug("   nothing to delete");
+                return;
+            }
+            Files.delete(dir.resolve(META));                   // the object is gone from this moment
+            fsyncDir(dir);                                     // ... also after a crash, before we say "deleted"
+            tidyAfterCommit(show(meta.dataFile()), () -> {
+                Files.deleteIfExists(dir.resolve(meta.dataFile()));
+                LOG.debug("   removed {} and {}", show(dir.resolve(META)), show(meta.dataFile()));
+                deleteIfEmpty(dir);   // not empty = a concurrent upload of the same key is writing; leave it the folder
+            });
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Atomically points the folder's label at {@code meta.dataFile()}, then removes the previous data file.
+     * {@code undoBeforeRename} runs if the switch fails before the rename (see {@link #commit}).
+     */
+    private void switchLabel(Path dir, ObjectMeta meta, CleanupStep... undoBeforeRename) throws IOException {
         ReentrantLock lock = lockFor(dir);
         lock.lock();
         try {
@@ -194,7 +310,7 @@ public final class LocalStore {
             Path tmp = null;
             boolean renamed = false;
             try {
-                old = readMeta(dir);
+                old = readMetaOrNullIfCorrupt(dir);
                 tmp = writeTmpMeta(dir, meta);
                 Files.move(tmp, dir.resolve(META), StandardCopyOption.ATOMIC_MOVE);
                 renamed = true;
@@ -206,75 +322,77 @@ public final class LocalStore {
                         Files.deleteIfExists(leftoverTmp);
                     }
                 };
-                if (renamed) {
-                    cleanUp(e, removeTmp);   // the label may point to our data file: keep it
-                } else {
-                    cleanUp(e, removeTmp, () -> Files.deleteIfExists(data), () -> deleteIfEmpty(dir));
+                cleanUp(e, removeTmp);
+                if (!renamed) {
+                    cleanUp(e, undoBeforeRename);   // after the rename the label may point to our data file: keep it
                 }
                 throw e;
             }
-            LOG.info("   label   {}  now points to {}", show(dir.resolve(META)), show(dataFile));
-            if (old != null) {
+            LOG.debug("   label   {}  now points to {}", show(dir.resolve(META)), show(meta.dataFile()));
+            if (old != null && !old.dataFile().equals(meta.dataFile())) {
                 tidyAfterCommit("old version " + show(old.dataFile()), () -> {
                     Files.deleteIfExists(dir.resolve(old.dataFile()));
-                    LOG.info("   removed old version {}", show(old.dataFile()));
+                    LOG.debug("   removed old version {}", show(old.dataFile()));
                 });
             }
         } finally {
             lock.unlock();
         }
-        return meta;
     }
 
-    public StoredObject get(String bucket, String key) throws IOException {
-        Path dir = objectDir(bucket, key);
-        for (int attempt = 0; attempt < 3; attempt++) {
-            ObjectMeta meta = requireMeta(dir, key);
-            FileChannel channel;
-            try {
-                // Once open, the file keeps reading this version even if an overwrite deletes it.
-                channel = FileChannel.open(dir.resolve(meta.dataFile()), StandardOpenOption.READ);
-            } catch (NoSuchFileException e) {
-                continue;   // overwritten or deleted between reading the label and opening the data: read the label again
-            }
-            try {
-                checkSize(channel, meta, bucket, key);
-                LOG.info("   label   {}  points to {}, reading it ({} bytes)",
-                        show(dir.resolve(META)), show(meta.dataFile()), meta.size());
-                return new StoredObject(meta, Channels.newInputStream(channel));
-            } catch (IOException | RuntimeException e) {
-                cleanUp(e, channel::close);
-                throw e;
-            }
+    // ---- recovery helpers for a caller that spans several folders ----
+
+    /** One object folder as recovery sees it. {@code label} is null when missing or unreadable. */
+    public record FolderState(String folder, ObjectMeta label, boolean corruptLabel, List<String> dataFiles) {
+    }
+
+    /** Every object folder of a bucket in this disk folder; empty if the bucket folder is missing. */
+    public List<FolderState> scan(String bucket) throws IOException {
+        Path bucketDir = root.resolve(bucket);
+        if (!Files.isDirectory(bucketDir)) {
+            return List.of();
         }
-        throw new IOException("Object kept changing while being opened: " + key);
+        List<FolderState> states = new ArrayList<>();
+        for (Path dir : subfolders(bucketDir)) {
+            ObjectMeta label = null;
+            boolean corrupt = false;
+            try {
+                label = readMeta(dir);
+            } catch (CorruptLabelException e) {
+                corrupt = true;
+            }
+            List<String> data;
+            try (var listing = Files.list(dir)) {
+                data = listing.map(f -> f.getFileName().toString()).filter(n -> n.startsWith("data-")).sorted().toList();
+            }
+            states.add(new FolderState(dir.getFileName().toString(), label, corrupt, data));
+        }
+        return states;
     }
 
-    public ObjectMeta head(String bucket, String key) throws IOException {
-        Path dir = objectDir(bucket, key);
-        ObjectMeta meta = requireMeta(dir, key);
-        LOG.info("   label   {}  read ({} bytes, md5 {})", show(dir.resolve(META)), meta.size(), meta.etag());
-        return meta;
+    /** Points an object folder's label at a data file that is already there and synced (rolling a commit forward). */
+    public void relabel(String bucket, String folder, ObjectMeta meta) throws IOException {
+        Path dir = root.resolve(bucket).resolve(folder);
+        if (!Files.exists(dir.resolve(meta.dataFile()))) {
+            throw new IllegalStateException("no " + meta.dataFile() + " in " + show(dir));
+        }
+        switchLabel(dir, meta);
     }
 
-    /** Deleting a key that does not exist is not an error (same as S3). */
-    public void delete(String bucket, String key) throws IOException {
-        Path dir = objectDir(bucket, key);
+    /** Removes an object folder's label, data files and the folder itself (finishing a delete). */
+    public void removeObjectFolder(String bucket, String folder) throws IOException {
+        Path dir = root.resolve(bucket).resolve(folder);
         ReentrantLock lock = lockFor(dir);
         lock.lock();
         try {
-            ObjectMeta meta = readMeta(dir);
-            if (meta == null) {
-                LOG.info("   nothing to delete");
-                return;
+            Files.deleteIfExists(dir.resolve(META));
+            fsyncDir(dir);
+            try (var listing = Files.list(dir)) {
+                for (Path file : listing.toList()) {
+                    Files.delete(file);
+                }
             }
-            Files.delete(dir.resolve(META));                   // the object is gone from this moment
-            fsyncDir(dir);                                     // ... also after a crash, before we say "deleted"
-            tidyAfterCommit(show(meta.dataFile()), () -> {
-                Files.deleteIfExists(dir.resolve(meta.dataFile()));
-                LOG.info("   removed {} and {}", show(dir.resolve(META)), show(meta.dataFile()));
-                deleteIfEmpty(dir);   // not empty = a concurrent upload of the same key is writing; leave it the folder
-            });
+            deleteIfEmpty(dir);
         } finally {
             lock.unlock();
         }
@@ -332,8 +450,8 @@ public final class LocalStore {
             }
         }
         Recovery result = new Recovery(tmpLabels, orphans, emptyFolders, corrupt);
-        LOG.info("recovery: removed {} tmp labels, {} orphan data files, {} empty folders; kept {} unreadable labels",
-                tmpLabels, orphans, emptyFolders, corrupt);
+        LOG.info("recovery {}: removed {} tmp labels, {} orphan data files, {} empty folders; kept {} unreadable labels",
+                root.getFileName(), tmpLabels, orphans, emptyFolders, corrupt);
         return result;
     }
 
@@ -426,18 +544,6 @@ public final class LocalStore {
         }
     }
 
-    /**
-     * A data file whose size differs from its label is corrupt: refuse it before a single byte is sent.
-     * The size comes from the open file itself, so a concurrent overwrite can't swap the file in between.
-     */
-    private static void checkSize(FileChannel channel, ObjectMeta meta, String bucket, String key) throws IOException {
-        long actual = channel.size();
-        if (actual != meta.size()) {
-            throw new CorruptObjectException(bucket + "/" + key + ": label says "
-                    + meta.size() + " bytes, " + meta.dataFile() + " has " + actual);
-        }
-    }
-
     /** @return true if the folder was empty and is now gone */
     private static boolean deleteIfEmpty(Path dir) throws IOException {
         try {
@@ -459,12 +565,13 @@ public final class LocalStore {
         }
     }
 
-    private static ObjectMeta requireMeta(Path dir, String key) throws IOException {
-        ObjectMeta meta = readMeta(dir);
-        if (meta == null) {
-            throw new StorageException(NO_SUCH_KEY, "The specified key does not exist: " + key);
+    /** Like {@link #readMeta}, but a corrupt label counts as none: it is about to be replaced. */
+    private static ObjectMeta readMetaOrNullIfCorrupt(Path dir) throws IOException {
+        try {
+            return readMeta(dir);
+        } catch (CorruptLabelException e) {
+            return null;
         }
-        return meta;
     }
 
     /** The current label, or null if the object does not exist. */
@@ -499,7 +606,7 @@ public final class LocalStore {
     /** Shortens the 64-character key hash and the random data-file id to their first 8 characters. */
     private static String show(String name) {
         return name.replaceAll("([0-9a-f]{8})[0-9a-f]{56}", "$1…")
-                .replaceAll("data-([0-9a-f]{8})-[0-9a-f-]{27}", "data-$1…");
+                .replaceAll("data-(\\d{13}-[0-9a-f]{8})-[0-9a-f-]{27}", "data-$1…");
     }
 
     private ReentrantLock lockFor(Path dir) {

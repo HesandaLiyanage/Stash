@@ -10,14 +10,23 @@ import java.time.Instant;
 import java.util.Properties;
 
 /**
- * The "label" of an object: everything about it except the bytes.
- * Stored as a small properties file named "meta" next to the data file it points to.
+ * The "label" of an object in one disk folder: everything about it except the bytes.
+ * Stored as a small properties file named "meta" next to the shard file it points to.
+ * All disk folders hold the same label, except {@code shardIndex}.
  *
- * @param etag     MD5 of the bytes, lowercase hex (without the quotes HTTP puts around it)
- * @param dataFile name of the file in the object folder that holds the current bytes
+ * @param size        size of the whole object (not of this shard file)
+ * @param etag        MD5 of the whole object, lowercase hex (without the quotes HTTP puts around it)
+ * @param dataFile    this folder's shard file, "data-&lt;version id&gt;"; the same name in every folder for one upload
+ * @param shardIndex  which shard of every block the data file holds: 0..dataShards-1 data, then parity
+ * @param dataShards  erasure settings the object was written with, so it stays readable if the defaults change
  */
-public record ObjectMeta(String key, long size, String etag, String contentType,
-                         Instant lastModified, String dataFile) {
+public record ObjectMeta(String key, long size, String etag, String contentType, Instant lastModified,
+                         String dataFile, int shardIndex, int dataShards, int parityShards, int blockSize) {
+
+    /** The same label for another disk folder. */
+    public ObjectMeta withShardIndex(int index) {
+        return new ObjectMeta(key, size, etag, contentType, lastModified, dataFile, index, dataShards, parityShards, blockSize);
+    }
 
     void writeTo(Writer out) throws IOException {
         Properties p = new Properties();
@@ -27,6 +36,10 @@ public record ObjectMeta(String key, long size, String etag, String contentType,
         p.setProperty("contentType", contentType);
         p.setProperty("lastModified", lastModified.toString());
         p.setProperty("dataFile", dataFile);
+        p.setProperty("shardIndex", Integer.toString(shardIndex));
+        p.setProperty("dataShards", Integer.toString(dataShards));
+        p.setProperty("parityShards", Integer.toString(parityShards));
+        p.setProperty("blockSize", Integer.toString(blockSize));
         p.store(out, null);
     }
 
@@ -41,7 +54,11 @@ public record ObjectMeta(String key, long size, String etag, String contentType,
                     required(p, "etag"),
                     required(p, "contentType"),
                     Instant.parse(required(p, "lastModified")),
-                    required(p, "dataFile"));
+                    required(p, "dataFile"),
+                    Integer.parseInt(required(p, "shardIndex")),
+                    Integer.parseInt(required(p, "dataShards")),
+                    Integer.parseInt(required(p, "parityShards")),
+                    Integer.parseInt(required(p, "blockSize")));
         } catch (IllegalArgumentException | DateTimeException e) {   // includes NumberFormatException
             throw new CorruptLabelException(e.getMessage());
         } catch (CharacterCodingException e) {
@@ -57,6 +74,4 @@ public record ObjectMeta(String key, long size, String etag, String contentType,
         }
         return value;
     }
-
-    /** A label that exists but can't be read. Its folder is left alone: nobody knows which data file is current. */
 }

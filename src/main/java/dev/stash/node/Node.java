@@ -2,7 +2,7 @@ package dev.stash.node;
 
 import dev.stash.api.NodeHandler;
 import dev.stash.config.StashConfig;
-import dev.stash.storage.LocalStore;
+import dev.stash.erasure.ErasureStore;
 import org.eclipse.jetty.http.UriCompliance;
 import org.eclipse.jetty.server.HttpConfiguration;
 import org.eclipse.jetty.server.HttpConnectionFactory;
@@ -14,7 +14,7 @@ import org.eclipse.jetty.util.thread.QueuedThreadPool;
 import java.util.concurrent.Executors;
 
 /**
- * One Stash node. Owns the HTTP server and this node's local storage; later also erasure and cluster components.
+ * One Stash node. Owns the HTTP server and this node's erasure-coded storage (6 disk folders); later also cluster components.
  * Real runs: one Node per JVM. Tests: as many as needed in one JVM.
  */
 public final class Node {
@@ -22,7 +22,7 @@ public final class Node {
     private final StashConfig config;
     private final Server server;
     private final ServerConnector connector;
-    private final LocalStore store;
+    private final ErasureStore store;
 
     public Node(StashConfig config) {
         this.config = config;
@@ -48,7 +48,7 @@ public final class Node {
         server.addConnector(connector);
 
         // GracefulHandler tracks in-flight requests so stop() can wait for them (up to stopTimeout).
-        this.store = new LocalStore(config.node().dataDir());
+        this.store = new ErasureStore(config.node().dataDir());   // 6 disk folders inside dataDir
         server.setHandler(new GracefulHandler(new NodeHandler(store)));
         server.setStopTimeout(config.http().stopTimeoutSeconds() * 1000L);
         server.setStopAtShutdown(true); // Ctrl+C / docker stop shuts Jetty down cleanly

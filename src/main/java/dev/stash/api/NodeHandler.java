@@ -6,7 +6,7 @@ import dev.stash.api.error.ErrorHandler;
 import dev.stash.api.error.S3Exception;
 import dev.stash.api.routing.Router;
 import dev.stash.api.routing.S3Request;
-import dev.stash.storage.LocalStore;
+import dev.stash.erasure.ErasureStore;
 import org.eclipse.jetty.http.HttpHeader;
 import org.eclipse.jetty.http.HttpMethod;
 import org.eclipse.jetty.http.HttpStatus;
@@ -33,7 +33,7 @@ public final class NodeHandler extends Handler.Abstract {
     private final BucketActions buckets;
     private final ObjectActions objects;
 
-    public NodeHandler(LocalStore store) {
+    public NodeHandler(ErasureStore store) {
         this.buckets = new BucketActions(store);
         this.objects = new ObjectActions(store);
     }
