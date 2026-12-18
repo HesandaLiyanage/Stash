@@ -62,6 +62,22 @@ final class RemoteShardStore implements ShardStore {
             response.body().close();
             throw new IOException("peer error "+response.statusCode());
         }
-        return response.body();
+        // HttpClient request timeouts end at headers for ofInputStream. Bound the body too.
+        return new FilterInputStream(response.body()) {
+            private final Thread watchdog = Thread.startVirtualThread(() -> {
+                try {
+                    Thread.sleep(15000);
+                    in.close();
+                } catch (InterruptedException closed) {
+                    Thread.currentThread().interrupt();
+                } catch (IOException timeout) {
+                    mark(false);
+                }
+            });
+            @Override public void close() throws IOException {
+                watchdog.interrupt();
+                super.close();
+            }
+        };
     }
 }

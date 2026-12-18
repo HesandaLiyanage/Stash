@@ -1,0 +1,9 @@
+# Isolated fault lab only. The bounded tmpfs allows ENOSPC without filling the host.
+services:
+  stash-f:
+    volumes:
+      - type: tmpfs
+        target: /data
+        tmpfs:
+          size: 402653184
+          mode: 01777

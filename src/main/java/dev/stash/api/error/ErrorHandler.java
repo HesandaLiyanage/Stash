@@ -36,6 +36,10 @@ public final class ErrorHandler {
      * @return false if the client went away, so there was nobody to answer
      */
     public static boolean handle(Exception failure, Request request, Response response, Callback callback) {
+        if (response.isCommitted() && failure instanceof S3Exception) {
+            callback.failed(failure);
+            return true;
+        }
         return switch (failure) {
             case S3Exception e -> clientMistake(e, e, e.code() + " (" + e.getMessage() + ")", request, response, callback);
             case StorageException e -> clientMistake(e, S3Error.of(e), e.getMessage(), request, response, callback);

@@ -373,21 +373,43 @@ public final class Coordinator implements Store, AutoCloseable {
         while (!Thread.currentThread().isInterrupted()) {
             try {
                 Thread.sleep(3000);
+                int leader = ALL.stream().filter(i -> peers[i].up()).findFirst().orElse(self);
+                byte[] buffer = new byte[262144];
                 for (var bucket : listBuckets()) {
                     var b = bucket.name();
                     if (!local.disk.hasBucket(b)) local.disk.createBucket(b);
-                    var groups = groups(b,query("list",b,"",R));
-                    for (var entry : groups.entrySet()) {
-                        if (entry.getValue().size()<R) continue;
-                        var m = entry.getKey();
-                        if (!entry.getValue().contains(self)) enqueue(b,m,self);
-                        if (!m.tombstone() && position(b,m.key(),self)==0) {
-                            Thread.sleep(30);
-                            try (var in = get(b,m.key(),0,Long.MAX_VALUE,true).body()) {
-                                in.transferTo(OutputStream.nullOutputStream());
-                            } catch (IOException | RuntimeException e) {
-                                LoggerFactory.getLogger(getClass()).debug("scrub deferred",e);
+                    if (leader==self) {
+                        var groups = groups(b,query("list",b,"",R));
+                        for (var entry : groups.entrySet()) {
+                            if (entry.getValue().size()<R) continue;
+                            for (int i : ALL) if (!entry.getValue().contains(i)) enqueue(b,entry.getKey(),i);
+                        }
+                    }
+                    for (var m : local.disk.listObjects(b,"")) {
+                        if (m.tombstone()) continue;
+                        Thread.sleep(Long.getLong("stash.scrubDelayMillis",2));
+                        try {
+                            var data = local.disk.open(b,m.key());
+                            if (data==null) continue;
+                            try (var in = new DataInputStream(java.nio.channels.Channels.newInputStream(data.channel()))) {
+                                if (!m.equals(data.meta())) continue;
+                                var crc = new CRC32C();
+                                for (long left=m.size(); left>0; left-=m.blockSize()) {
+                                    int n = (int)((Math.min(left,m.blockSize())+3)/4);
+                                    if (buffer.length<n) buffer = new byte[n];
+                                    int expected = in.readInt();
+                                    in.readFully(buffer,0,n);
+                                    crc.reset();
+                                    crc.update(buffer,0,n);
+                                    if (expected!=(int)crc.getValue()) {
+                                        rot.increment();
+                                        enqueue(b,m.withShardIndex(0),self);
+                                        break;
+                                    }
+                                }
                             }
+                        } catch (IOException e) {
+                            enqueue(b,m.withShardIndex(0),self);
                         }
                     }
                 }
