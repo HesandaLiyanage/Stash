@@ -71,7 +71,7 @@ final class RemoteShardStore implements ShardStore {
                 } catch (InterruptedException closed) {
                     Thread.currentThread().interrupt();
                 } catch (IOException timeout) {
-                    mark(false);
+                    RemoteShardStore.this.mark(false);
                 }
             });
             @Override public void close() throws IOException {
