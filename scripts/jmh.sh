@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export PATH="$JAVA_HOME/bin:$PATH"
+repo=$HOME/.m2/repository
+jmh=$repo/org/openjdk/jmh
+cp="target/classes:target/jmh:$jmh/jmh-core/1.37/jmh-core-1.37.jar:$jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar:$repo/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:$repo/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar"
+set -x
+mvn -B -ntp compile
+mvn -B -ntp dependency:get -Dartifact=org.openjdk.jmh:jmh-generator-annprocess:1.37
+mkdir -p target/jmh
+javac -cp "$cp" -proc:full -d target/jmh src/jmh/java/dev/stash/CodecBench.java
+for i in 1 2 3; do
+  java -cp "$cp" org.openjdk.jmh.Main CodecBench -t 1 -f 1 -wi 2 -w 500ms -i 3 -r 500ms -rf json -rff results/raw/jmh-"$i".json
+done
