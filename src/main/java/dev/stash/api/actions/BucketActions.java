@@ -35,6 +35,13 @@ public final class BucketActions {
         this.store = store;
     }
 
+    public void head(S3Request s3, Response response, Callback callback) throws IOException {
+        if (store.listBuckets().stream().noneMatch(b -> b.name().equals(s3.bucket())))
+            throw new S3Exception(404,"NoSuchBucket","Bucket missing");
+        response.setStatus(200);
+        callback.succeeded();
+    }
+
     /** PUT /bucket */
     public void create(S3Request s3, Response response, Callback callback) throws IOException {
         store.createBucket(s3.bucket());

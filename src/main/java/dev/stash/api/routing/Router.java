@@ -63,6 +63,7 @@ public final class Router {
         }
         if (key == null) {
             return switch (method) {
+                case "HEAD" -> only(query, NO_PARAMS) ? Action.HEAD_BUCKET : Action.UNKNOWN;
                 case "PUT" -> only(query, NO_PARAMS) ? Action.CREATE_BUCKET : Action.UNKNOWN;
                 case "DELETE" -> only(query, NO_PARAMS) ? Action.DELETE_BUCKET : Action.UNKNOWN;
                 // Only v2 ("list-type=2"); the old v1 listing is not supported.
@@ -112,7 +113,7 @@ public final class Router {
      * and "+" stays "+". (java.net.URLDecoder would turn "+" into a space: a web-form rule,
      * not a URL rule, and it would rename "a+b.jpg" to "a b.jpg".)
      */
-    static String decode(String s) {
+    public static String decode(String s) {
         if (s.indexOf('%') < 0) {
             return s;
         }

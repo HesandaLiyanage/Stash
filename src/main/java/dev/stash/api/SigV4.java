@@ -1,0 +1,88 @@
+package dev.stash.api;
+
+import dev.stash.api.error.S3Exception;
+import dev.stash.api.routing.Router;
+import org.eclipse.jetty.server.Request;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.security.*;
+import java.time.*;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import static java.nio.charset.StandardCharsets.UTF_8;
+
+final class SigV4 {
+    private static final Pattern AUTH = Pattern.compile(
+            "AWS4-HMAC-SHA256 Credential=([^/]+)/([0-9]{8})/([a-z0-9-]+)/s3/aws4_request,\\s*SignedHeaders=([a-z0-9;-]+),\\s*Signature=([a-f0-9]{64})");
+    private static final HexFormat HEX = HexFormat.of();
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss'Z'",Locale.ROOT);
+
+    private static String encode(String raw) {
+        var out = new StringBuilder();
+        for (byte b : Router.decode(raw).getBytes(UTF_8)) {
+            int c = b&255;
+            if (c>='a' && c<='z' || c>='A' && c<='Z' || c>='0' && c<='9' || "-_.~".indexOf(c)>=0)
+                out.append((char)c);
+            else out.append('%').append(HEX.withUpperCase().toHexDigits(b));
+        }
+        return out.toString();
+    }
+
+    static String query(String raw) {
+        if (raw==null || raw.isEmpty()) return "";
+        return Arrays.stream(raw.split("&")).map(p -> {
+            String[] kv = p.split("=",2);
+            return encode(kv[0])+"="+(kv.length==2 ? encode(kv[1]) : "");
+        }).sorted().collect(Collectors.joining("&"));
+    }
+
+    private static byte[] hmac(byte[] key,String data) throws GeneralSecurityException {
+        Mac mac = Mac.getInstance("HmacSHA256");
+        mac.init(new SecretKeySpec(key,"HmacSHA256"));
+        return mac.doFinal(data.getBytes(UTF_8));
+    }
+
+    private static S3Exception denied() {
+        return new S3Exception(403,"SignatureDoesNotMatch","Request signature does not match.");
+    }
+
+    static void verify(Request request) {
+        var h = request.getHeaders();
+        var match = AUTH.matcher(Objects.toString(h.get("Authorization"),""));
+        if (!match.matches()) throw denied();
+        if (!match.group(1).equals(System.getenv("AWS_ACCESS_KEY_ID")))
+            throw new S3Exception(403,"InvalidAccessKeyId","Unknown access key.");
+        var secret = System.getenv("AWS_SECRET_ACCESS_KEY");
+        var date = h.get("x-amz-date");
+        var payload = h.get("x-amz-content-sha256");
+        if (secret==null || secret.isEmpty() || date==null || !date.startsWith(match.group(2)) || payload==null ||
+                !payload.matches("[0-9a-f]{64}|UNSIGNED-PAYLOAD|STREAMING-UNSIGNED-PAYLOAD-TRAILER")) throw denied();
+        try {
+            var instant = LocalDateTime.parse(date,DATE).toInstant(ZoneOffset.UTC);
+            if (Duration.between(instant,Instant.now()).abs().toSeconds()>900)
+                throw new S3Exception(403,"RequestTimeTooSkewed","Check the request time.");
+            var names = Arrays.asList(match.group(4).split(";"));
+            if (!names.containsAll(List.of("host","x-amz-date")) || !new ArrayList<>(new TreeSet<>(names)).equals(names))
+                throw denied();
+            var headers = new StringBuilder();
+            for (var name : names) {
+                var values = h.getValuesList(name);
+                if (values.isEmpty()) throw denied();
+                headers.append(name).append(':').append(String.join(",",values).trim().replaceAll("[ \\t]+"," ")).append('\n');
+            }
+            var uri = request.getHttpURI();
+            var path = Arrays.stream(uri.getPath().split("/",-1)).map(SigV4::encode).collect(Collectors.joining("/"));
+            String canonical = String.join("\n",request.getMethod(),path,query(uri.getQuery()),headers,match.group(4),payload);
+            String scope = match.group(2)+"/"+match.group(3)+"/s3/aws4_request";
+            String toSign = String.join("\n","AWS4-HMAC-SHA256",date,scope,
+                    HEX.formatHex(MessageDigest.getInstance("SHA-256").digest(canonical.getBytes(UTF_8))));
+            byte[] key = ("AWS4"+secret).getBytes(UTF_8);
+            for (String component : scope.split("/")) key = hmac(key,component);
+            if (!MessageDigest.isEqual(hmac(key,toSign),HEX.parseHex(match.group(5)))) throw denied();
+        } catch (GeneralSecurityException | DateTimeException e) {
+            throw denied();
+        }
+    }
+}

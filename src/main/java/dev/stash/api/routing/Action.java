@@ -3,6 +3,7 @@ package dev.stash.api.routing;
 /** The S3 operations the router can recognise. Anything else is UNKNOWN (answered with 501). */
 public enum Action {
     LIST_BUCKETS("ListBuckets"),
+    HEAD_BUCKET("HeadBucket"),
     CREATE_BUCKET("CreateBucket"),
     DELETE_BUCKET("DeleteBucket"),
     LIST_OBJECTS("ListObjectsV2"),

@@ -44,8 +44,10 @@ public final class ObjectActions {
         InputStream body = upload.body(ClientStreams.watch(Content.Source.asInputStream(request)));
         String contentType = headers.get(HttpHeader.CONTENT_TYPE);
 
-        ObjectMeta meta = store.put(s3.bucket(), s3.key(),
-                contentType == null ? DEFAULT_CONTENT_TYPE : contentType, body);
+        String type = contentType == null ? DEFAULT_CONTENT_TYPE : contentType;
+        ObjectMeta meta = store instanceof dev.stash.cluster.Coordinator c
+                ? c.put(s3.bucket(),s3.key(),type,body,metadata(headers),null,"")
+                : store.put(s3.bucket(),s3.key(),type,body);
 
         response.setStatus(HttpStatus.OK_200);
         response.getHeaders().put(HttpHeader.ETAG, quoted(meta.etag()));
@@ -58,13 +60,21 @@ public final class ObjectActions {
      * On any failure the reply stays open and NodeHandler fails the callback, which cuts the connection,
      * so the client sees a broken download, never a short one that looks finished.
      */
-    public void get(S3Request s3, Response response, Callback callback) throws IOException {
-        ErasureStore.StoredObject object = store.get(s3.bucket(), s3.key());
+    public void get(S3Request s3, Request request, Response response, Callback callback) throws IOException {
+        String range = request.getHeaders().get("Range");
+        ErasureStore.StoredObject object = store instanceof dev.stash.cluster.Coordinator c
+                ? c.range(s3.bucket(),s3.key(),range) : store.get(s3.bucket(),s3.key());
         try (InputStream in = object.body()) {
-            response.setStatus(HttpStatus.OK_200);
+            var slice = ByteRange.parse(range,object.meta().size());
+            if (!(store instanceof dev.stash.cluster.Coordinator)) in.skipNBytes(slice.first());
+            response.setStatus(range==null ? 200 : 206);
             putObjectHeaders(response, object.meta());
+            if (range!=null) {
+                response.getHeaders().put("Content-Range","bytes "+slice.first()+"-"+slice.last()+"/"+object.meta().size());
+                response.getHeaders().put(HttpHeader.CONTENT_LENGTH,slice.length());
+            }
             OutputStream out = ClientStreams.watch(Content.Sink.asOutputStream(response));
-            copyExactly(in, out, object.meta().size());
+            copyExactly(in, out, slice.length());
             out.close();
         }
         callback.succeeded();
@@ -104,8 +114,19 @@ public final class ObjectActions {
         callback.succeeded();
     }
 
+    static java.util.Map<String,String> metadata(HttpFields headers) {
+        var map = new java.util.HashMap<String,String>();
+        for (var field : headers) {
+            String name = field.getName().toLowerCase(java.util.Locale.ROOT);
+            if (name.startsWith("x-amz-meta-")) map.put(name,field.getValue());
+        }
+        return map;
+    }
+
     private static void putObjectHeaders(Response response, ObjectMeta meta) {
         HttpFields.Mutable headers = response.getHeaders();
+        meta.headers().forEach(headers::put);
+        headers.put("Accept-Ranges","bytes");
         headers.put(HttpHeader.CONTENT_LENGTH, meta.size());
         headers.put(HttpHeader.CONTENT_TYPE, meta.contentType());
         headers.put(HttpHeader.ETAG, quoted(meta.etag()));

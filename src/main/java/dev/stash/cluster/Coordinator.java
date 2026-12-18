@@ -316,6 +316,12 @@ public final class Coordinator implements Store, AutoCloseable {
         return get(b,k,0,Long.MAX_VALUE,false);
     }
 
+    public StoredObject range(String b,String k,String range) throws IOException {
+        var selected = select(b,k,true);
+        var slice = dev.stash.api.actions.ByteRange.parse(range,selected.meta().size());
+        return new StoredObject(selected.meta(),new ShardInput(this,b,selected,slice.first(),slice.last(),false));
+    }
+
     public StoredObject get(String b,String k,long start,long end,boolean scrub) throws IOException {
         var selected = select(b,k,true);
         var body = new ShardInput(this,b,selected,start,end,scrub);

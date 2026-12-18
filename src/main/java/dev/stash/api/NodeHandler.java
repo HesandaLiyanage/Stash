@@ -91,15 +91,19 @@ public final class NodeHandler extends Handler.Abstract {
      */
     private boolean handleS3(Request request, Response response, Callback callback, String path, String query) {
         try {
+            response.getHeaders().put("x-amz-request-id",java.util.UUID.randomUUID().toString());
+            if (request.getHeaders().size()>100) throw new S3Exception(400,"InvalidRequest","Too many headers");
+            if (cluster!=null || System.getenv("AWS_SECRET_ACCESS_KEY")!=null) SigV4.verify(request);
             S3Request s3 = Router.route(request.getMethod(), path, query);
             LOG.info("   routed: {}  bucket={}  key={}", s3.action().s3Name, s3.bucket(), String.valueOf(s3.key()).replaceAll("[\\p{Cntrl}]","?"));
             switch (s3.action()) {
                 case LIST_BUCKETS -> buckets.listBuckets(response, callback);
+                case HEAD_BUCKET -> buckets.head(s3,response,callback);
                 case CREATE_BUCKET -> buckets.create(s3, response, callback);
                 case DELETE_BUCKET -> buckets.delete(s3, response, callback);
                 case LIST_OBJECTS -> buckets.listObjects(s3, response, callback);
                 case PUT_OBJECT -> objects.put(s3, request, response, callback);
-                case GET_OBJECT -> objects.get(s3, response, callback);
+                case GET_OBJECT -> objects.get(s3, request, response, callback);
                 case HEAD_OBJECT -> objects.head(s3, response, callback);
                 case DELETE_OBJECT -> objects.delete(s3, response, callback);
                 case UNKNOWN -> throw new S3Exception(HttpStatus.NOT_IMPLEMENTED_501, "NotImplemented",
