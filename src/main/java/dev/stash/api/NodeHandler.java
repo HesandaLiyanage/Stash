@@ -30,10 +30,13 @@ public final class NodeHandler extends Handler.Abstract {
 
     private static final Logger LOG = LoggerFactory.getLogger(NodeHandler.class);
 
+    private final dev.stash.cluster.Coordinator cluster;
+    private final java.util.concurrent.Semaphore permits = new java.util.concurrent.Semaphore(64);
     private final BucketActions buckets;
     private final ObjectActions objects;
 
     public NodeHandler(dev.stash.storage.Store store) {
+        cluster = store instanceof dev.stash.cluster.Coordinator c ? c : null;
         this.buckets = new BucketActions(store);
         this.objects = new ObjectActions(store);
     }
@@ -42,8 +45,16 @@ public final class NodeHandler extends Handler.Abstract {
     public boolean handle(Request request, Response response, Callback callback) {
         String path = request.getHttpURI().getPath();
 
+        if (cluster!=null && path.startsWith("/internal/")) {
+            cluster.internal(request,response,callback);
+            return true;
+        }
+        if (cluster!=null && path.equals("/metrics")) {
+            Content.Sink.write(response,true,cluster.metrics(),callback);
+            return true;
+        }
         if ("/health".equals(path) && HttpMethod.GET.is(request.getMethod())) {
-            response.setStatus(HttpStatus.OK_200);
+            response.setStatus(cluster==null || cluster.healthy() ? 200 : 503);
             response.getHeaders().put(HttpHeader.CONTENT_TYPE, "text/plain; charset=utf-8");
             // last=true: this is the whole body; Jetty completes the callback once it is written.
             Content.Sink.write(response, true, "OK", callback);
@@ -56,7 +67,12 @@ public final class NodeHandler extends Handler.Abstract {
         long start = System.nanoTime();
         boolean answered = false;
         try {
-            answered = handleS3(request, response, callback, path, query);
+            if (!permits.tryAcquire()) {
+                answered = ErrorHandler.handle(new S3Exception(503,"SlowDown","Busy"), request,response,callback);
+            } else {
+                try { answered = handleS3(request, response, callback, path, query); }
+                finally { permits.release(); }
+            }
         } finally {
             long ms = (System.nanoTime() - start) / 1_000_000;
             if (answered) {
@@ -76,7 +92,7 @@ public final class NodeHandler extends Handler.Abstract {
     private boolean handleS3(Request request, Response response, Callback callback, String path, String query) {
         try {
             S3Request s3 = Router.route(request.getMethod(), path, query);
-            LOG.info("   routed: {}  bucket={}  key={}", s3.action().s3Name, s3.bucket(), s3.key());
+            LOG.info("   routed: {}  bucket={}  key={}", s3.action().s3Name, s3.bucket(), String.valueOf(s3.key()).replaceAll("[\\p{Cntrl}]","?"));
             switch (s3.action()) {
                 case LIST_BUCKETS -> buckets.listBuckets(response, callback);
                 case CREATE_BUCKET -> buckets.create(s3, response, callback);

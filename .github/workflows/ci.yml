@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, dev-1]
 
 # The workflow may read the code and nothing else: no pushing, commenting or changing settings.
 permissions:

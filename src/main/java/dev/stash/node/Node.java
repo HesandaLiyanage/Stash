@@ -1,6 +1,7 @@
 package dev.stash.node;
 
 import dev.stash.api.NodeHandler;
+import dev.stash.cluster.Coordinator;
 import dev.stash.config.StashConfig;
 import dev.stash.erasure.ErasureStore;
 import org.eclipse.jetty.http.UriCompliance;
@@ -22,9 +23,15 @@ public final class Node {
     private final StashConfig config;
     private final Server server;
     private final ServerConnector connector;
-    private final ErasureStore store;
+    private final dev.stash.storage.Store store;
+    public Coordinator cluster() { return (Coordinator)store; }
 
     public Node(StashConfig config) {
+        this(config, System.getenv("STASH_PEERS")==null ? null :
+                java.util.List.of(System.getenv("STASH_PEERS").split(",")), System.getenv("STASH_INTERNAL_SECRET"));
+    }
+
+    public Node(StashConfig config, java.util.List<String> peers, String token) {
         this.config = config;
 
         // Jetty keeps a few platform threads for accepting connections and
@@ -39,6 +46,7 @@ public final class Node {
 
         // Fixed S3-compatibility settings (not in yaml):
         HttpConfiguration http = new HttpConfiguration();
+        http.setRequestHeaderSize(32768);
         http.setUriCompliance(UriCompliance.UNSAFE); // S3 keys may contain "..", "//", "%2F"; keys never become file paths
         http.setSendServerVersion(false);            // don't advertise the Jetty version
 
@@ -48,7 +56,8 @@ public final class Node {
         server.addConnector(connector);
 
         // GracefulHandler tracks in-flight requests so stop() can wait for them (up to stopTimeout).
-        this.store = new ErasureStore(config.node().dataDir());   // 6 disk folders inside dataDir
+        this.store = peers==null ? new ErasureStore(config.node().dataDir()) :
+                new Coordinator(config.node().dataDir(),config.node().id(),peers,token);
         server.setHandler(new GracefulHandler(new NodeHandler(store)));
         server.setStopTimeout(config.http().stopTimeoutSeconds() * 1000L);
         server.setStopAtShutdown(true); // Ctrl+C / docker stop shuts Jetty down cleanly
@@ -58,9 +67,11 @@ public final class Node {
     public void start() throws Exception {
         store.recover();
         server.start();
+        if (store instanceof Coordinator c) c.start();
     }
 
     public void stop() throws Exception {
+        if (store instanceof Coordinator c) c.close();
         server.stop();
     }
 

@@ -6,6 +6,12 @@ name: stash
 # Shared settings for every node (YAML anchor, merged into each service below).
 x-node: &node
   image: stash:dev
+  environment:
+    STASH_PEERS: http://stash-a:9000,http://stash-b:9000,http://stash-c:9000,http://stash-d:9000,http://stash-e:9000,http://stash-f:9000
+    STASH_INTERNAL_SECRET: ${STASH_INTERNAL_SECRET:?set STASH_INTERNAL_SECRET}
+    AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?set AWS_ACCESS_KEY_ID}
+    AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?set AWS_SECRET_ACCESS_KEY}
+    JAVA_TOOL_OPTIONS: -Xmx256m -XX:ActiveProcessorCount=2
   restart: unless-stopped   # restart after a crash; a manual `docker stop` stays stopped
   networks: [stash]
 
@@ -13,8 +19,8 @@ services:
   haproxy:
     image: haproxy:3.2-alpine
     ports:
-      - "9000:9000"   # S3 API: the only way into the cluster
-      - "8404:8404"   # status page
+      - "127.0.0.1:9000:9000"   # S3 API: the only way into the cluster
+      - "127.0.0.1:8404:8404"   # status page
     volumes:
       - ./haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
     depends_on: [stash-a, stash-b, stash-c, stash-d, stash-e, stash-f]
