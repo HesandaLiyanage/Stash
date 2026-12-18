@@ -245,7 +245,11 @@ def verify(pool,initial):
     lost=sum(pool.map(check,ack.items()))
     resurrected=0
     for k in sorted(deleted):
-        status=request("GET",k)[0]
+        for attempt in range(3):
+            status=request("GET",k)[0]
+            if status in (200,404): break
+            event("delete_check_retry",key=k,status=status)
+            time.sleep(1)
         event("verify_delete",key=k,status=status)
         resurrected+=status!=404
     final=metrics()
