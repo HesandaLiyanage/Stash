@@ -80,7 +80,7 @@ public final class LocalStore {
     /** A data file being written by {@link #begin}; finish it with {@link #seal} then {@link #commit}, or {@link #abort}. */
     public static final class PendingWrite {
         private final Path dir;
-        private final Path data;
+        private Path data;
         private final FileOutputStream file;
         private boolean sealed;
 
@@ -223,6 +223,22 @@ public final class LocalStore {
     }
 
     /** Undoes {@link #begin}: closes and deletes the data file. Problems are attached to {@code failure}. */
+    public void nameSealed(PendingWrite write, String version) throws IOException {
+        if (!write.sealed) throw new IllegalStateException("unsealed shard");
+        write.data = Files.move(write.data, write.dir.resolve(version), StandardCopyOption.ATOMIC_MOVE);
+        fsyncDir(write.dir);
+    }
+
+    public void publish(PendingWrite write, ObjectMeta meta) throws IOException {
+        if (!write.sealed || !write.dataFile().equals(meta.dataFile())) throw new IllegalStateException();
+        switchLabel(write.dir, meta);
+    }
+
+    public void discardPrevious(PendingWrite write, ObjectMeta previous) {
+        if (previous != null) tidyAfterCommit("old shard", () ->
+                Files.deleteIfExists(write.dir.resolve(previous.dataFile())));
+    }
+
     public void abort(PendingWrite write, Throwable failure) {
         cleanUp(failure, write.file::close, () -> Files.deleteIfExists(write.data), () -> deleteIfEmpty(write.dir));
     }
@@ -329,7 +345,7 @@ public final class LocalStore {
                 throw e;
             }
             LOG.debug("   label   {}  now points to {}", show(dir.resolve(META)), show(meta.dataFile()));
-            if (old != null && !old.dataFile().equals(meta.dataFile())) {
+            if (undoBeforeRename.length > 0 && old != null && !old.dataFile().equals(meta.dataFile())) {
                 tidyAfterCommit("old version " + show(old.dataFile()), () -> {
                     Files.deleteIfExists(dir.resolve(old.dataFile()));
                     LOG.debug("   removed old version {}", show(old.dataFile()));
@@ -502,7 +518,11 @@ public final class LocalStore {
      */
     private static FileOutputStream openNew(Path dir, Path data) throws IOException {
         for (int attempt = 0; ; attempt++) {
-            Files.createDirectories(dir);
+            try {
+                Files.createDirectory(dir);
+            } catch (FileAlreadyExistsException existing) {
+                if (!Files.isDirectory(dir)) throw existing;
+            }
             fsyncDir(dir.getParent());
             try {
                 return new FileOutputStream(Files.createFile(data).toFile());

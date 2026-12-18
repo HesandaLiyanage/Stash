@@ -367,7 +367,7 @@ class LocalStoreTest {
 
     @Test
     void abortedWriteLeavesNothing() throws Exception {
-        LocalStore.PendingWrite write = store.begin("photos", "cat.jpg", "data-0000000000001-x");
+        LocalStore.PendingWrite write = store.begin("photos", "cat.jpg", "data-0000000000001-00000000-0000-0000-0000-000000000001");
         write.out().write(new byte[100]);
         store.abort(write, new IOException("client went away"));
         assertEquals(List.of(), filesInBucket());
@@ -375,8 +375,8 @@ class LocalStoreTest {
 
     @Test
     void commitRefusesAnUnsealedOrDifferentDataFile() throws Exception {
-        LocalStore.PendingWrite write = store.begin("photos", "cat.jpg", "data-0000000000001-x");
-        ObjectMeta meta = new ObjectMeta("cat.jpg", 0, "e", "t", Instant.EPOCH, "data-0000000000001-x", 0, 4, 2, 1 << 20);
+        LocalStore.PendingWrite write = store.begin("photos", "cat.jpg", "data-0000000000001-00000000-0000-0000-0000-000000000001");
+        ObjectMeta meta = new ObjectMeta("cat.jpg", 0, "e", "t", Instant.EPOCH, "data-0000000000001-00000000-0000-0000-0000-000000000001", 0, 4, 2, 1 << 20);
         assertThrows(IllegalStateException.class, () -> store.commit(write, meta));
         store.seal(write);
         assertThrows(IllegalStateException.class,

@@ -330,8 +330,9 @@ class ErasureStoreTest {
         // Make disks 3-5 look as if the crash hit before their label switch: v1 label + v1 shard + v2 shard.
         for (int i = 3; i < 6; i++) {
             Path v1Shard = v1Shards.get(i - 3);
-            String v1Name = v1Shard.getFileName().toString().replace("-" + i, "");
+            String v1Name = v1Shard.getFileName().toString().replaceFirst("-" + i + "$", "");
             Files.copy(v1Shard, objectDir(i).resolve(v1Name));
+            assertTrue(Files.readString(v1Labels.get(i - 3)).contains("dataFile=" + v1Name));
             Files.copy(v1Labels.get(i - 3), objectDir(i).resolve("meta"), StandardCopyOption.REPLACE_EXISTING);
         }
 
@@ -356,17 +357,122 @@ class ErasureStoreTest {
     }
 
     @Test
-    void recoveryFinishesADeleteThatCrashedHalfway() throws Exception {
-        put("cat.jpg", random(100));
-        for (int i = 0; i < 4; i++) {   // the delete got through 4 of 6 disks
-            Files.delete(objectDir(i).resolve("meta"));
-            Files.delete(shardFile(i));
-            Files.delete(objectDir(i));
+    void recoveryPreservesSurvivorsUntilDisksReturn() throws Exception {
+        put("cat", random(100));
+        for (int i = 0; i < 3; i++) Files.move(disk(i), tmp.resolve("offline" + i));
+        store.recover();
+        assertEquals(3, dataFiles(dataDir));
+        for (int i = 0; i < 3; i++) {
+            deleteDisk(i);
+            Files.move(tmp.resolve("offline" + i), disk(i));
+        }
+        assertArrayEquals(random(100), get("cat"));
+    }
+
+    @Test
+    void legacyBucketRefused() throws Exception {
+        Files.createDirectory(dataDir.resolve("photos"));
+        assertThrows(IOException.class, store::recover);
+    }
+
+    private void damage(int i, String field, String value) throws IOException {
+        Files.writeString(objectDir(i).resolve("meta"), field + "=" + value + "\n", StandardOpenOption.APPEND);
+    }
+
+    @Test
+    void wrongPositionCannotDisplaceParity() throws Exception {
+        put("cat", random(7));
+        damage(0, "shardIndex", "4");
+        assertArrayEquals(random(7), get("cat"));
+    }
+
+    @Test
+    void outlierDoesNotDecideLength() throws Exception {
+        put("cat", random(7));
+        damage(0, "size", "6");
+        assertEquals(7, store.head("photos","cat").size());
+        assertEquals(7, store.listObjects("photos","").getFirst().size());
+        assertArrayEquals(random(7), get("cat"));
+    }
+
+    @Test
+    void invalidSettingsAndPathsAreCorrupt() throws Exception {
+        put("cat", random(7));
+        damage(0, "blockSize", "0");
+        damage(5, "dataFile", "../meta");
+        for (int i : new int[]{0,5}) {
+            var local = new dev.stash.storage.LocalStore(disk(i));
+            assertThrows(dev.stash.storage.error.CorruptLabelException.class, () -> local.label("photos","cat"));
+        }
+        assertArrayEquals(random(7), get("cat"));
+    }
+
+    @Test
+    void noOpenShardsIsNotAbsence() throws Exception {
+        put("cat", random(7));
+        for (int i = 0; i < 6; i++) Files.delete(shardFile(i));
+        assertThrows(NotEnoughShardsException.class, () -> get("cat"));
+    }
+
+    @Test
+    void labelIoFailureDoesNotHideHealthyCopies() throws Exception {
+        put("cat", random(7));
+        Path label = objectDir(2).resolve("meta");
+        Files.delete(label);
+        Files.createDirectory(label);
+        assertEquals(7, store.head("photos","cat").size());
+        assertEquals(1, store.listObjects("photos","").size());
+    }
+
+    @Test
+    void splitCommitKeepsBothShardSets() throws Exception {
+        put("cat", random(7));
+        for (int i=3; i<6; i++) {
+            Path label = objectDir(i).resolve("meta");
+            Files.move(label, tmp.resolve("old"+i));
+            Files.createDirectory(label);
+        }
+        assertThrows(IOException.class, () -> put("cat", random(8)));
+        assertEquals(12, dataFiles(dataDir));
+        for (int i=3; i<6; i++) {
+            Path label = objectDir(i).resolve("meta");
+            Files.delete(label);
+            Files.move(tmp.resolve("old"+i), label);
         }
         store.recover();
-        assertEquals(NO_SUCH_KEY, assertThrows(StorageException.class, () -> store.get("photos", "cat.jpg")).reason());
-        for (int i = 0; i < 6; i++) assertEquals(0, dataFiles(disk(i)), "disk " + i);
-        store.deleteBucket("photos");
+        assertArrayEquals(random(8), get("cat"));
+    }
+
+    @Test
+    void recoveryExcludesUnpublishableShard() throws Exception {
+        put("cat", random(7));
+        Path other = tmp.resolve("other");
+        Files.move(dataDir, other);
+        freshStore();
+        put("cat", random(10));
+        for (int i=1; i<6; i++) {
+            Path dir = objectDir(i);
+            Path old = other.resolve(dataDir.relativize(dir));
+            if (i==3 || i==4) Files.delete(shardFile(i));
+            for (var file : old.toFile().listFiles())
+                Files.copy(file.toPath(), dir.resolve(file.getName()), StandardCopyOption.REPLACE_EXISTING);
+        }
+        damage(5,"size","broken");
+        store.recover();
+        assertArrayEquals(random(7), get("cat"));
+    }
+
+    @Test
+    void laterCommitGetsLaterVersion() throws Exception {
+        var first = new ObjectMeta[1];
+        var slow = new FilterInputStream(new ByteArrayInputStream(random(8))) {
+            @Override public int read(byte[] b, int off, int len) throws IOException {
+                if (first[0] == null) first[0] = put("cat", random(7));
+                return super.read(b,off,len);
+            }
+        };
+        var last = store.put("photos","cat","x",slow);
+        assertTrue(last.dataFile().compareTo(first[0].dataFile()) > 0);
     }
 
     @Test
@@ -389,9 +495,14 @@ class ErasureStoreTest {
         put("cat.jpg", v1);
         AtomicBoolean stop = new AtomicBoolean();
         try (ExecutorService pool = Executors.newFixedThreadPool(5)) {
+            var ready = new java.util.concurrent.CountDownLatch(4);
             Future<?> writer = pool.submit(() -> {
-                for (int n = 0; n < 120; n++) put("cat.jpg", n % 2 == 0 ? v2 : v1);
-                stop.set(true);
+                try {
+                    assertTrue(ready.await(10, java.util.concurrent.TimeUnit.SECONDS));
+                    for (int n = 0; n < 120; n++) put("cat.jpg", n % 2 == 0 ? v2 : v1);
+                } finally {
+                    stop.set(true);
+                }
                 return null;
             });
             List<Future<Integer>> readers = new ArrayList<>();
@@ -401,7 +512,8 @@ class ErasureStoreTest {
                     while (!stop.get()) {
                         byte[] seen = get("cat.jpg");
                         assertTrue(java.util.Arrays.equals(seen, v1) || java.util.Arrays.equals(seen, v2), "mixed versions");
-                        reads++;
+                        assertEquals(1, store.listObjects("photos", "").size());
+                        if (++reads == 1) ready.countDown();
                     }
                     return reads;
                 }));

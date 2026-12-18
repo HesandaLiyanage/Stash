@@ -48,7 +48,7 @@ public record ObjectMeta(String key, long size, String etag, String contentType,
         Properties p = new Properties();
         try {
             p.load(in);
-            return new ObjectMeta(
+            var meta = new ObjectMeta(
                     required(p, "key"),
                     Long.parseLong(required(p, "size")),
                     required(p, "etag"),
@@ -59,6 +59,13 @@ public record ObjectMeta(String key, long size, String etag, String contentType,
                     Integer.parseInt(required(p, "dataShards")),
                     Integer.parseInt(required(p, "parityShards")),
                     Integer.parseInt(required(p, "blockSize")));
+            if (meta.size < 0 || meta.dataShards != 4 || meta.parityShards != 2
+                    || meta.shardIndex < 0 || meta.shardIndex >= 6 || meta.blockSize < 4
+                    || meta.blockSize > (16 << 20) || meta.blockSize % 4 != 0
+                    || !meta.dataFile.matches("data-[0-9]{13}-[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}")) {
+                throw new CorruptLabelException("invalid size, shard settings or version");
+            }
+            return meta;
         } catch (IllegalArgumentException | DateTimeException e) {   // includes NumberFormatException
             throw new CorruptLabelException(e.getMessage());
         } catch (CharacterCodingException e) {
