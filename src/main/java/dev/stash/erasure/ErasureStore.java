@@ -55,7 +55,7 @@ import static dev.stash.storage.error.StorageException.Reason.*;
  * files durable first, then switches the 6 labels. A crash in between leaves some labels on the new version;
  * {@link #recover} rolls it forward, since all of its shards are already on disk.
  */
-public final class ErasureStore {
+public final class ErasureStore implements dev.stash.storage.Store {
 
     private static final Logger LOG = LoggerFactory.getLogger(ErasureStore.class);
     private static final int CRC_BYTES = 4;

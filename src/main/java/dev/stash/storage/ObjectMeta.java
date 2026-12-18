@@ -21,14 +21,22 @@ import java.util.Properties;
  * @param dataShards  erasure settings the object was written with, so it stays readable if the defaults change
  */
 public record ObjectMeta(String key, long size, String etag, String contentType, Instant lastModified,
-                         String dataFile, int shardIndex, int dataShards, int parityShards, int blockSize) {
+                         String dataFile, int shardIndex, int dataShards, int parityShards, int blockSize,
+                         boolean tombstone, String nodeOrder, String parts, java.util.Map<String,String> headers) {
+
+    public ObjectMeta(String key, long size, String etag, String contentType, Instant lastModified,
+                      String dataFile, int shardIndex, int dataShards, int parityShards, int blockSize) {
+        this(key,size,etag,contentType,lastModified,dataFile,shardIndex,dataShards,parityShards,blockSize,
+                false,"","",java.util.Map.of());
+    }
 
     /** The same label for another disk folder. */
     public ObjectMeta withShardIndex(int index) {
-        return new ObjectMeta(key, size, etag, contentType, lastModified, dataFile, index, dataShards, parityShards, blockSize);
+        return new ObjectMeta(key, size, etag, contentType, lastModified, dataFile, index, dataShards, parityShards, blockSize,
+                tombstone, nodeOrder, parts, headers);
     }
 
-    void writeTo(Writer out) throws IOException {
+    public void writeTo(Writer out) throws IOException {
         Properties p = new Properties();
         p.setProperty("key", key);
         p.setProperty("size", Long.toString(size));
@@ -40,14 +48,24 @@ public record ObjectMeta(String key, long size, String etag, String contentType,
         p.setProperty("dataShards", Integer.toString(dataShards));
         p.setProperty("parityShards", Integer.toString(parityShards));
         p.setProperty("blockSize", Integer.toString(blockSize));
+        p.setProperty("tombstone", Boolean.toString(tombstone));
+        p.setProperty("nodeOrder", nodeOrder);
+        p.setProperty("parts", parts);
+        headers.forEach((k,v) -> p.setProperty("header." + k, v));
         p.store(out, null);
     }
 
     /** @throws CorruptLabelException if a field is missing or unreadable */
-    static ObjectMeta readFrom(Reader in) throws IOException {
+    public static ObjectMeta readFrom(Reader in) throws IOException {
         Properties p = new Properties();
         try {
             p.load(in);
+            var headers = new java.util.HashMap<String,String>();
+            for (var k : p.stringPropertyNames()) {
+                if (k.startsWith("header.x-amz-meta-")) headers.put(k.substring(7), p.getProperty(k));
+            }
+            if (!p.getProperty("tombstone","false").matches("true|false"))
+                throw new CorruptLabelException("invalid tombstone");
             var meta = new ObjectMeta(
                     required(p, "key"),
                     Long.parseLong(required(p, "size")),
@@ -58,7 +76,9 @@ public record ObjectMeta(String key, long size, String etag, String contentType,
                     Integer.parseInt(required(p, "shardIndex")),
                     Integer.parseInt(required(p, "dataShards")),
                     Integer.parseInt(required(p, "parityShards")),
-                    Integer.parseInt(required(p, "blockSize")));
+                    Integer.parseInt(required(p, "blockSize")),
+                    Boolean.parseBoolean(p.getProperty("tombstone")), p.getProperty("nodeOrder",""),
+                    p.getProperty("parts",""), java.util.Map.copyOf(headers));
             if (meta.size < 0 || meta.dataShards != 4 || meta.parityShards != 2
                     || meta.shardIndex < 0 || meta.shardIndex >= 6 || meta.blockSize < 4
                     || meta.blockSize > (16 << 20) || meta.blockSize % 4 != 0

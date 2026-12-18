@@ -29,9 +29,9 @@ public final class BucketActions {
     private static final Logger LOG = LoggerFactory.getLogger(BucketActions.class);
     private static final int MAX_KEYS = 1000;   // S3's page size limit
 
-    private final ErasureStore store;
+    private final dev.stash.storage.Store store;
 
-    public BucketActions(ErasureStore store) {
+    public BucketActions(dev.stash.storage.Store store) {
         this.store = store;
     }
 

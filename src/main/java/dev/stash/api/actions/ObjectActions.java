@@ -30,9 +30,9 @@ public final class ObjectActions {
 
     private static final String DEFAULT_CONTENT_TYPE = "application/octet-stream";
 
-    private final ErasureStore store;
+    private final dev.stash.storage.Store store;
 
-    public ObjectActions(ErasureStore store) {
+    public ObjectActions(dev.stash.storage.Store store) {
         this.store = store;
     }
 

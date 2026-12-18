@@ -239,6 +239,45 @@ public final class LocalStore {
                 Files.deleteIfExists(write.dir.resolve(previous.dataFile())));
     }
 
+    /** A prepared file has no authority until its label is durable. */
+    public void install(String bucket, ObjectMeta next, String temporary) throws IOException {
+        var dir = objectDir(bucket, next.key());
+        var lock = lockFor(dir);
+        lock.lock();
+        try {
+            var current = readMetaOrNullIfCorrupt(dir);
+            if (current != null && current.dataFile().compareTo(next.dataFile()) > 0)
+                throw new IOException("newer version installed");
+            if (next.tombstone()) {
+                try {
+                    Files.createDirectory(dir);
+                    fsyncDir(dir.getParent());
+                } catch (FileAlreadyExistsException exists) {
+                    if (!Files.isDirectory(dir)) throw exists;
+                }
+            } else {
+                var source = dir.resolve(temporary);
+                var target = dir.resolve(next.dataFile());
+                if (Files.exists(source)) {
+                    Files.move(source, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+                    fsyncDir(dir);
+                }
+                if (!Files.isRegularFile(target)) throw new IOException("missing prepared shard");
+            }
+            switchLabel(dir, next);
+            if (current != null && !current.dataFile().equals(next.dataFile()))
+                tidyAfterCommit("previous shard", () -> Files.deleteIfExists(dir.resolve(current.dataFile())));
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public void forget(String bucket, String key, String tmp) throws IOException {
+        var dir = objectDir(bucket, key);
+        if (tmp.matches("prepare-[a-f0-9-]{36}")) Files.deleteIfExists(dir.resolve(tmp));
+        deleteIfEmpty(dir);
+    }
+
     public void abort(PendingWrite write, Throwable failure) {
         cleanUp(failure, write.file::close, () -> Files.deleteIfExists(write.data), () -> deleteIfEmpty(write.dir));
     }
@@ -450,7 +489,7 @@ public final class LocalStore {
                 }
                 for (Path file : files) {
                     String name = file.getFileName().toString();
-                    if (name.startsWith(META + ".tmp-")) {
+                    if (name.startsWith(META + ".tmp-") || name.startsWith("prepare-")) {
                         Files.delete(file);
                         tmpLabels++;
                     } else if (name.startsWith("data-") && (meta == null || !name.equals(meta.dataFile()))) {

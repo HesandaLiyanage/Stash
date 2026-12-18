@@ -33,7 +33,7 @@ public final class NodeHandler extends Handler.Abstract {
     private final BucketActions buckets;
     private final ObjectActions objects;
 
-    public NodeHandler(ErasureStore store) {
+    public NodeHandler(dev.stash.storage.Store store) {
         this.buckets = new BucketActions(store);
         this.objects = new ObjectActions(store);
     }
