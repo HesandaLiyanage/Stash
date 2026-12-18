@@ -1,0 +1,14 @@
+services:
+  stash-a:
+    image: stash-plain:f7c3142
+    build: ../target/plain
+    volumes: ["./config/node-a.yaml:/config/node.yaml:ro","plain:/data"]
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx256m -XX:ActiveProcessorCount=2
+  haproxy:
+    image: haproxy:3.2-alpine
+    ports: ["127.0.0.1:9000:9000","127.0.0.1:8404:8404"]
+    volumes: ["../target/plain.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro"]
+    depends_on: [stash-a]
+volumes:
+  plain: {}

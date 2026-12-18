@@ -1,0 +1,45 @@
+# Same service names, HAProxy policy, network and volume count as Stash.
+x-node: &node
+  image: alpine:3.22
+  entrypoint: [/usr/local/bin/minio]
+  command: ["server", "http://stash-a:9000/data", "http://stash-b:9000/data", "http://stash-c:9000/data", "http://stash-d:9000/data", "http://stash-e:9000/data", "http://stash-f:9000/data"]
+  environment:
+    MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID:?required}
+    MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY:?required}
+    MINIO_STORAGE_CLASS_STANDARD: EC:2
+    GOMAXPROCS: "2"
+  networks: [stash]
+services:
+  haproxy:
+    image: haproxy:3.2-alpine
+    ports: ["127.0.0.1:9000:9000", "127.0.0.1:8404:8404"]
+    volumes: ["../target/minio.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro"]
+    depends_on: [stash-a, stash-b, stash-c, stash-d, stash-e, stash-f]
+    networks: [stash]
+  stash-a:
+    <<: *node
+    volumes: ["../target/minio:/usr/local/bin/minio:ro","data-a:/data"]
+  stash-b:
+    <<: *node
+    volumes: ["../target/minio:/usr/local/bin/minio:ro","data-b:/data"]
+  stash-c:
+    <<: *node
+    volumes: ["../target/minio:/usr/local/bin/minio:ro","data-c:/data"]
+  stash-d:
+    <<: *node
+    volumes: ["../target/minio:/usr/local/bin/minio:ro","data-d:/data"]
+  stash-e:
+    <<: *node
+    volumes: ["../target/minio:/usr/local/bin/minio:ro","data-e:/data"]
+  stash-f:
+    <<: *node
+    volumes: ["../target/minio:/usr/local/bin/minio:ro","data-f:/data"]
+networks:
+  stash: {}
+volumes:
+  data-a: {}
+  data-b: {}
+  data-c: {}
+  data-d: {}
+  data-e: {}
+  data-f: {}
