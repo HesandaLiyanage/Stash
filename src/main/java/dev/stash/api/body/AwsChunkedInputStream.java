@@ -22,7 +22,7 @@ import java.util.Map;
  * \r\n
  * </pre>
  *
- * Chunk signatures are skipped here; checking them belongs to the SigV4 slice. Trailer lines are kept so
+ * Signed chunks are checked before the upload can commit. Trailer lines are kept so
  * the upload checks can read a trailer checksum once the body has ended.
  */
 public final class AwsChunkedInputStream extends InputStream {
@@ -37,6 +37,12 @@ public final class AwsChunkedInputStream extends InputStream {
     private final Map<String, String> trailers = new HashMap<>();
 
     public AwsChunkedInputStream(InputStream in) {
+        this(in,null);
+    }
+
+    private final dev.stash.api.SigV4.Chunks signatures;
+    public AwsChunkedInputStream(InputStream in,dev.stash.api.SigV4.Chunks signatures) {
+        this.signatures = signatures;
         this.in = in;
     }
 
@@ -66,6 +72,10 @@ public final class AwsChunkedInputStream extends InputStream {
             throw new ChunkFormatException("Body ended inside a chunk");
         }
         remaining -= n;
+        if (signatures!=null) {
+            signatures.update(b,off,n);
+            if (remaining==0) signatures.finish();
+        }
         return n;
     }
 
@@ -88,9 +98,12 @@ public final class AwsChunkedInputStream extends InputStream {
         if (size < 0) {
             throw new ChunkFormatException("Bad chunk size: " + hex);
         }
+        if (signatures!=null) signatures.begin(header);
         if (size == 0) {
+            if (signatures!=null) signatures.finish();
             done = true;
             readTrailers();
+            if (signatures!=null) signatures.trailers(trailers);
             return false;
         }
         remaining = size;

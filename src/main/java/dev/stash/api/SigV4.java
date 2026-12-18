@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import static java.nio.charset.StandardCharsets.UTF_8;
 
-final class SigV4 {
+public final class SigV4 {
     private static final Pattern AUTH = Pattern.compile(
             "AWS4-HMAC-SHA256 Credential=([^/]+)/([0-9]{8})/([a-z0-9-]+)/s3/aws4_request,\\s*SignedHeaders=([a-z0-9;-]+),\\s*Signature=([a-f0-9]{64})");
     private static final HexFormat HEX = HexFormat.of();
@@ -58,7 +58,7 @@ final class SigV4 {
         var date = h.get("x-amz-date");
         var payload = h.get("x-amz-content-sha256");
         if (secret==null || secret.isEmpty() || date==null || !date.startsWith(match.group(2)) || payload==null ||
-                !payload.matches("[0-9a-f]{64}|UNSIGNED-PAYLOAD|STREAMING-UNSIGNED-PAYLOAD-TRAILER")) throw denied();
+                !payload.matches("[0-9a-f]{64}|UNSIGNED-PAYLOAD|STREAMING-UNSIGNED-PAYLOAD-TRAILER|STREAMING-AWS4-HMAC-SHA256-PAYLOAD(-TRAILER)?")) throw denied();
         try {
             var instant = LocalDateTime.parse(date,DATE).toInstant(ZoneOffset.UTC);
             if (Duration.between(instant,Instant.now()).abs().toSeconds()>900)
@@ -81,8 +81,54 @@ final class SigV4 {
             byte[] key = ("AWS4"+secret).getBytes(UTF_8);
             for (String component : scope.split("/")) key = hmac(key,component);
             if (!MessageDigest.isEqual(hmac(key,toSign),HEX.parseHex(match.group(5)))) throw denied();
+            if (payload.startsWith("STREAMING-AWS4")) {
+                request.setAttribute("stash.chunks",new Chunks(key,date,scope,match.group(5),payload.endsWith("-TRAILER")));
+            }
         } catch (GeneralSecurityException | DateTimeException e) {
             throw denied();
+        }
+    }
+
+    public static final class Chunks {
+        private final byte[] key;
+        private final String prefix;
+        private final MessageDigest hash;
+        private final boolean trailer;
+        private String previous, expected;
+
+        Chunks(byte[] key,String date,String scope,String initial,boolean trailer) throws GeneralSecurityException {
+            this.key = key;
+            prefix = "\n"+date+"\n"+scope+"\n";
+            previous = initial;
+            hash = MessageDigest.getInstance("SHA-256");
+            this.trailer = trailer;
+        }
+        public void begin(String header) {
+            var fields = header.split(";chunk-signature=",-1);
+            if (fields.length!=2) throw denied();
+            expected = fields[1];
+        }
+        public void update(byte[] b,int off,int n) { hash.update(b,off,n); }
+
+        public void finish() {
+            String dataHash = HEX.formatHex(hash.digest());
+            check("AWS4-HMAC-SHA256-PAYLOAD"+prefix+previous+"\n"+HEX.formatHex(hash.digest())+"\n"+dataHash,expected);
+        }
+        public void trailers(Map<String,String> fields) {
+            if (!trailer) return;
+            StringBuilder canonical = new StringBuilder();
+            new TreeMap<>(fields).forEach((k,v) -> {
+                if (!k.equals("x-amz-trailer-signature")) canonical.append(k).append(':').append(v).append('\n');
+            });
+            check("AWS4-HMAC-SHA256-TRAILER"+prefix+previous+"\n"+
+                    HEX.formatHex(hash.digest(canonical.toString().getBytes(UTF_8))),fields.get("x-amz-trailer-signature"));
+        }
+        private void check(String data,String signature) {
+            try {
+                if (signature==null || !signature.matches("[a-f0-9]{64}") ||
+                        !MessageDigest.isEqual(hmac(key,data),HEX.parseHex(signature))) throw denied();
+                previous = signature;
+            } catch (GeneralSecurityException e) { throw denied(); }
         }
     }
 }

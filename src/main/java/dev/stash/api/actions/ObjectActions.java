@@ -41,7 +41,7 @@ public final class ObjectActions {
         HttpFields headers = request.getHeaders();
         // Header checks first: a refused upload is answered before the client sends its body.
         UploadRequest upload = UploadRequest.from(headers);
-        InputStream body = upload.body(ClientStreams.watch(Content.Source.asInputStream(request)));
+        InputStream body = upload.body(ClientStreams.watch(Content.Source.asInputStream(request)),request);
         String contentType = headers.get(HttpHeader.CONTENT_TYPE);
 
         String type = contentType == null ? DEFAULT_CONTENT_TYPE : contentType;

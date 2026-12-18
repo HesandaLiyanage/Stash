@@ -45,7 +45,7 @@ public record Multipart(Coordinator store) {
         if (s.action()==dev.stash.api.routing.Action.UPLOAD_PART) {
             int part = number(s.query().get("partNumber"));
             var upload = UploadRequest.from(headers);
-            var source = upload.body(ClientStreams.watch(Content.Source.asInputStream(request)));
+            var source = upload.body(ClientStreams.watch(Content.Source.asInputStream(request)),request);
             var checksum = upload.checksum()==null ? null : upload.checksum().newHasher();
             var body = new FilterInputStream(source) {
                 @Override public int read(byte[] b,int off,int len) throws IOException {
@@ -78,7 +78,7 @@ public record Multipart(Coordinator store) {
                 return;
             }
             case COMPLETE_MULTIPART -> {
-                var input = UploadRequest.from(headers).body(ClientStreams.watch(Content.Source.asInputStream(request)));
+                var input = UploadRequest.from(headers).body(ClientStreams.watch(Content.Source.asInputStream(request)),request);
                 var selected = parse(input,available);
                 var hash = md5();
                 var sizes = new StringJoiner(",");

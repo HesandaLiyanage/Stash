@@ -15,6 +15,13 @@ import static org.junit.jupiter.api.Assertions.*;
 class CompatibilityTest {
     static final String B = "sdk-"+UUID.randomUUID();
     static final S3Client s3 = S3Client.builder().region(Region.US_EAST_1)
+            .overrideConfiguration(c -> c.addExecutionInterceptor(new software.amazon.awssdk.core.interceptor.ExecutionInterceptor() {
+                public void beforeTransmission(software.amazon.awssdk.core.interceptor.Context.BeforeTransmission ctx,
+                                               software.amazon.awssdk.core.interceptor.ExecutionAttributes attributes) {
+                    var r = ctx.httpRequest();
+                    System.out.println(r.method()+" payload="+r.firstMatchingHeader("x-amz-content-sha256").orElse("none"));
+                }
+            }))
             .credentialsProvider(EnvironmentVariableCredentialsProvider.create())
             .endpointOverride(URI.create("http://localhost:9000")).forcePathStyle(true).build();
 

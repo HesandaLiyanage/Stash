@@ -78,10 +78,15 @@ public record UploadRequest(boolean awsChunked, long length, byte[] md5, byte[] 
 
     /** Unwraps aws-chunked if needed, then checks the bytes against what the headers promised. */
     public InputStream body(InputStream raw) {
+        return body(raw,null);
+    }
+
+    public InputStream body(InputStream raw,org.eclipse.jetty.server.Request request) {
         if (!awsChunked) {
             return new VerifyingInputStream(raw, this, name -> null);
         }
-        AwsChunkedInputStream chunked = new AwsChunkedInputStream(raw);
+        AwsChunkedInputStream chunked = new AwsChunkedInputStream(raw, request==null ? null :
+                (dev.stash.api.SigV4.Chunks)request.getAttribute("stash.chunks"));
         return new VerifyingInputStream(chunked, this, chunked::trailer);
     }
 
