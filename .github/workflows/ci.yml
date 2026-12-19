@@ -45,7 +45,12 @@ jobs:
           export STASH_INTERNAL_SECRET=$(openssl rand -hex 32)
           export AWS_DEFAULT_REGION=us-east-1 AWS_ENDPOINT_URL=http://localhost:9000
           trap 'docker compose -f deploy/docker-compose.yml down -v' EXIT
-          bash scripts/smoke.sh
+          # Reuse the production runtime stage with the jar from mvn verify.
+          mkdir -p target/package
+          cp target/stash.jar target/package/
+          sed -n '/^# ---- Stage 2/,$p' Dockerfile | sed 's|--from=build /src/target/stash.jar|stash.jar|' >target/package/Dockerfile
+          docker build -t stash:dev target/package
+          STASH_PREBUILT=1 bash scripts/smoke.sh
           bash scripts/compat.sh
           mvn -B -ntp -f verification/pom.xml test
 

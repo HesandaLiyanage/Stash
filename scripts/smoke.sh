@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 export AWS_DEFAULT_REGION=us-east-1 AWS_ENDPOINT_URL=http://localhost:9000 AWS_MAX_ATTEMPTS=1
-docker compose -f deploy/docker-compose.yml up --build -d
+build=--build
+if [[ ${STASH_PREBUILT:-0} == 1 ]]; then build=--no-build; fi
+docker compose -f deploy/docker-compose.yml up "$build" -d
 for i in {1..60}; do curl -fsS "$AWS_ENDPOINT_URL/health" && break || sleep 1; done
 dir=$(mktemp -d)
 bucket=stash-smoke-$(date +%s)
