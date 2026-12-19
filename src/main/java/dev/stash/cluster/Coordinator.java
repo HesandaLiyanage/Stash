@@ -205,7 +205,13 @@ public final class Coordinator implements Store, AutoCloseable {
                 return new Selection(m,e.getValue(),replies);
             }
         }
-        if (replies.values().stream().allMatch(String::isEmpty)) throw missing();
+        // During collection the six matching tombstones become six empty labels
+        // independently. Only count explicit absence or a validated deletion.
+        long absent = replies.values().stream().filter(String::isEmpty).count();
+        long deleted = groups.entrySet().stream()
+                .filter(e -> e.getKey().key().equals(k) && e.getKey().tombstone())
+                .mapToLong(e -> e.getValue().size()).sum();
+        if (absent+deleted==replies.size()) throw missing();
         throw unavailable();
     }
 
@@ -399,6 +405,13 @@ public final class Coordinator implements Store, AutoCloseable {
                     if (leader==self) {
                         var groups = groups(b,query("list",b,"",R));
                         for (var entry : groups.entrySet()) {
+                            var candidate = entry.getKey();
+                            if (candidate.tombstone() && entry.getValue().size()==ALL.size()
+                                    && candidate.lastModified().isBefore(Instant.now().minus(Duration.ofDays(1)))) {
+                                parallel(ALL,i -> peers[i].text(new Call("purge",b,candidate.key(),
+                                        candidate.dataFile(),0,0)));
+                                continue;
+                            }
                             if (entry.getValue().size()<R) continue;
                             for (int i : ALL) if (!entry.getValue().contains(i)) enqueue(b,entry.getKey(),i);
                         }

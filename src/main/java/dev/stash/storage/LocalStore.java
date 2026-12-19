@@ -368,6 +368,22 @@ public final class LocalStore {
         return Files.isDirectory(root.resolve(bucket));
     }
 
+    /** A delayed scanner request must never remove a subsequent PUT. */
+    public void purgeTombstone(String bucket, String key, String version) throws IOException {
+        Path dir = objectDir(bucket, key);
+        var lock = lockFor(dir);
+        lock.lock();
+        try {
+            ObjectMeta current = readMeta(dir);
+            if (current != null && current.tombstone() && current.dataFile().equals(version)
+                    && !Files.exists(dir.resolve("previous-" + version))) {
+                delete(bucket, key);
+            }
+        } finally {
+            lock.unlock();
+        }
+    }
+
     /** Deleting a key that does not exist is not an error (same as S3). */
     public void delete(String bucket, String key) throws IOException {
         Path dir = objectDir(bucket, key);

@@ -27,6 +27,19 @@ class PublicationTest {
         return m;
     }
 
+    @Test void purgeRequiresSameTombstoneUnderLock() throws Exception {
+        var deleted = new ObjectMeta("key",0,"","",Instant.EPOCH,
+                "data-1700000000001-"+UUID.randomUUID(),0,4,2,1048576,true,"abcdef","",java.util.Map.of());
+        disk.install("photos",deleted,"unused");
+        disk.purgeTombstone("photos","key",deleted.dataFile());
+        disk.purgeTombstone("photos","key",deleted.dataFile());
+        assertNull(disk.label("photos","key"));
+        var newer = stage(2);
+        disk.purgeTombstone("photos","key",deleted.dataFile());
+        disk.purgeTombstone("photos","key",newer.dataFile());
+        assertEquals(newer,disk.label("photos","key"));
+    }
+
     @Test void incompleteSwitchCanRevertEvenAfterRestart() throws Exception {
         var before = stage(1);
         var interrupted = stage(2);

@@ -57,7 +57,7 @@ Every node runs the same process. The order of the six configured endpoints iden
 - Use big-endian CRC32C on each piece and keep identity in the properties label.
 - Use a time component and a random UUID for version IDs. Advance past observed IDs to handle clock ties.
 - Require five durable writes and four matching reads. Provide no distributed namespace lock.
-- Keep tombstones until bucket deletion to avoid time-based resurrection.
+- Collect tombstones after a day only when all six members report the same deletion. Each member rechecks the version under its key lock before removing the label.
 - Reject direct access to internal RPCs at HAProxy and authenticate peers at Jetty.
 - Keep the six-folder local mode for storage regression tests. Its recovery can roll forward interrupted label switches using durable shard files.
 - Use HAProxy least connections, health checks and connect retries. Avoid replay of an upload after its body has started.

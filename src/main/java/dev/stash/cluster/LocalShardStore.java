@@ -95,6 +95,7 @@ final class LocalShardStore implements ShardStore {
                     throw e;
                 }
             }
+            case "purge" -> disk.purgeTombstone(b,k,q.id());
             case "settle", "rollback" -> disk.settle(b,k,q.id(),q.op().equals("settle"));
             case "prepare", "commit", "abort" -> {
                 if (!q.id().equals(UUID.fromString(q.id()).toString())) throw new IOException("bad upload id");
