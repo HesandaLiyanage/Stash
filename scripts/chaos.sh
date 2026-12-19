@@ -8,6 +8,7 @@ for seed in "$@"; do
   log=results/raw/chaos-$seed${RUN_LABEL:-}.log
   test ! -e "$log"
   docker compose down -v
+  trap 'docker compose down -v -t 3' EXIT
   docker compose up --build -d
   for i in {1..60}; do
     if curl -fsS localhost:9000/metrics | grep -q 'stash_live_nodes 6'; then break; fi

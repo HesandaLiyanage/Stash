@@ -46,6 +46,12 @@ See the [client compatibility matrix](results/compat.md) for tested cases. Use a
 
 ## Measurements
 
+Three [post-fix chaos runs](results/chaos.md) on Docker Desktop for macOS, Apple M2, checked every live key by SHA-256 and every deletion by GET. An earlier [failed run](results/raw/chaos-461.log) exposed seven incorrect reads across two keys. The fix binds each shard call to its intended node.
+
+|Acknowledged keys|Live hashes|Deletes|Lost|Wrong reads|Failed delete checks|Flipped shards restored|
+|---:|---:|---:|---:|---:|---:|---:|
+|30,000|29,781|219|0|0|0|1,794|
+
 The [Linux recovery journal](results/raw/linux-50434952131/rebuild.log) records three independent 10 GB node rebuilds at `3161292`. Each trial replaced one volume and checked the SHA-256 inventory of every rebuilt shard against the original.
 
 |Linux recovery on Intel Xeon Platinum 8370C|Minimum|Median|Maximum|
@@ -64,7 +70,9 @@ The [Linux recovery journal](results/raw/linux-50434952131/rebuild.log) records 
 
 With Java 25 and Maven, run `mvn -B -ntp verify` and `python3 scripts/mutations.py`. See the [mutation output](results/raw/mutations.log). For client checks use `bash scripts/compat.sh` and `mvn -B -ntp -f verification/pom.xml test` against the running demo.
 
-For destructive fault and measurement runs use a dedicated Docker host with the three demo credential variables exported and ports 9000 and 8404 free. The scripts recreate disposable projects and delete their volumes. The [Linux rebuild workflow](.github/workflows/rebuild.yml) uses the commands below in Bash.
+For destructive fault and measurement runs use a dedicated Docker host with the three demo credential variables exported and ports 9000 and 8404 free. The scripts recreate disposable projects and delete their volumes. For the three fault runs, use `RUN_LABEL=-bound bash scripts/chaos.sh 461 523 601` followed by `python3 scripts/chaos-report.py` in a clean results directory. To preserve the committed logs, pick another label and set the same `RUN_LABEL` for the report.
+
+The [Linux rebuild workflow](.github/workflows/rebuild.yml) uses the commands below in Bash.
 
 ```bash
 export STASH_OVERRIDE=deploy/rebuild.yml
