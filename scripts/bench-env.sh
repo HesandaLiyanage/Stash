@@ -15,7 +15,7 @@ case "$1" in
     git archive f7c3142 | tar -x -C target/plain
     # Warp checks bucket existence before timing. The baseline lacks HeadBucket.
     sed -e '/^    server [b-f] /d' -e '/^    default_backend/i\
-    http-request return status 200 if { method HEAD } { path /bench-plain }
+    http-request return status 200 if { method HEAD } { path /bench-plain /bench-plain/ }
 ' deploy/haproxy.cfg >target/plain.cfg
     ;;
   *) exit 2 ;;

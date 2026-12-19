@@ -1,0 +1,204 @@
+[
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "dev.stash.CodecBench.crc32c",
+        "mode" : "thrpt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/usr/lib/jvm/temurin-25-jdk-amd64/bin/java",
+        "jvmArgs" : [
+            "-Dstash.codingLoop=7"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 2,
+        "warmupTime" : "500 ms",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 3,
+        "measurementTime" : "500 ms",
+        "measurementBatchSize" : 1,
+        "primaryMetric" : {
+            "score" : 53162.37835099866,
+            "scoreError" : 506.8815780378282,
+            "scoreConfidence" : [
+                52655.49677296083,
+                53669.25992903649
+            ],
+            "scorePercentiles" : {
+                "0.0" : 53134.382848461944,
+                "50.0" : 53162.806525838234,
+                "90.0" : 53189.945678695796,
+                "95.0" : 53189.945678695796,
+                "99.0" : 53189.945678695796,
+                "99.9" : 53189.945678695796,
+                "99.99" : 53189.945678695796,
+                "99.999" : 53189.945678695796,
+                "99.9999" : 53189.945678695796,
+                "100.0" : 53189.945678695796
+            },
+            "scoreUnit" : "ops/s",
+            "rawData" : [
+                [
+                    53162.806525838234,
+                    53134.382848461944,
+                    53189.945678695796
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "dev.stash.CodecBench.decodeOne",
+        "mode" : "thrpt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/usr/lib/jvm/temurin-25-jdk-amd64/bin/java",
+        "jvmArgs" : [
+            "-Dstash.codingLoop=7"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 2,
+        "warmupTime" : "500 ms",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 3,
+        "measurementTime" : "500 ms",
+        "measurementBatchSize" : 1,
+        "primaryMetric" : {
+            "score" : 1867.9447845895922,
+            "scoreError" : 504.9068671327484,
+            "scoreConfidence" : [
+                1363.0379174568438,
+                2372.8516517223406
+            ],
+            "scorePercentiles" : {
+                "0.0" : 1836.0289604859338,
+                "50.0" : 1882.496751044421,
+                "90.0" : 1885.308642238422,
+                "95.0" : 1885.308642238422,
+                "99.0" : 1885.308642238422,
+                "99.9" : 1885.308642238422,
+                "99.99" : 1885.308642238422,
+                "99.999" : 1885.308642238422,
+                "99.9999" : 1885.308642238422,
+                "100.0" : 1885.308642238422
+            },
+            "scoreUnit" : "ops/s",
+            "rawData" : [
+                [
+                    1885.308642238422,
+                    1882.496751044421,
+                    1836.0289604859338
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "dev.stash.CodecBench.decodeTwo",
+        "mode" : "thrpt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/usr/lib/jvm/temurin-25-jdk-amd64/bin/java",
+        "jvmArgs" : [
+            "-Dstash.codingLoop=7"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 2,
+        "warmupTime" : "500 ms",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 3,
+        "measurementTime" : "500 ms",
+        "measurementBatchSize" : 1,
+        "primaryMetric" : {
+            "score" : 958.4670871867093,
+            "scoreError" : 143.56616606159656,
+            "scoreConfidence" : [
+                814.9009211251127,
+                1102.0332532483058
+            ],
+            "scorePercentiles" : {
+                "0.0" : 949.4016434118463,
+                "50.0" : 962.46138228536,
+                "90.0" : 963.5382358629215,
+                "95.0" : 963.5382358629215,
+                "99.0" : 963.5382358629215,
+                "99.9" : 963.5382358629215,
+                "99.99" : 963.5382358629215,
+                "99.999" : 963.5382358629215,
+                "99.9999" : 963.5382358629215,
+                "100.0" : 963.5382358629215
+            },
+            "scoreUnit" : "ops/s",
+            "rawData" : [
+                [
+                    962.46138228536,
+                    949.4016434118463,
+                    963.5382358629215
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "dev.stash.CodecBench.encode",
+        "mode" : "thrpt",
+        "threads" : 1,
+        "forks" : 1,
+        "jvm" : "/usr/lib/jvm/temurin-25-jdk-amd64/bin/java",
+        "jvmArgs" : [
+            "-Dstash.codingLoop=7"
+        ],
+        "jdkVersion" : "25.0.5.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "25.0.5.1+2-LTS",
+        "warmupIterations" : 2,
+        "warmupTime" : "500 ms",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 3,
+        "measurementTime" : "500 ms",
+        "measurementBatchSize" : 1,
+        "primaryMetric" : {
+            "score" : 948.1699205771089,
+            "scoreError" : 78.60172314844249,
+            "scoreConfidence" : [
+                869.5681974286664,
+                1026.7716437255513
+            ],
+            "scorePercentiles" : {
+                "0.0" : 944.6591998540056,
+                "50.0" : 946.8726326124138,
+                "90.0" : 952.9779292649075,
+                "95.0" : 952.9779292649075,
+                "99.0" : 952.9779292649075,
+                "99.9" : 952.9779292649075,
+                "99.99" : 952.9779292649075,
+                "99.999" : 952.9779292649075,
+                "99.9999" : 952.9779292649075,
+                "100.0" : 952.9779292649075
+            },
+            "scoreUnit" : "ops/s",
+            "rawData" : [
+                [
+                    946.8726326124138,
+                    944.6591998540056,
+                    952.9779292649075
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    }
+]
+
+

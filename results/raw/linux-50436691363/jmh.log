@@ -1,0 +1,1788 @@
++ mvn -B -ntp compile
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------------< dev.stash:stash >---------------------------
+[INFO] Building stash 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ stash ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ stash ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 61 source files with javac [debug release 25] to target/classes
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  7.175 s
+[INFO] Finished at: 2026-12-19T03:19:27Z
+[INFO] ------------------------------------------------------------------------
++ mvn -B -ntp dependency:get -Dartifact=org.openjdk.jmh:jmh-generator-annprocess:1.37
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------------< dev.stash:stash >---------------------------
+[INFO] Building stash 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.7.0:get (default-cli) @ stash ---
+[INFO] Resolving org.openjdk.jmh:jmh-generator-annprocess:jar:1.37 with transitive dependencies
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  4.939 s
+[INFO] Finished at: 2026-12-19T03:19:33Z
+[INFO] ------------------------------------------------------------------------
++ mkdir -p target/jmh
++ javac -cp target/classes:target/jmh:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar:/home/runner/.m2/repository/org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar:/home/runner/.m2/repository/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.m2/repository/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar -proc:full -d target/jmh src/jmh/java/dev/stash/CodecBench.java
++ mkdir -p results/raw/bench
++ for i in 1 2 3
++ java -cp target/classes:target/jmh:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar:/home/runner/.m2/repository/org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar:/home/runner/.m2/repository/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.m2/repository/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar org.openjdk.jmh.Main CodecBench.parity -t 1 -f 1 -wi 2 -w 500ms -i 3 -r 500ms -rf json -rff results/raw/bench/loops-1.json
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 0)
+
+# Run progress: 0.00% complete, ETA 00:00:30
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteInputOutputExpCodingLoop
+134.911 ops/s
+# Warmup Iteration   2: 137.075 ops/s
+Iteration   1: 138.064 ops/s
+Iteration   2: 138.152 ops/s
+Iteration   3: 137.911 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  138.043 ±(99.9%) 2.230 ops/s [Average]
+  (min, avg, max) = (137.911, 138.043, 138.152), stdev = 0.122
+  CI (99.9%): [135.812, 140.273] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 1)
+
+# Run progress: 8.33% complete, ETA 00:00:30
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteInputOutputTableCodingLoop
+177.702 ops/s
+# Warmup Iteration   2: 183.058 ops/s
+Iteration   1: 181.968 ops/s
+Iteration   2: 184.002 ops/s
+Iteration   3: 184.467 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  183.479 ±(99.9%) 24.252 ops/s [Average]
+  (min, avg, max) = (181.968, 183.479, 184.467), stdev = 1.329
+  CI (99.9%): [159.227, 207.731] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 2)
+
+# Run progress: 16.67% complete, ETA 00:00:27
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteOutputInputExpCodingLoop
+180.769 ops/s
+# Warmup Iteration   2: 185.357 ops/s
+Iteration   1: 181.021 ops/s
+Iteration   2: 185.523 ops/s
+Iteration   3: 185.877 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  184.140 ±(99.9%) 49.396 ops/s [Average]
+  (min, avg, max) = (181.021, 184.140, 185.877), stdev = 2.708
+  CI (99.9%): [134.745, 233.536] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 3)
+
+# Run progress: 25.00% complete, ETA 00:00:24
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteOutputInputTableCodingLoop
+224.611 ops/s
+# Warmup Iteration   2: 227.260 ops/s
+Iteration   1: 226.710 ops/s
+Iteration   2: 226.379 ops/s
+Iteration   3: 226.955 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  226.681 ±(99.9%) 5.274 ops/s [Average]
+  (min, avg, max) = (226.379, 226.681, 226.955), stdev = 0.289
+  CI (99.9%): [221.408, 231.955] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 4)
+
+# Run progress: 33.33% complete, ETA 00:00:22
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputByteOutputExpCodingLoop
+153.656 ops/s
+# Warmup Iteration   2: 158.350 ops/s
+Iteration   1: 158.140 ops/s
+Iteration   2: 158.135 ops/s
+Iteration   3: 158.089 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  158.122 ±(99.9%) 0.514 ops/s [Average]
+  (min, avg, max) = (158.089, 158.122, 158.140), stdev = 0.028
+  CI (99.9%): [157.607, 158.636] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 5)
+
+# Run progress: 41.67% complete, ETA 00:00:19
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputByteOutputTableCodingLoop
+247.528 ops/s
+# Warmup Iteration   2: 253.241 ops/s
+Iteration   1: 259.054 ops/s
+Iteration   2: 260.596 ops/s
+Iteration   3: 260.727 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  260.126 ±(99.9%) 16.970 ops/s [Average]
+  (min, avg, max) = (259.054, 260.126, 260.727), stdev = 0.930
+  CI (99.9%): [243.155, 277.096] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 6)
+
+# Run progress: 50.00% complete, ETA 00:00:16
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputOutputByteExpCodingLoop
+273.251 ops/s
+# Warmup Iteration   2: 286.937 ops/s
+Iteration   1: 287.257 ops/s
+Iteration   2: 286.729 ops/s
+Iteration   3: 286.751 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  286.912 ±(99.9%) 5.449 ops/s [Average]
+  (min, avg, max) = (286.729, 286.912, 287.257), stdev = 0.299
+  CI (99.9%): [281.463, 292.361] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 7)
+
+# Run progress: 58.33% complete, ETA 00:00:13
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputOutputByteTableCodingLoop
+939.517 ops/s
+# Warmup Iteration   2: 983.180 ops/s
+Iteration   1: 977.555 ops/s
+Iteration   2: 978.618 ops/s
+Iteration   3: 982.328 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  979.500 ±(99.9%) 45.714 ops/s [Average]
+  (min, avg, max) = (977.555, 979.500, 982.328), stdev = 2.506
+  CI (99.9%): [933.786, 1025.214] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 8)
+
+# Run progress: 66.67% complete, ETA 00:00:10
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputByteInputExpCodingLoop
+207.367 ops/s
+# Warmup Iteration   2: 210.673 ops/s
+Iteration   1: 211.099 ops/s
+Iteration   2: 211.653 ops/s
+Iteration   3: 211.540 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  211.431 ±(99.9%) 5.337 ops/s [Average]
+  (min, avg, max) = (211.099, 211.431, 211.653), stdev = 0.293
+  CI (99.9%): [206.093, 216.768] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 9)
+
+# Run progress: 75.00% complete, ETA 00:00:08
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputByteInputTableCodingLoop
+387.490 ops/s
+# Warmup Iteration   2: 401.939 ops/s
+Iteration   1: 401.541 ops/s
+Iteration   2: 401.149 ops/s
+Iteration   3: 401.089 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  401.260 ±(99.9%) 4.482 ops/s [Average]
+  (min, avg, max) = (401.089, 401.260, 401.541), stdev = 0.246
+  CI (99.9%): [396.777, 405.742] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 10)
+
+# Run progress: 83.33% complete, ETA 00:00:05
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputInputByteExpCodingLoop
+307.126 ops/s
+# Warmup Iteration   2: 313.528 ops/s
+Iteration   1: 313.875 ops/s
+Iteration   2: 313.507 ops/s
+Iteration   3: 312.749 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  313.377 ±(99.9%) 10.467 ops/s [Average]
+  (min, avg, max) = (312.749, 313.377, 313.875), stdev = 0.574
+  CI (99.9%): [302.910, 323.844] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 11)
+
+# Run progress: 91.67% complete, ETA 00:00:02
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputInputByteTableCodingLoop
+563.241 ops/s
+# Warmup Iteration   2: 587.553 ops/s
+Iteration   1: 587.324 ops/s
+Iteration   2: 589.256 ops/s
+Iteration   3: 588.371 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  588.317 ±(99.9%) 17.644 ops/s [Average]
+  (min, avg, max) = (587.324, 588.317, 589.256), stdev = 0.967
+  CI (99.9%): [570.672, 605.961] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:00:32
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark          (index)   Mode  Cnt    Score    Error  Units
+CodecBench.parity        0  thrpt    3  138.043 ±  2.230  ops/s
+CodecBench.parity        1  thrpt    3  183.479 ± 24.252  ops/s
+CodecBench.parity        2  thrpt    3  184.140 ± 49.396  ops/s
+CodecBench.parity        3  thrpt    3  226.681 ±  5.274  ops/s
+CodecBench.parity        4  thrpt    3  158.122 ±  0.514  ops/s
+CodecBench.parity        5  thrpt    3  260.126 ± 16.970  ops/s
+CodecBench.parity        6  thrpt    3  286.912 ±  5.449  ops/s
+CodecBench.parity        7  thrpt    3  979.500 ± 45.714  ops/s
+CodecBench.parity        8  thrpt    3  211.431 ±  5.337  ops/s
+CodecBench.parity        9  thrpt    3  401.260 ±  4.482  ops/s
+CodecBench.parity       10  thrpt    3  313.377 ± 10.467  ops/s
+CodecBench.parity       11  thrpt    3  588.317 ± 17.644  ops/s
+
+Benchmark result is saved to results/raw/bench/loops-1.json
++ for i in 1 2 3
++ java -cp target/classes:target/jmh:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar:/home/runner/.m2/repository/org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar:/home/runner/.m2/repository/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.m2/repository/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar org.openjdk.jmh.Main CodecBench.parity -t 1 -f 1 -wi 2 -w 500ms -i 3 -r 500ms -rf json -rff results/raw/bench/loops-2.json
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 0)
+
+# Run progress: 0.00% complete, ETA 00:00:30
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteInputOutputExpCodingLoop
+136.195 ops/s
+# Warmup Iteration   2: 132.734 ops/s
+Iteration   1: 138.241 ops/s
+Iteration   2: 138.251 ops/s
+Iteration   3: 138.373 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  138.288 ±(99.9%) 1.341 ops/s [Average]
+  (min, avg, max) = (138.241, 138.288, 138.373), stdev = 0.073
+  CI (99.9%): [136.947, 139.629] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 1)
+
+# Run progress: 8.33% complete, ETA 00:00:30
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteInputOutputTableCodingLoop
+180.369 ops/s
+# Warmup Iteration   2: 183.258 ops/s
+Iteration   1: 183.220 ops/s
+Iteration   2: 184.255 ops/s
+Iteration   3: 183.040 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  183.505 ±(99.9%) 11.962 ops/s [Average]
+  (min, avg, max) = (183.040, 183.505, 184.255), stdev = 0.656
+  CI (99.9%): [171.543, 195.467] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 2)
+
+# Run progress: 16.67% complete, ETA 00:00:27
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteOutputInputExpCodingLoop
+181.738 ops/s
+# Warmup Iteration   2: 185.326 ops/s
+Iteration   1: 185.161 ops/s
+Iteration   2: 185.815 ops/s
+Iteration   3: 185.899 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  185.625 ±(99.9%) 7.369 ops/s [Average]
+  (min, avg, max) = (185.161, 185.625, 185.899), stdev = 0.404
+  CI (99.9%): [178.256, 192.994] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 3)
+
+# Run progress: 25.00% complete, ETA 00:00:24
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteOutputInputTableCodingLoop
+222.784 ops/s
+# Warmup Iteration   2: 227.241 ops/s
+Iteration   1: 227.190 ops/s
+Iteration   2: 226.632 ops/s
+Iteration   3: 225.950 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  226.591 ±(99.9%) 11.332 ops/s [Average]
+  (min, avg, max) = (225.950, 226.591, 227.190), stdev = 0.621
+  CI (99.9%): [215.259, 237.923] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 4)
+
+# Run progress: 33.33% complete, ETA 00:00:22
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputByteOutputExpCodingLoop
+151.072 ops/s
+# Warmup Iteration   2: 157.306 ops/s
+Iteration   1: 157.727 ops/s
+Iteration   2: 158.127 ops/s
+Iteration   3: 157.964 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  157.939 ±(99.9%) 3.671 ops/s [Average]
+  (min, avg, max) = (157.727, 157.939, 158.127), stdev = 0.201
+  CI (99.9%): [154.268, 161.610] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 5)
+
+# Run progress: 41.67% complete, ETA 00:00:19
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputByteOutputTableCodingLoop
+236.856 ops/s
+# Warmup Iteration   2: 245.438 ops/s
+Iteration   1: 245.588 ops/s
+Iteration   2: 245.819 ops/s
+Iteration   3: 245.432 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  245.613 ±(99.9%) 3.553 ops/s [Average]
+  (min, avg, max) = (245.432, 245.613, 245.819), stdev = 0.195
+  CI (99.9%): [242.060, 249.167] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 6)
+
+# Run progress: 50.00% complete, ETA 00:00:16
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputOutputByteExpCodingLoop
+279.811 ops/s
+# Warmup Iteration   2: 287.099 ops/s
+Iteration   1: 287.372 ops/s
+Iteration   2: 287.136 ops/s
+Iteration   3: 287.335 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  287.281 ±(99.9%) 2.318 ops/s [Average]
+  (min, avg, max) = (287.136, 287.281, 287.372), stdev = 0.127
+  CI (99.9%): [284.963, 289.599] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 7)
+
+# Run progress: 58.33% complete, ETA 00:00:13
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputOutputByteTableCodingLoop
+952.375 ops/s
+# Warmup Iteration   2: 983.395 ops/s
+Iteration   1: 981.330 ops/s
+Iteration   2: 982.941 ops/s
+Iteration   3: 982.924 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  982.398 ±(99.9%) 16.877 ops/s [Average]
+  (min, avg, max) = (981.330, 982.398, 982.941), stdev = 0.925
+  CI (99.9%): [965.522, 999.275] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 8)
+
+# Run progress: 66.67% complete, ETA 00:00:10
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputByteInputExpCodingLoop
+206.785 ops/s
+# Warmup Iteration   2: 210.781 ops/s
+Iteration   1: 210.735 ops/s
+Iteration   2: 200.165 ops/s
+Iteration   3: 211.291 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  207.397 ±(99.9%) 114.373 ops/s [Average]
+  (min, avg, max) = (200.165, 207.397, 211.291), stdev = 6.269
+  CI (99.9%): [93.024, 321.770] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 9)
+
+# Run progress: 75.00% complete, ETA 00:00:08
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputByteInputTableCodingLoop
+385.839 ops/s
+# Warmup Iteration   2: 401.701 ops/s
+Iteration   1: 402.000 ops/s
+Iteration   2: 403.227 ops/s
+Iteration   3: 401.910 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  402.379 ±(99.9%) 13.425 ops/s [Average]
+  (min, avg, max) = (401.910, 402.379, 403.227), stdev = 0.736
+  CI (99.9%): [388.954, 415.804] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 10)
+
+# Run progress: 83.33% complete, ETA 00:00:05
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputInputByteExpCodingLoop
+303.551 ops/s
+# Warmup Iteration   2: 311.667 ops/s
+Iteration   1: 311.988 ops/s
+Iteration   2: 314.018 ops/s
+Iteration   3: 313.139 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  313.048 ±(99.9%) 18.573 ops/s [Average]
+  (min, avg, max) = (311.988, 313.048, 314.018), stdev = 1.018
+  CI (99.9%): [294.475, 331.622] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 11)
+
+# Run progress: 91.67% complete, ETA 00:00:02
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputInputByteTableCodingLoop
+728.570 ops/s
+# Warmup Iteration   2: 765.870 ops/s
+Iteration   1: 767.522 ops/s
+Iteration   2: 766.260 ops/s
+Iteration   3: 766.964 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  766.915 ±(99.9%) 11.538 ops/s [Average]
+  (min, avg, max) = (766.260, 766.915, 767.522), stdev = 0.632
+  CI (99.9%): [755.377, 778.453] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:00:32
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark          (index)   Mode  Cnt    Score     Error  Units
+CodecBench.parity        0  thrpt    3  138.288 ±   1.341  ops/s
+CodecBench.parity        1  thrpt    3  183.505 ±  11.962  ops/s
+CodecBench.parity        2  thrpt    3  185.625 ±   7.369  ops/s
+CodecBench.parity        3  thrpt    3  226.591 ±  11.332  ops/s
+CodecBench.parity        4  thrpt    3  157.939 ±   3.671  ops/s
+CodecBench.parity        5  thrpt    3  245.613 ±   3.553  ops/s
+CodecBench.parity        6  thrpt    3  287.281 ±   2.318  ops/s
+CodecBench.parity        7  thrpt    3  982.398 ±  16.877  ops/s
+CodecBench.parity        8  thrpt    3  207.397 ± 114.373  ops/s
+CodecBench.parity        9  thrpt    3  402.379 ±  13.425  ops/s
+CodecBench.parity       10  thrpt    3  313.048 ±  18.573  ops/s
+CodecBench.parity       11  thrpt    3  766.915 ±  11.538  ops/s
+
+Benchmark result is saved to results/raw/bench/loops-2.json
++ for i in 1 2 3
++ java -cp target/classes:target/jmh:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar:/home/runner/.m2/repository/org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar:/home/runner/.m2/repository/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.m2/repository/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar org.openjdk.jmh.Main CodecBench.parity -t 1 -f 1 -wi 2 -w 500ms -i 3 -r 500ms -rf json -rff results/raw/bench/loops-3.json
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 0)
+
+# Run progress: 0.00% complete, ETA 00:00:30
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteInputOutputExpCodingLoop
+135.014 ops/s
+# Warmup Iteration   2: 137.063 ops/s
+Iteration   1: 138.312 ops/s
+Iteration   2: 138.255 ops/s
+Iteration   3: 138.254 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  138.274 ±(99.9%) 0.606 ops/s [Average]
+  (min, avg, max) = (138.254, 138.274, 138.312), stdev = 0.033
+  CI (99.9%): [137.668, 138.879] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 1)
+
+# Run progress: 8.33% complete, ETA 00:00:30
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteInputOutputTableCodingLoop
+178.952 ops/s
+# Warmup Iteration   2: 183.513 ops/s
+Iteration   1: 183.552 ops/s
+Iteration   2: 183.258 ops/s
+Iteration   3: 184.153 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  183.654 ±(99.9%) 8.324 ops/s [Average]
+  (min, avg, max) = (183.258, 183.654, 184.153), stdev = 0.456
+  CI (99.9%): [175.331, 191.978] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 2)
+
+# Run progress: 16.67% complete, ETA 00:00:27
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteOutputInputExpCodingLoop
+179.127 ops/s
+# Warmup Iteration   2: 181.398 ops/s
+Iteration   1: 181.308 ops/s
+Iteration   2: 182.255 ops/s
+Iteration   3: 182.164 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  181.909 ±(99.9%) 9.533 ops/s [Average]
+  (min, avg, max) = (181.308, 181.909, 182.255), stdev = 0.523
+  CI (99.9%): [172.376, 191.442] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 3)
+
+# Run progress: 25.00% complete, ETA 00:00:24
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteOutputInputTableCodingLoop
+223.739 ops/s
+# Warmup Iteration   2: 226.744 ops/s
+Iteration   1: 225.727 ops/s
+Iteration   2: 225.255 ops/s
+Iteration   3: 225.255 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  225.412 ±(99.9%) 4.966 ops/s [Average]
+  (min, avg, max) = (225.255, 225.412, 225.727), stdev = 0.272
+  CI (99.9%): [220.446, 230.379] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 4)
+
+# Run progress: 33.33% complete, ETA 00:00:22
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputByteOutputExpCodingLoop
+152.773 ops/s
+# Warmup Iteration   2: 158.080 ops/s
+Iteration   1: 157.354 ops/s
+Iteration   2: 153.213 ops/s
+Iteration   3: 154.723 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  155.097 ±(99.9%) 38.231 ops/s [Average]
+  (min, avg, max) = (153.213, 155.097, 157.354), stdev = 2.096
+  CI (99.9%): [116.866, 193.328] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 5)
+
+# Run progress: 41.67% complete, ETA 00:00:19
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputByteOutputTableCodingLoop
+263.227 ops/s
+# Warmup Iteration   2: 271.781 ops/s
+Iteration   1: 272.719 ops/s
+Iteration   2: 273.042 ops/s
+Iteration   3: 272.702 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  272.821 ±(99.9%) 3.492 ops/s [Average]
+  (min, avg, max) = (272.702, 272.821, 273.042), stdev = 0.191
+  CI (99.9%): [269.329, 276.313] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 6)
+
+# Run progress: 50.00% complete, ETA 00:00:16
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputOutputByteExpCodingLoop
+273.639 ops/s
+# Warmup Iteration   2: 285.070 ops/s
+Iteration   1: 285.897 ops/s
+Iteration   2: 287.445 ops/s
+Iteration   3: 287.200 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  286.847 ±(99.9%) 15.176 ops/s [Average]
+  (min, avg, max) = (285.897, 286.847, 287.445), stdev = 0.832
+  CI (99.9%): [271.671, 302.023] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 7)
+
+# Run progress: 58.33% complete, ETA 00:00:13
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputOutputByteTableCodingLoop
+952.341 ops/s
+# Warmup Iteration   2: 982.611 ops/s
+Iteration   1: 976.893 ops/s
+Iteration   2: 947.054 ops/s
+Iteration   3: 982.486 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  968.811 ±(99.9%) 347.513 ops/s [Average]
+  (min, avg, max) = (947.054, 968.811, 982.486), stdev = 19.048
+  CI (99.9%): [621.298, 1316.324] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 8)
+
+# Run progress: 66.67% complete, ETA 00:00:10
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputByteInputExpCodingLoop
+205.738 ops/s
+# Warmup Iteration   2: 210.582 ops/s
+Iteration   1: 211.098 ops/s
+Iteration   2: 211.302 ops/s
+Iteration   3: 211.527 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  211.309 ±(99.9%) 3.918 ops/s [Average]
+  (min, avg, max) = (211.098, 211.309, 211.527), stdev = 0.215
+  CI (99.9%): [207.391, 215.227] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 9)
+
+# Run progress: 75.00% complete, ETA 00:00:08
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputByteInputTableCodingLoop
+385.956 ops/s
+# Warmup Iteration   2: 402.073 ops/s
+Iteration   1: 400.045 ops/s
+Iteration   2: 403.243 ops/s
+Iteration   3: 403.277 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  402.188 ±(99.9%) 33.863 ops/s [Average]
+  (min, avg, max) = (400.045, 402.188, 403.277), stdev = 1.856
+  CI (99.9%): [368.326, 436.051] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 10)
+
+# Run progress: 83.33% complete, ETA 00:00:05
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputInputByteExpCodingLoop
+306.181 ops/s
+# Warmup Iteration   2: 313.750 ops/s
+Iteration   1: 313.903 ops/s
+Iteration   2: 313.820 ops/s
+Iteration   3: 313.650 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  313.791 ±(99.9%) 2.353 ops/s [Average]
+  (min, avg, max) = (313.650, 313.791, 313.903), stdev = 0.129
+  CI (99.9%): [311.438, 316.144] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 11)
+
+# Run progress: 91.67% complete, ETA 00:00:02
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputInputByteTableCodingLoop
+720.150 ops/s
+# Warmup Iteration   2: 761.050 ops/s
+Iteration   1: 766.567 ops/s
+Iteration   2: 763.762 ops/s
+Iteration   3: 764.880 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  765.070 ±(99.9%) 25.761 ops/s [Average]
+  (min, avg, max) = (763.762, 765.070, 766.567), stdev = 1.412
+  CI (99.9%): [739.309, 790.831] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:00:32
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark          (index)   Mode  Cnt    Score     Error  Units
+CodecBench.parity        0  thrpt    3  138.274 ±   0.606  ops/s
+CodecBench.parity        1  thrpt    3  183.654 ±   8.324  ops/s
+CodecBench.parity        2  thrpt    3  181.909 ±   9.533  ops/s
+CodecBench.parity        3  thrpt    3  225.412 ±   4.966  ops/s
+CodecBench.parity        4  thrpt    3  155.097 ±  38.231  ops/s
+CodecBench.parity        5  thrpt    3  272.821 ±   3.492  ops/s
+CodecBench.parity        6  thrpt    3  286.847 ±  15.176  ops/s
+CodecBench.parity        7  thrpt    3  968.811 ± 347.513  ops/s
+CodecBench.parity        8  thrpt    3  211.309 ±   3.918  ops/s
+CodecBench.parity        9  thrpt    3  402.188 ±  33.863  ops/s
+CodecBench.parity       10  thrpt    3  313.791 ±   2.353  ops/s
+CodecBench.parity       11  thrpt    3  765.070 ±  25.761  ops/s
+
+Benchmark result is saved to results/raw/bench/loops-3.json
+++ python3 scripts/select-loop.py
++ loop=7
++ echo 7
++ for i in 1 2 3
++ java -Dstash.codingLoop=7 -cp target/classes:target/jmh:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar:/home/runner/.m2/repository/org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar:/home/runner/.m2/repository/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.m2/repository/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar org.openjdk.jmh.Main 'CodecBench.(encode|decodeOne|decodeTwo|crc32c)' -t 1 -f 1 -wi 2 -w 500ms -i 3 -r 500ms -rf json -rff results/raw/bench/jmh-1.json
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.crc32c
+
+# Run progress: 0.00% complete, ETA 00:00:10
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 52777.138 ops/s
+# Warmup Iteration   2: 52757.124 ops/s
+Iteration   1: 53020.114 ops/s
+Iteration   2: 53293.968 ops/s
+Iteration   3: 53189.474 ops/s
+
+
+Result "dev.stash.CodecBench.crc32c":
+  53167.852 ±(99.9%) 2521.309 ops/s [Average]
+  (min, avg, max) = (53020.114, 53167.852, 53293.968), stdev = 138.201
+  CI (99.9%): [50646.543, 55689.161] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.decodeOne
+
+# Run progress: 25.00% complete, ETA 00:00:08
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 1801.907 ops/s
+# Warmup Iteration   2: 1873.199 ops/s
+Iteration   1: 1879.251 ops/s
+Iteration   2: 1850.160 ops/s
+Iteration   3: 1815.524 ops/s
+
+
+Result "dev.stash.CodecBench.decodeOne":
+  1848.312 ±(99.9%) 582.044 ops/s [Average]
+  (min, avg, max) = (1815.524, 1848.312, 1879.251), stdev = 31.904
+  CI (99.9%): [1266.267, 2430.356] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.decodeTwo
+
+# Run progress: 50.00% complete, ETA 00:00:05
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 916.928 ops/s
+# Warmup Iteration   2: 954.738 ops/s
+Iteration   1: 953.536 ops/s
+Iteration   2: 954.248 ops/s
+Iteration   3: 958.370 ops/s
+
+
+Result "dev.stash.CodecBench.decodeTwo":
+  955.385 ±(99.9%) 47.605 ops/s [Average]
+  (min, avg, max) = (953.536, 955.385, 958.370), stdev = 2.609
+  CI (99.9%): [907.780, 1002.990] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.encode
+
+# Run progress: 75.00% complete, ETA 00:00:02
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 916.974 ops/s
+# Warmup Iteration   2: 950.631 ops/s
+Iteration   1: 952.950 ops/s
+Iteration   2: 957.029 ops/s
+Iteration   3: 958.675 ops/s
+
+
+Result "dev.stash.CodecBench.encode":
+  956.218 ±(99.9%) 53.769 ops/s [Average]
+  (min, avg, max) = (952.950, 956.218, 958.675), stdev = 2.947
+  CI (99.9%): [902.449, 1009.987] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:00:10
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark              Mode  Cnt      Score      Error  Units
+CodecBench.crc32c     thrpt    3  53167.852 ± 2521.309  ops/s
+CodecBench.decodeOne  thrpt    3   1848.312 ±  582.044  ops/s
+CodecBench.decodeTwo  thrpt    3    955.385 ±   47.605  ops/s
+CodecBench.encode     thrpt    3    956.218 ±   53.769  ops/s
+
+Benchmark result is saved to results/raw/bench/jmh-1.json
++ for i in 1 2 3
++ java -Dstash.codingLoop=7 -cp target/classes:target/jmh:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar:/home/runner/.m2/repository/org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar:/home/runner/.m2/repository/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.m2/repository/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar org.openjdk.jmh.Main 'CodecBench.(encode|decodeOne|decodeTwo|crc32c)' -t 1 -f 1 -wi 2 -w 500ms -i 3 -r 500ms -rf json -rff results/raw/bench/jmh-2.json
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.crc32c
+
+# Run progress: 0.00% complete, ETA 00:00:10
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 52693.213 ops/s
+# Warmup Iteration   2: 52658.984 ops/s
+Iteration   1: 52933.699 ops/s
+Iteration   2: 53119.351 ops/s
+Iteration   3: 52993.417 ops/s
+
+
+Result "dev.stash.CodecBench.crc32c":
+  53015.489 ±(99.9%) 1729.027 ops/s [Average]
+  (min, avg, max) = (52933.699, 53015.489, 53119.351), stdev = 94.774
+  CI (99.9%): [51286.462, 54744.516] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.decodeOne
+
+# Run progress: 25.00% complete, ETA 00:00:08
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 1755.420 ops/s
+# Warmup Iteration   2: 1880.701 ops/s
+Iteration   1: 1866.918 ops/s
+Iteration   2: 1881.507 ops/s
+Iteration   3: 1888.393 ops/s
+
+
+Result "dev.stash.CodecBench.decodeOne":
+  1878.939 ±(99.9%) 200.042 ops/s [Average]
+  (min, avg, max) = (1866.918, 1878.939, 1888.393), stdev = 10.965
+  CI (99.9%): [1678.898, 2078.981] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.decodeTwo
+
+# Run progress: 50.00% complete, ETA 00:00:05
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 921.691 ops/s
+# Warmup Iteration   2: 948.570 ops/s
+Iteration   1: 963.445 ops/s
+Iteration   2: 960.390 ops/s
+Iteration   3: 962.192 ops/s
+
+
+Result "dev.stash.CodecBench.decodeTwo":
+  962.009 ±(99.9%) 28.015 ops/s [Average]
+  (min, avg, max) = (960.390, 962.009, 963.445), stdev = 1.536
+  CI (99.9%): [933.994, 990.024] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.encode
+
+# Run progress: 75.00% complete, ETA 00:00:02
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 908.249 ops/s
+# Warmup Iteration   2: 958.665 ops/s
+Iteration   1: 957.306 ops/s
+Iteration   2: 960.134 ops/s
+Iteration   3: 957.886 ops/s
+
+
+Result "dev.stash.CodecBench.encode":
+  958.442 ±(99.9%) 27.253 ops/s [Average]
+  (min, avg, max) = (957.306, 958.442, 960.134), stdev = 1.494
+  CI (99.9%): [931.188, 985.695] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:00:10
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark              Mode  Cnt      Score      Error  Units
+CodecBench.crc32c     thrpt    3  53015.489 ± 1729.027  ops/s
+CodecBench.decodeOne  thrpt    3   1878.939 ±  200.042  ops/s
+CodecBench.decodeTwo  thrpt    3    962.009 ±   28.015  ops/s
+CodecBench.encode     thrpt    3    958.442 ±   27.253  ops/s
+
+Benchmark result is saved to results/raw/bench/jmh-2.json
++ for i in 1 2 3
++ java -Dstash.codingLoop=7 -cp target/classes:target/jmh:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar:/home/runner/.m2/repository/org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar:/home/runner/.m2/repository/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.m2/repository/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar org.openjdk.jmh.Main 'CodecBench.(encode|decodeOne|decodeTwo|crc32c)' -t 1 -f 1 -wi 2 -w 500ms -i 3 -r 500ms -rf json -rff results/raw/bench/jmh-3.json
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.crc32c
+
+# Run progress: 0.00% complete, ETA 00:00:10
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 52697.853 ops/s
+# Warmup Iteration   2: 52678.058 ops/s
+Iteration   1: 53162.807 ops/s
+Iteration   2: 53134.383 ops/s
+Iteration   3: 53189.946 ops/s
+
+
+Result "dev.stash.CodecBench.crc32c":
+  53162.378 ±(99.9%) 506.882 ops/s [Average]
+  (min, avg, max) = (53134.383, 53162.378, 53189.946), stdev = 27.784
+  CI (99.9%): [52655.497, 53669.260] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.decodeOne
+
+# Run progress: 25.00% complete, ETA 00:00:08
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 1750.792 ops/s
+# Warmup Iteration   2: 1885.912 ops/s
+Iteration   1: 1885.309 ops/s
+Iteration   2: 1882.497 ops/s
+Iteration   3: 1836.029 ops/s
+
+
+Result "dev.stash.CodecBench.decodeOne":
+  1867.945 ±(99.9%) 504.907 ops/s [Average]
+  (min, avg, max) = (1836.029, 1867.945, 1885.309), stdev = 27.676
+  CI (99.9%): [1363.038, 2372.852] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.decodeTwo
+
+# Run progress: 50.00% complete, ETA 00:00:05
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 907.619 ops/s
+# Warmup Iteration   2: 951.010 ops/s
+Iteration   1: 962.461 ops/s
+Iteration   2: 949.402 ops/s
+Iteration   3: 963.538 ops/s
+
+
+Result "dev.stash.CodecBench.decodeTwo":
+  958.467 ±(99.9%) 143.566 ops/s [Average]
+  (min, avg, max) = (949.402, 958.467, 963.538), stdev = 7.869
+  CI (99.9%): [814.901, 1102.033] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.encode
+
+# Run progress: 75.00% complete, ETA 00:00:02
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 925.234 ops/s
+# Warmup Iteration   2: 961.008 ops/s
+Iteration   1: 946.873 ops/s
+Iteration   2: 944.659 ops/s
+Iteration   3: 952.978 ops/s
+
+
+Result "dev.stash.CodecBench.encode":
+  948.170 ±(99.9%) 78.602 ops/s [Average]
+  (min, avg, max) = (944.659, 948.170, 952.978), stdev = 4.308
+  CI (99.9%): [869.568, 1026.772] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:00:10
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark              Mode  Cnt      Score     Error  Units
+CodecBench.crc32c     thrpt    3  53162.378 ± 506.882  ops/s
+CodecBench.decodeOne  thrpt    3   1867.945 ± 504.907  ops/s
+CodecBench.decodeTwo  thrpt    3    958.467 ± 143.566  ops/s
+CodecBench.encode     thrpt    3    948.170 ±  78.602  ops/s
+
+Benchmark result is saved to results/raw/bench/jmh-3.json

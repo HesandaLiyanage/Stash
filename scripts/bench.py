@@ -59,7 +59,7 @@ def degrade(n):
 def benchmark(label,trial,op,size,threads,duration,extra):
     tag=f"{engine}-{label}-{trial}"
     dest=raw/tag
-    cmd=["target/warp",op,"--host","localhost:9000","--region","us-east-1","--lookup","path",
+    cmd=["target/warp",op,"--host","127.0.0.1:9000","--region","us-east-1","--lookup","path",
          "--bucket",bucket,"--obj.size",size,"--concurrent",str(threads),"--duration",duration,
          "--disable-multipart","--no-color","--noclear","--benchdata",str(dest),*extra]
     services=run(*compose,"ps","-q",capture=True).split()
