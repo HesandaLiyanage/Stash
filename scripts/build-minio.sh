@@ -7,4 +7,4 @@ cd target/minio-build
 curl -fsSL "https://codeload.github.com/minio/minio/tar.gz/$sha" -o source.tar.gz
 tar -xzf source.tar.gz --strip-components 1
 grep 'EC:2' docs/erasure/storage-class/README.md | head
-GOMODCACHE="$PWD/modules" GOCACHE="$PWD/cache" GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -p 2 -trimpath -ldflags="-s -w" -o ../minio .
+GOMODCACHE="$PWD/modules" GOCACHE="$PWD/cache" GOOS=linux GOARCH="$(go env GOARCH)" CGO_ENABLED=0 go build -p 2 -trimpath -ldflags="-s -w" -o ../minio .

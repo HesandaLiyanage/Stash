@@ -6,7 +6,7 @@ from collections import defaultdict
 
 runs=defaultdict(list)
 for i in range(1,4):
-    for e in json.loads(Path(f"results/raw/jmh-{i}.json").read_text(),parse_float=D):
+    for e in (row for suite in ("loops","jmh") for row in json.loads(Path(f"results/raw/bench/{suite}-{i}.json").read_text(),parse_float=D)):
         assert e["primaryMetric"]["scoreUnit"]=="ops/s" and e["threads"]==1
         name=e["benchmark"].split(".")[-1]
         if name=="parity": name += " "+e["params"]["index"]

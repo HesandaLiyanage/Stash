@@ -9,6 +9,12 @@ mvn -B -ntp compile
 mvn -B -ntp dependency:get -Dartifact=org.openjdk.jmh:jmh-generator-annprocess:1.37
 mkdir -p target/jmh
 javac -cp "$cp" -proc:full -d target/jmh src/jmh/java/dev/stash/CodecBench.java
+mkdir -p results/raw/bench
 for i in 1 2 3; do
-  java -cp "$cp" org.openjdk.jmh.Main CodecBench -t 1 -f 1 -wi 2 -w 500ms -i 3 -r 500ms -rf json -rff results/raw/jmh-"$i".json
+  java -cp "$cp" org.openjdk.jmh.Main CodecBench.parity -t 1 -f 1 -wi 2 -w 500ms -i 3 -r 500ms -rf json -rff results/raw/bench/loops-"$i".json
+done
+loop=$(python3 scripts/select-loop.py)
+echo "$loop" >results/raw/bench/loop.txt
+for i in 1 2 3; do
+  java -Dstash.codingLoop="$loop" -cp "$cp" org.openjdk.jmh.Main 'CodecBench.(encode|decodeOne|decodeTwo|crc32c)' -t 1 -f 1 -wi 2 -w 500ms -i 3 -r 500ms -rf json -rff results/raw/bench/jmh-"$i".json
 done

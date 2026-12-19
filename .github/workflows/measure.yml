@@ -1,0 +1,33 @@
+name: Linux same-host comparison
+on:
+  push:
+    branches: [dev-1]
+    paths: [.github/workflows/measure.yml]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 160
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Run repeated trials on one VM
+        shell: bash
+        run: |
+          export AWS_ACCESS_KEY_ID=$(openssl rand -hex 10)
+          export AWS_SECRET_ACCESS_KEY=$(openssl rand -hex 24)
+          export STASH_INTERNAL_SECRET=$(openssl rand -hex 32)
+          bash scripts/measure-linux.sh
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: measurements
+          path: results/raw/bench/
+          retention-days: 14

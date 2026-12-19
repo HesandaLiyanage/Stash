@@ -21,6 +21,7 @@ def reset():
     run(*compose,"down","-v","-t","2")
     run(*compose,"up","-d","--build")
     wait(0)
+    if engine=="stash": run("bash","scripts/host.sh")
     run("aws","s3","mb","s3://"+bucket)
 
 def wait(down):
@@ -70,7 +71,7 @@ def benchmark(label,trial,op,size,threads,duration,extra):
         proc=subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT)
         while proc.poll() is None:
             elapsed=time.monotonic()-t
-            if elapsed>6 and snapshot is None:
+            if elapsed>(6 if label=="probe" else 18) and snapshot is None:
                 snapshot=subprocess.Popen(["docker","stats","--no-stream","--format",
                     "{{.Name}} {{.CPUPerc}} {{.MemUsage}}",*services],stdout=stats,stderr=subprocess.STDOUT)
             free=shutil.disk_usage(".").free
@@ -84,6 +85,7 @@ def benchmark(label,trial,op,size,threads,duration,extra):
         print("exit",tag,proc.wait(),"elapsed",time.monotonic()-t,flush=True)
         if snapshot: snapshot.wait()
     print(Path(str(dest)+".log").read_text()[-1200:],flush=True)
+    if proc.returncode: raise RuntimeError("warp failed "+tag)
 
 def measure(job):
     if job=="get":
