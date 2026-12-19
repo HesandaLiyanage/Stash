@@ -240,7 +240,7 @@ public final class LocalStore {
     }
 
     /** A prepared file has no authority until its label is durable. */
-    public void install(String bucket, ObjectMeta next, String temporary) throws IOException {
+    public boolean install(String bucket, ObjectMeta next, String temporary) throws IOException {
         var dir = objectDir(bucket, next.key());
         var lock = lockFor(dir);
         lock.lock();
@@ -264,9 +264,47 @@ public final class LocalStore {
                 }
                 if (!Files.isRegularFile(target)) throw new IOException("missing prepared shard");
             }
+            Path previous = dir.resolve("previous-" + next.dataFile());
+            if (current != null && !current.dataFile().equals(next.dataFile()) && !Files.exists(previous)) {
+                // An atomic label replacement leaves this name pointing at the old inode.
+                // Until the coordinator settles publication, both data files must survive.
+                Files.createLink(previous, dir.resolve(META));
+                fsyncDir(dir);
+            }
             switchLabel(dir, next);
-            if (current != null && !current.dataFile().equals(next.dataFile()))
-                tidyAfterCommit("previous shard", () -> Files.deleteIfExists(dir.resolve(current.dataFile())));
+            return Files.exists(previous);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public void settle(String bucket, String key, String version, boolean published) throws IOException {
+        if (!version.matches("data-[0-9]{13}-[0-9a-f-]{36}")) throw new IOException("invalid version");
+        Path dir = objectDir(bucket,key);
+        var lock = lockFor(dir);
+        lock.lock();
+        try {
+            Path previous = dir.resolve("previous-" + version);
+            if (!Files.isRegularFile(previous)) return;
+            ObjectMeta current = readMeta(dir);
+            if (current == null || current.dataFile().compareTo(version) < 0) return;
+            ObjectMeta old;
+            try (var reader = Files.newBufferedReader(previous,StandardCharsets.UTF_8)) {
+                old = ObjectMeta.readFrom(reader);
+            }
+            if (!old.key().equals(key) || old.dataFile().compareTo(version)>=0)
+                throw new IOException("inconsistent previous version");
+            if (!published && current.dataFile().equals(version)) {
+                if (!old.tombstone() && !Files.isRegularFile(dir.resolve(old.dataFile())))
+                    throw new IOException("missing rollback shard");
+                Files.move(previous,dir.resolve(META),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
+                fsyncDir(dir);
+                Files.deleteIfExists(dir.resolve(version));
+            } else {
+                Files.deleteIfExists(previous);
+                Files.deleteIfExists(dir.resolve(old.dataFile()));
+            }
+            fsyncDir(dir);
         } finally {
             lock.unlock();
         }
@@ -487,15 +525,16 @@ public final class LocalStore {
                 try (var listing = Files.list(dir)) {
                     files = listing.toList();
                 }
+                boolean unresolved = files.stream().anyMatch(f -> f.getFileName().toString().startsWith("previous-data-"));
                 for (Path file : files) {
                     String name = file.getFileName().toString();
                     if (name.startsWith(META + ".tmp-") || name.startsWith("prepare-")) {
                         Files.delete(file);
                         tmpLabels++;
-                    } else if (name.startsWith("data-") && (meta == null || !name.equals(meta.dataFile()))) {
+                    } else if (!unresolved && name.startsWith("data-") && (meta == null || !name.equals(meta.dataFile()))) {
                         Files.delete(file);
                         orphans++;
-                    } else if (!name.equals(META) && !name.startsWith("data-")) {
+                    } else if (!name.equals(META) && !name.startsWith("previous-data-") && !name.startsWith("data-")) {
                         LOG.warn("recovery: kept unknown file {}", show(file));
                     }
                 }

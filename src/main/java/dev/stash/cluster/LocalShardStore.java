@@ -95,13 +95,14 @@ final class LocalShardStore implements ShardStore {
                     throw e;
                 }
             }
+            case "settle", "rollback" -> disk.settle(b,k,q.id(),q.op().equals("settle"));
             case "prepare", "commit", "abort" -> {
                 if (!q.id().equals(UUID.fromString(q.id()).toString())) throw new IOException("bad upload id");
                 if (q.op().equals("abort")) disk.forget(b,k,tmp);
                 else if (q.op().equals("commit")) {
                     var m = ObjectMeta.readFrom(new InputStreamReader(body,StandardCharsets.UTF_8));
                     if (!k.equals(m.key())) throw new IOException("wrong key");
-                    disk.install(b,m,tmp);
+                    if (disk.install(b,m,tmp)) return reply("replaced");
                 } else {
                     LocalStore.PendingWrite write;
                     try {

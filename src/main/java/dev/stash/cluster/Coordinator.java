@@ -220,14 +220,24 @@ public final class Coordinator implements Store, AutoCloseable {
     }
 
     private Set<Integer> publish(String b,ObjectMeta m,String id,Collection<Integer> nodes) {
-        return parallel(nodes,i -> {
+        var committed = parallel(nodes,i -> {
             var w = new StringWriter();
             m.withShardIndex(position(b,m.key(),i)).writeTo(w);
             var bytes = new ByteArrayInputStream(w.toString().getBytes(StandardCharsets.UTF_8));
             try (var result = peers[i].call(new Call("commit",b,m.key(),id,0,0),bytes)) {
-                return Arrays.equals(result.readAllBytes(),new byte[]{'o','k'}) ? true : null;
+                String ack = new String(result.readAllBytes(),StandardCharsets.UTF_8);
+                return switch (ack) {
+                    case "ok" -> Boolean.FALSE;
+                    case "replaced" -> Boolean.TRUE;
+                    default -> null;
+                };
             }
-        }).keySet();
+        });
+        // A single-target publication is a repair of an already readable version.
+        boolean readable = nodes.size()==1 || committed.size()>=R;
+        var replaced = committed.keySet().stream().filter(committed::get).toList();
+        parallel(replaced,i -> peers[i].text(new Call(readable ? "settle" : "rollback",b,m.key(),m.dataFile(),0,0)));
+        return committed.keySet();
     }
 
     @Override public ObjectMeta put(String b,String k,String type,InputStream body) throws IOException {
