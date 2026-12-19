@@ -49,19 +49,27 @@ public final class SigV4 {
     }
 
     static void verify(Request request) {
-        var h = request.getHeaders();
+        Chunks chunks = verify(request.getMethod(),request.getHttpURI(),request.getHeaders(),
+                System.getenv("AWS_ACCESS_KEY_ID"),System.getenv("AWS_SECRET_ACCESS_KEY"),Instant.now());
+        if (chunks!=null) request.setAttribute("stash.chunks",chunks);
+    }
+
+    static Chunks verify(String method,org.eclipse.jetty.http.HttpURI uri,org.eclipse.jetty.http.HttpFields h,
+                         String access,String secret,Instant now) {
+        for (String name : List.of("Authorization","x-amz-date","x-amz-content-sha256","Host")) {
+            if (h.getValuesList(name).size()!=1) throw denied();
+        }
         var match = AUTH.matcher(Objects.toString(h.get("Authorization"),""));
         if (!match.matches()) throw denied();
-        if (!match.group(1).equals(System.getenv("AWS_ACCESS_KEY_ID")))
+        if (!match.group(1).equals(access))
             throw new S3Exception(403,"InvalidAccessKeyId","Unknown access key.");
-        var secret = System.getenv("AWS_SECRET_ACCESS_KEY");
         var date = h.get("x-amz-date");
         var payload = h.get("x-amz-content-sha256");
         if (secret==null || secret.isEmpty() || date==null || !date.startsWith(match.group(2)) || payload==null ||
                 !payload.matches("[0-9a-f]{64}|UNSIGNED-PAYLOAD|STREAMING-UNSIGNED-PAYLOAD-TRAILER|STREAMING-AWS4-HMAC-SHA256-PAYLOAD(-TRAILER)?")) throw denied();
         try {
             var instant = LocalDateTime.parse(date,DATE).toInstant(ZoneOffset.UTC);
-            if (Duration.between(instant,Instant.now()).abs().toSeconds()>900)
+            if (Duration.between(instant,now).abs().toSeconds()>900)
                 throw new S3Exception(403,"RequestTimeTooSkewed","Check the request time.");
             var names = Arrays.asList(match.group(4).split(";"));
             if (!names.containsAll(List.of("host","x-amz-date")) || !new ArrayList<>(new TreeSet<>(names)).equals(names))
@@ -72,9 +80,8 @@ public final class SigV4 {
                 if (values.isEmpty()) throw denied();
                 headers.append(name).append(':').append(String.join(",",values).trim().replaceAll("[ \\t]+"," ")).append('\n');
             }
-            var uri = request.getHttpURI();
             var path = Arrays.stream(uri.getPath().split("/",-1)).map(SigV4::encode).collect(Collectors.joining("/"));
-            String canonical = String.join("\n",request.getMethod(),path,query(uri.getQuery()),headers,match.group(4),payload);
+            String canonical = String.join("\n",method,path,query(uri.getQuery()),headers,match.group(4),payload);
             String scope = match.group(2)+"/"+match.group(3)+"/s3/aws4_request";
             String toSign = String.join("\n","AWS4-HMAC-SHA256",date,scope,
                     HEX.formatHex(MessageDigest.getInstance("SHA-256").digest(canonical.getBytes(UTF_8))));
@@ -82,8 +89,9 @@ public final class SigV4 {
             for (String component : scope.split("/")) key = hmac(key,component);
             if (!MessageDigest.isEqual(hmac(key,toSign),HEX.parseHex(match.group(5)))) throw denied();
             if (payload.startsWith("STREAMING-AWS4")) {
-                request.setAttribute("stash.chunks",new Chunks(key,date,scope,match.group(5),payload.endsWith("-TRAILER")));
+                return new Chunks(key,date,scope,match.group(5),payload.endsWith("-TRAILER"));
             }
+            return null;
         } catch (GeneralSecurityException | DateTimeException e) {
             throw denied();
         }
