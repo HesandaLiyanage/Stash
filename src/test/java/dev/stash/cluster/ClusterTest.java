@@ -35,6 +35,21 @@ class ClusterTest {
         for (Node node : nodes) if (node != null) node.stop();
     }
 
+    @Test void rejectPrepareRoutedToAnotherLiveMember() throws Exception {
+        nodes[0].cluster().createBucket("photos");
+        var call = new ShardStore.Call("prepare","photos","cat",UUID.randomUUID().toString(),0,0);
+        var request = java.net.http.HttpRequest.newBuilder(java.net.URI.create(urls.getFirst()+"/internal/shard"))
+                .header("X-Stash-Secret",token).header("X-Stash-Call",call.encode())
+                .header("X-Stash-Target","c")
+                .POST(java.net.http.HttpRequest.BodyPublishers.ofString("wrong piece")).build();
+        try (var client = java.net.http.HttpClient.newHttpClient()) {
+            assertEquals(421,client.send(request,java.net.http.HttpResponse.BodyHandlers.discarding()).statusCode());
+        }
+        try (var files = Files.walk(root)) {
+            assertFalse(files.anyMatch(f -> f.getFileName().toString().startsWith("prepare-")));
+        }
+    }
+
     @Test void quorumAndRepair() throws Exception {
         var writer = nodes[0].cluster();
         var reader = nodes[1].cluster();

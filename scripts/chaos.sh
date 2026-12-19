@@ -5,7 +5,7 @@ export COMPOSE_PROJECT_NAME=stashfault COMPOSE_FILE=deploy/docker-compose.yml:de
 mkdir -p results/raw
 for seed in "$@"; do
   [[ $seed =~ ^[0-9]+$ ]]
-  log=results/raw/chaos-$seed.log
+  log=results/raw/chaos-$seed${RUN_LABEL:-}.log
   test ! -e "$log"
   docker compose down -v
   docker compose up --build -d
