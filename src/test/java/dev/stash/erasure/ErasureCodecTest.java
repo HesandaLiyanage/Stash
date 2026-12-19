@@ -222,6 +222,21 @@ class ErasureCodecTest {
     }
 
     @Test
+    void everyBenchmarkLoopPreservesDiskParity() throws Exception {
+        var data = randomBytes(42, BLOCK);
+        for (int i=0; i<12; i++) {
+            var codec = new ErasureCodec(4,2,BLOCK,i);
+            var shards = codec.newShardBuffers();
+            codec.encode(data,BLOCK,shards);
+            var sha = MessageDigest.getInstance("SHA-256");
+            sha.update(shards[4]);
+            sha.update(shards[5]);
+            assertEquals("ed441a2e1008aa996fb6f189e967ef271e491422fc063f1d018266e7fba26964",
+                    HexFormat.of().formatHex(sha.digest()),"loop "+i);
+        }
+    }
+
+    @Test
     void copiedLibraryMatchesItsOwnPublishedExample() {
         // Upstream ReedSolomonTest.testOneEncode, run against the copied files.
         ReedSolomon rs = ReedSolomon.create(5, 5);

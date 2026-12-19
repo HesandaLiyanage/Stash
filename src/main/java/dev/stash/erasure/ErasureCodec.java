@@ -1,6 +1,7 @@
 package dev.stash.erasure;
 
 import com.backblaze.erasure.ReedSolomon;
+import com.backblaze.erasure.CodingLoop;
 import dev.stash.erasure.error.NotEnoughShardsException;
 
 import java.io.IOException;
@@ -37,6 +38,12 @@ public final class ErasureCodec {
      * Settings come from an object's label when reading, so objects written with other settings stay readable.
      */
     public ErasureCodec(int dataShards, int parityShards, int blockSize) {
+        this(dataShards, parityShards, blockSize, Integer.getInteger("stash.codingLoop", 7));
+    }
+
+    ErasureCodec(int dataShards, int parityShards, int blockSize, int loop) {
+        if (loop < 0 || loop >= CodingLoop.ALL_CODING_LOOPS.length)
+            throw new IllegalArgumentException("unknown coding loop " + loop);
         if (dataShards < 1 || parityShards < 1 || dataShards + parityShards > 256) {
             throw new IllegalArgumentException("need 1+ data and 1+ parity shards, at most 256 in total: "
                     + dataShards + "+" + parityShards);
@@ -47,7 +54,7 @@ public final class ErasureCodec {
         this.dataShards = dataShards;
         this.parityShards = parityShards;
         this.blockSize = blockSize;
-        this.reedSolomon = ReedSolomon.create(dataShards, parityShards);
+        this.reedSolomon = new ReedSolomon(dataShards, parityShards, CodingLoop.ALL_CODING_LOOPS[loop]);
     }
 
     public int dataShards() { return dataShards; }

@@ -11,7 +11,7 @@ x-node: &node
     STASH_INTERNAL_SECRET: ${STASH_INTERNAL_SECRET:?set STASH_INTERNAL_SECRET}
     AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?set AWS_ACCESS_KEY_ID}
     AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?set AWS_SECRET_ACCESS_KEY}
-    JAVA_TOOL_OPTIONS: -Xmx256m -XX:ActiveProcessorCount=2
+    JAVA_TOOL_OPTIONS: -Xmx256m -XX:ActiveProcessorCount=2 -Dstash.codingLoop=${STASH_CODING_LOOP:-7}
   restart: unless-stopped   # restart after a crash; a manual `docker stop` stays stopped
   networks: [stash]
 
