@@ -178,10 +178,7 @@ class ClusterTest {
         var writer = nodes[0].cluster();
         writer.createBucket("photos");
         byte[] block = new byte[1 << 20];
-        var threads = java.lang.management.ManagementFactory.getThreadMXBean();
-        int baseline = 0;
         for (int i=0; i<36; i++) {
-            if (i==12) baseline = threads.getThreadCount();
             var interrupted = new FilterInputStream(new ByteArrayInputStream(block)) {
                 @Override public int read(byte[] b,int offset,int length) throws IOException {
                     if (available()==0) throw new EOFException("client disconnected");
@@ -190,8 +187,8 @@ class ClusterTest {
             };
             assertThrows(EOFException.class, () -> writer.put("photos","cut","x",interrupted));
         }
-        final int warmed = baseline;
-        await(() -> threads.getThreadCount() <= warmed+12);
+        // Platform thread counts include Jetty workers and omit virtual timers.
+        await(() -> ProgressStream.activeTimers()==0);
         try (var files = Files.walk(root)) {
             assertFalse(files.anyMatch(Files::isRegularFile), "staged files survived an upload failure");
         }

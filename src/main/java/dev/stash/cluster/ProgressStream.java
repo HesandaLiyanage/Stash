@@ -8,6 +8,11 @@ import java.util.concurrent.TimeUnit;
 
 /** Bound stalls without putting an absolute time limit on a healthy large transfer. */
 final class ProgressStream extends FilterInputStream {
+    private static final java.util.concurrent.atomic.AtomicInteger activeTimers =
+            new java.util.concurrent.atomic.AtomicInteger();
+
+    static int activeTimers() { return activeTimers.get(); }
+
     private volatile long lastProgress = System.nanoTime();
     private final Thread timer;
     private volatile boolean closed;
@@ -15,6 +20,7 @@ final class ProgressStream extends FilterInputStream {
     ProgressStream(InputStream source, Duration idle, Runnable onTimeout) {
         super(source);
         timer = Thread.startVirtualThread(() -> {
+            activeTimers.incrementAndGet();
             try {
                 while (!closed) {
                     long left = idle.toNanos() - (System.nanoTime() - lastProgress);
@@ -32,6 +38,8 @@ final class ProgressStream extends FilterInputStream {
                 Thread.currentThread().interrupt();
             } catch (IOException e) {
                 org.slf4j.LoggerFactory.getLogger(getClass()).debug("Timeout closing stream",e);
+            } finally {
+                activeTimers.decrementAndGet();
             }
         });
     }
