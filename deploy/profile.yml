@@ -1,0 +1,5 @@
+# Separate profiling pass. None of the throughput runs use this override.
+services:
+  stash-a:
+    environment:
+      JDK_JAVA_OPTIONS: -XX:StartFlightRecording=settings=profile,filename=/tmp/stash.jfr,dumponexit=true,maxsize=32m
