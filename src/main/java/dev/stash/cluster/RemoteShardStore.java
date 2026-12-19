@@ -43,13 +43,15 @@ final class RemoteShardStore implements ShardStore {
     @Override public InputStream call(Call q,InputStream body) throws IOException {
         if (!live) throw new IOException("peer down");
         boolean upload = q.op().equals("prepare") || q.op().equals("commit");
-        var req = HttpRequest.newBuilder(URI.create(url+"/internal/shard"))
-                .header("X-Stash-Secret",token).header("X-Stash-Call",q.encode())
-                .timeout(Duration.ofSeconds(upload ? 20 : 4))
-                .POST(upload ? HttpRequest.BodyPublishers.ofInputStream(() -> body) : HttpRequest.BodyPublishers.noBody())
-                .build();
+        Thread sender = Thread.currentThread();
         HttpResponse<InputStream> response;
-        try {
+        try (var source = upload ? new ProgressStream(body,Duration.ofSeconds(15),sender::interrupt) : null) {
+            var req = HttpRequest.newBuilder(URI.create(url+"/internal/shard"))
+                    .header("X-Stash-Secret",token).header("X-Stash-Call",q.encode())
+                    .timeout(upload ? Duration.ofMinutes(5) : Duration.ofSeconds(4))
+                    .POST(upload ? HttpRequest.BodyPublishers.ofInputStream(() -> source)
+                            : HttpRequest.BodyPublishers.noBody())
+                    .build();
             response = client.send(req,HttpResponse.BodyHandlers.ofInputStream());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -62,22 +64,6 @@ final class RemoteShardStore implements ShardStore {
             response.body().close();
             throw new IOException("peer error "+response.statusCode());
         }
-        // HttpClient request timeouts end at headers for ofInputStream. Bound the body too.
-        return new FilterInputStream(response.body()) {
-            private final Thread watchdog = Thread.startVirtualThread(() -> {
-                try {
-                    Thread.sleep(15000);
-                    in.close();
-                } catch (InterruptedException closed) {
-                    Thread.currentThread().interrupt();
-                } catch (IOException timeout) {
-                    RemoteShardStore.this.mark(false);
-                }
-            });
-            @Override public void close() throws IOException {
-                watchdog.interrupt();
-                super.close();
-            }
-        };
+        return new ProgressStream(response.body(),Duration.ofSeconds(5),() -> mark(false));
     }
 }
