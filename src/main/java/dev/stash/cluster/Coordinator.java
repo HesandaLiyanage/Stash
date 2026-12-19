@@ -46,7 +46,7 @@ public final class Coordinator implements Store, AutoCloseable {
             throw new IllegalArgumentException("Need six unique endpoints, node a-f and STASH_INTERNAL_SECRET");
         this.secret = secret;
         local = new LocalShardStore(root);
-        for (int i=0;i<6;i++) peers[i] = i==self ? local : new RemoteShardStore(client,urls.get(i),secret,transitions);
+        for (int i=0;i<6;i++) peers[i] = i==self ? local : new RemoteShardStore(client,urls.get(i),IDS.substring(i,i+1),secret,transitions);
     }
 
     @Override public void recover() throws IOException {
@@ -67,6 +67,7 @@ public final class Coordinator implements Store, AutoCloseable {
         client.shutdownNow();
     }
 
+    public String nodeId() { return IDS.substring(self,self+1); }
     public boolean healthy() { return local.healthy(); }
     public int live() { return (int)Arrays.stream(peers).filter(ShardStore::up).count(); }
 
@@ -79,6 +80,13 @@ public final class Coordinator implements Store, AutoCloseable {
         String supplied = request.getHeaders().get("X-Stash-Secret");
         if (supplied==null || !MessageDigest.isEqual(secret.getBytes(StandardCharsets.UTF_8),supplied.getBytes(StandardCharsets.UTF_8))) {
             response.setStatus(403);
+            cb.succeeded();
+            return;
+        }
+        // A cached address may belong to another live member after a restart.
+        // Reject before opening the shared per-upload temporary filename.
+        if (!nodeId().equals(request.getHeaders().get("X-Stash-Target"))) {
+            response.setStatus(421);
             cb.succeeded();
             return;
         }

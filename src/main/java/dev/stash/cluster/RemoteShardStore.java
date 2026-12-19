@@ -9,13 +9,14 @@ import org.slf4j.LoggerFactory;
 
 final class RemoteShardStore implements ShardStore {
     final HttpClient client;
-    final String url, token;
+    final String url, target, token;
     final LongAdder transitions;
     private volatile boolean live = true;
 
-    RemoteShardStore(HttpClient client, String url, String token, LongAdder transitions) {
+    RemoteShardStore(HttpClient client, String url, String target, String token, LongAdder transitions) {
         this.client = client;
         this.url = url;
+        this.target = target;
         this.token = token;
         this.transitions = transitions;
     }
@@ -32,7 +33,8 @@ final class RemoteShardStore implements ShardStore {
     void probe() {
         try {
             var req = HttpRequest.newBuilder(URI.create(url+"/health")).timeout(Duration.ofMillis(800)).build();
-            mark(client.send(req,HttpResponse.BodyHandlers.discarding()).statusCode()==200);
+            var reply = client.send(req,HttpResponse.BodyHandlers.discarding());
+            mark(reply.statusCode()==200 && target.equals(reply.headers().firstValue("X-Stash-Node").orElse("")));
         } catch (IOException e) {
             mark(false);
         } catch (InterruptedException e) {
@@ -47,6 +49,7 @@ final class RemoteShardStore implements ShardStore {
         HttpResponse<InputStream> response;
         try (var source = upload ? new ProgressStream(body,Duration.ofSeconds(15),sender::interrupt) : null) {
             var req = HttpRequest.newBuilder(URI.create(url+"/internal/shard"))
+                    .header("X-Stash-Target",target)
                     .header("X-Stash-Secret",token).header("X-Stash-Call",q.encode())
                     .timeout(upload ? Duration.ofMinutes(5) : Duration.ofSeconds(4))
                     .POST(upload ? HttpRequest.BodyPublishers.ofInputStream(() -> source)
@@ -61,6 +64,7 @@ final class RemoteShardStore implements ShardStore {
             throw e;
         }
         if (response.statusCode()!=200) {
+            if (response.statusCode()==421) mark(false);
             response.body().close();
             throw new IOException("peer error "+response.statusCode());
         }

@@ -54,6 +54,7 @@ public final class NodeHandler extends Handler.Abstract {
             return true;
         }
         if ("/health".equals(path) && HttpMethod.GET.is(request.getMethod())) {
+            if (cluster!=null) response.getHeaders().put("X-Stash-Node",cluster.nodeId());
             response.setStatus(cluster==null || cluster.healthy() ? 200 : 503);
             response.getHeaders().put(HttpHeader.CONTENT_TYPE, "text/plain; charset=utf-8");
             // last=true: this is the whole body; Jetty completes the callback once it is written.
