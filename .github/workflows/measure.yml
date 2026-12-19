@@ -18,7 +18,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - name: Run trials through the IPv4 loopback listener
+      - name: Run trials with explicit HTTP health checks
         shell: bash
         run: |
           export AWS_ACCESS_KEY_ID=$(openssl rand -hex 10)

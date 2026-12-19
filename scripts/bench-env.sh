@@ -7,7 +7,9 @@ case "$1" in
   stash) export COMPOSE_FILE=deploy/docker-compose.yml${STASH_OVERRIDE:+:$STASH_OVERRIDE} ;;
   minio)
     export COMPOSE_FILE=deploy/minio.yml
-    sed 's|httpchk GET /health|httpchk GET /minio/health/live|' deploy/haproxy.cfg >target/minio.cfg
+    # MinIO requires a Host header even for the health endpoint.
+    sed 's|option httpchk GET /health|option httpchk\
+    http-check send meth GET uri /minio/health/live ver HTTP/1.1 hdr Host localhost|' deploy/haproxy.cfg >target/minio.cfg
     ;;
   plain)
     export COMPOSE_FILE=deploy/baseline.yml

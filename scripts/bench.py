@@ -19,7 +19,7 @@ def run(*args,capture=False,check=True):
 
 def reset():
     run(*compose,"down","-v","-t","2")
-    run(*compose,"up","-d","--build")
+    run(*compose,"up","-d","--no-build" if os.getenv("MEASURE_PREBUILT") else "--build")
     wait(0)
     if engine=="stash": run("bash","scripts/host.sh")
     run("aws","s3","mb","s3://"+bucket)
@@ -41,6 +41,7 @@ def wait(down):
             return
         except (OSError,ValueError):
             time.sleep(1)
+    run(*compose,"ps","-a",check=False)
     raise TimeoutError("health convergence")
 
 def preload(size,n):
