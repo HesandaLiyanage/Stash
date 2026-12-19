@@ -1,0 +1,10 @@
+x-speed: &speed
+  environment:
+    JDK_JAVA_OPTIONS: -Dstash.scrubDelayMillis=0
+services:
+  stash-a: *speed
+  stash-b: *speed
+  stash-c: *speed
+  stash-d: *speed
+  stash-e: *speed
+  stash-f: *speed

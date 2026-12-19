@@ -4,7 +4,7 @@ export WARP_ACCESS_KEY="$AWS_ACCESS_KEY_ID" WARP_SECRET_KEY="$AWS_SECRET_ACCESS_
 export AWS_DEFAULT_REGION=us-east-1 AWS_ENDPOINT_URL=http://localhost:9000 AWS_MAX_ATTEMPTS=1
 export COMPOSE_PROJECT_NAME="measure$1"
 case "$1" in
-  stash) export COMPOSE_FILE=deploy/docker-compose.yml ;;
+  stash) export COMPOSE_FILE=deploy/docker-compose.yml${STASH_OVERRIDE:+:$STASH_OVERRIDE} ;;
   minio)
     export COMPOSE_FILE=deploy/minio.yml
     sed 's|httpchk GET /health|httpchk GET /minio/health/live|' deploy/haproxy.cfg >target/minio.cfg

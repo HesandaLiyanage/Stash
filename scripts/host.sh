@@ -11,7 +11,7 @@ if [[ $(uname) = Darwin ]]; then
 else
   lscpu
   free -b
-  lsblk -o NAME,SIZE,ROTA,TYPE
+  lsblk -e 7 -o NAME,SIZE,ROTA,TYPE | head -60
 fi
 docker version
 docker info --format 'Docker CPUs {{.NCPU}} RAM {{.MemTotal}}'

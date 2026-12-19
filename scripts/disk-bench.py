@@ -10,6 +10,7 @@ def upload(key):
 
 def load(size,number):
     src=Path("target/disk-payload")
+    src.parent.mkdir(exist_ok=True)
     src.write_bytes(os.urandom(size))
     digest=hashlib.file_digest(src.open("rb"),"sha256").hexdigest()
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
@@ -57,9 +58,10 @@ def refusal():
 
 def heal(total):
     reset()
+    run("bash","scripts/host.sh")
+    run("df","-h",".")
     if shutil.disk_usage(".").free < total*1.5+3000000000:
-        print("SKIP insufficient headroom",total,shutil.disk_usage(".").free,flush=True)
-        return
+        raise RuntimeError(f"Need {total*1.5+3000000000} bytes. Available: {shutil.disk_usage('.').free}")
     size=62500000 if total==10**10 else 64*MIB
     n=total//size
     digest=load(size,n)
@@ -78,6 +80,7 @@ def heal(total):
     actual=disk("f",f"find /data/{bucket} -name 'data-*' -exec sha256sum {{}} + | sort")
     assert hashes==actual
     elapsed=time.monotonic()-start
+    print("Verified identical SHA-256 inventory",hashlib.sha256(actual.encode()).hexdigest(),flush=True)
     print(json.dumps(dict(bytes=total,sha256=digest,shard_files=n,verified=True,seconds=elapsed,MBps=total/1e6/elapsed)),flush=True)
 
 def catchup():
@@ -102,9 +105,8 @@ for job in sys.argv[2:]:
         elif job=="overhead":
             overhead(64*MIB,8)
             overhead(4096,64)
-        elif job=="heal":
-            heal(10**10)
-            heal(1<<30)
+        elif job=="heal": heal(10**10)
+        elif job=="heal-small": heal(1<<30)
         elif job=="catchup": catchup()
         else: raise ValueError(job)
 run(*compose,"down","-v","-t","2")
