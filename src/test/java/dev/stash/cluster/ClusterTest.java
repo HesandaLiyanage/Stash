@@ -174,6 +174,42 @@ class ClusterTest {
         }
     }
 
+    @Test void repeatedInterruptedUploadsReleaseResources() throws Exception {
+        var writer = nodes[0].cluster();
+        writer.createBucket("photos");
+        byte[] block = new byte[1 << 20];
+        var threads = java.lang.management.ManagementFactory.getThreadMXBean();
+        int baseline = 0;
+        for (int i=0; i<36; i++) {
+            if (i==12) baseline = threads.getThreadCount();
+            var interrupted = new FilterInputStream(new ByteArrayInputStream(block)) {
+                @Override public int read(byte[] b,int offset,int length) throws IOException {
+                    if (available()==0) throw new EOFException("client disconnected");
+                    return super.read(b,offset,length);
+                }
+            };
+            assertThrows(EOFException.class, () -> writer.put("photos","cut","x",interrupted));
+        }
+        final int warmed = baseline;
+        await(() -> threads.getThreadCount() <= warmed+12);
+        try (var files = Files.walk(root)) {
+            assertFalse(files.anyMatch(Files::isRegularFile), "staged files survived an upload failure");
+        }
+        Path descriptors = Path.of("/proc/self/fd");
+        if (Files.isDirectory(descriptors)) {
+            try (var files = Files.list(descriptors)) {
+                for (var fd : files.toList()) {
+                    try {
+                        assertFalse(Files.readSymbolicLink(fd).startsWith(root), "open staging file");
+                    } catch (NoSuchFileException closed) {
+                        // Descriptor closed between listing and readlink.
+                    }
+                }
+            }
+        }
+        writer.put("photos","cut","x",new ByteArrayInputStream(block));
+    }
+
     static void await(java.util.concurrent.Callable<Boolean> check) throws Exception {
         for(int i=0;i<150;i++) {
             if(check.call()) return;
