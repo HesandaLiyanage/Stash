@@ -5,8 +5,8 @@ repo=$HOME/.m2/repository
 jmh=$repo/org/openjdk/jmh
 cp="target/classes:target/jmh:$jmh/jmh-core/1.37/jmh-core-1.37.jar:$jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar:$repo/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:$repo/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar"
 set -x
-mvn -B -ntp compile
-mvn -B -ntp dependency:get -Dartifact=org.openjdk.jmh:jmh-generator-annprocess:1.37
+mvn -B -ntp compile || { sleep 15; mvn -B -ntp compile; }
+mvn -B -ntp dependency:get -Dartifact=org.openjdk.jmh:jmh-generator-annprocess:1.37 || { sleep 15; mvn -B -ntp dependency:get -Dartifact=org.openjdk.jmh:jmh-generator-annprocess:1.37; }
 mkdir -p target/jmh
 javac -cp "$cp" -proc:full -d target/jmh src/jmh/java/dev/stash/CodecBench.java
 mkdir -p results/raw/bench
