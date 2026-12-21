@@ -1,14 +1,15 @@
 name: Linux same-host comparison
 on:
+  workflow_dispatch: {}
   push:
     branches: [dev-1]
-    paths: [.github/workflows/measure.yml]
+    paths: [.github/workflows/measure.yml, scripts/bench.py, scripts/measure-linux.sh]
 permissions:
   contents: read
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 160
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

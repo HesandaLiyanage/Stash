@@ -22,25 +22,36 @@ def reset():
     run(*compose,"up","-d","--no-build" if os.getenv("MEASURE_PREBUILT") else "--build")
     wait(0)
     if engine=="stash": run("bash","scripts/host.sh")
+    deadline=time.monotonic()+45
+    while True:
+        if run("aws","s3","ls",check=False)==0: break
+        if time.monotonic()>=deadline: raise TimeoutError("s3 endpoint readiness")
+        time.sleep(1)
     run("aws","s3","mb","s3://"+bucket)
 
 def wait(down):
     deadline=time.monotonic()+100
+    last=""
     while time.monotonic()<deadline:
         try:
             page=urllib.request.urlopen("http://localhost:8404/;csv",timeout=2).read().decode()
             rows=[r.split(",") for r in page.splitlines() if r.startswith("stash,") and r.split(",")[1] in nodes]
-            if len(rows)!=len(nodes): raise ValueError("missing servers")
-            if sum(r[17]=="DOWN" for r in rows)!=down or sum(r[17]=="UP" for r in rows)!=len(nodes)-down:
-                raise ValueError("health checks pending")
+            if len(rows)!=len(nodes): raise ValueError(f"missing servers: {len(rows)}")
+            up=sum(r[17]=="UP" for r in rows)
+            offline=sum(r[17]=="DOWN" or r[17].startswith("MAINT") for r in rows)
+            if offline!=down or up!=len(nodes)-down:
+                raise ValueError(f"health checks pending: up={up} offline={offline} states={[r[17] for r in rows]}")
             if engine=="stash":
                 info=urllib.request.urlopen("http://localhost:9000/metrics",timeout=2).read().decode()
-                if f"stash_live_nodes {6-down}\n" not in info: raise ValueError("probe pending")
+                if f"stash_live_nodes {6-down}\n" not in info:
+                    raise ValueError(f"probe pending: {info.strip()}")
                 print(info)
             print("\n".join(",".join(r) for r in rows),flush=True)
             return
-        except (OSError,ValueError):
+        except (OSError,ValueError) as e:
+            last=str(e)
             time.sleep(1)
+    print("last wait error:",last,flush=True)
     run(*compose,"ps","-a",check=False)
     raise TimeoutError("health convergence")
 
