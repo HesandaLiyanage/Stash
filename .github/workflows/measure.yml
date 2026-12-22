@@ -20,6 +20,22 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
+      - name: Configure Maven Central mirror fallback
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.m2"
+          cat >"$HOME/.m2/settings.xml" <<'EOF'
+          <settings>
+            <mirrors>
+              <mirror>
+                <id>google-maven-central</id>
+                <name>GCS Maven Central mirror</name>
+                <url>https://maven-central.storage-download.googleapis.com/maven2</url>
+                <mirrorOf>central</mirrorOf>
+              </mirror>
+            </mirrors>
+          </settings>
+          EOF
       - name: Run trials with explicit HTTP health checks
         shell: bash
         run: |
