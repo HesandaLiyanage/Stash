@@ -46,18 +46,40 @@ See the [client compatibility matrix](results/compat.md) for tested cases. Use a
 
 ## Measurements
 
-Three [post-fix chaos runs](results/chaos.md) on Docker Desktop for macOS, Apple M2, checked every live key by SHA-256 and every deletion by GET. An earlier [failed run](results/raw/chaos-461.log) exposed seven incorrect reads across two keys. The fix binds each shard call to its intended node.
+### Fault tolerance ([`results/chaos.md`](results/chaos.md))
+
+Three post-fix chaos runs on Docker Desktop for macOS (Apple M2) checked every live key by SHA-256 and every deletion by GET while injecting `SIGKILL` (up to 2 nodes down), `docker pause`, ENOSPC, and 1% shard bit rot. An earlier [failed run](results/raw/chaos-461.log) exposed seven incorrect reads across two keys; the fix binds every shard call to its intended node ID.
 
 |Acknowledged keys|Live hashes|Deletes|Lost|Wrong reads|Failed delete checks|Flipped shards restored|
 |---:|---:|---:|---:|---:|---:|---:|
 |30,000|29,781|219|0|0|0|1,794|
 
-The [Linux recovery journal](results/raw/linux-50434952131/rebuild.log) records three independent 10 GB node rebuilds at `3161292`. Each trial replaced one volume and checked the SHA-256 inventory of every rebuilt shard against the original.
+### Throughput, degraded reads and recovery ([`results/bench.md`](results/bench.md))
 
-|Linux recovery on Intel Xeon Platinum 8370C|Minimum|Median|Maximum|
+Same-host comparison on Linux NVMe (AMD EPYC 9V45, 4 vCPUs, 15.6 GiB RAM, 6 nodes + HAProxy, 4+2 erasure coding for both Stash and MinIO `EC:2`, medians of 3 trials in `warp v1.8.2` at `98c75c3`):
+
+|Benchmark|Stash (median)|MinIO `EC:2` (median)|Comparison|
+|---|---:|---:|---|
+|64 MiB PUT (6/6, c=16)|93.00 MiB/s|177.53 MiB/s|52.4% of MinIO|
+|64 MiB GET (6/6, c=16)|964.95 MiB/s|1,620.13 MiB/s|59.6% of MinIO|
+|64 MiB GET (1 node down)|861.46 MiB/s|1,661.16 MiB/s|89.3% of healthy, 0 errors|
+|64 MiB GET (2 nodes down)|865.89 MiB/s|1,753.43 MiB/s|89.7% of healthy, 0 errors|
+|64 MiB PUT (1 node down)|137.67 MiB/s|151.59 MiB/s|148.0% of healthy / 90.8% of MinIO|
+|64 MiB PUT (2 nodes down)|3/3 HTTP 503|—|Refused before body, 0 leftovers|
+|4 KiB GET (c=32)|627.3 obj/s (p99 122.4 ms)|1,979.5 obj/s (p99 40.3 ms)|Single-node `f7c3142`: 8,189.6 obj/s (p99 22.5 ms)|
+|4 KiB PUT (c=32)|81.5 obj/s (p99 882.9 ms)|476.9 obj/s (p99 352.0 ms)|Per-node file + label fsyncs vs MinIO inlining|
+|1 MiB Mixed (c=20)|81.08 MiB/s (135.8 obj/s)|306.68 MiB/s (511.2 obj/s)|26.4% of MinIO|
+|Storage overhead (`du`)|1.501× (64 MiB) / 18.28× (4 KiB)|—|vs 3× for 3-way replication|
+|JMH codec (1 core, 1 MiB)|1.42 GB/s encode · 1.46 GB/s decode-2|—|CRC32C: 62.81 GB/s (`InputOutputByteTableCodingLoop`)|
+
+The [Linux recovery journal](results/raw/linux-50434952131/rebuild.log) records three independent 10 GB wiped-node rebuilds at `3161292` (Intel Xeon Platinum 8370C). Each trial replaced one volume and verified the SHA-256 inventory of all 160 rebuilt shard files against the original:
+
+|10 GB wiped-node rebuild (Linux)|Minimum|Median|Maximum|
 |---|---:|---:|---:|
-|Seconds including verification|78.02635941200015|81.67858000399997|83.50955415299995|
-|Object MB/s restored|119.74677749660535|122.43111963393928|128.16181704950904|
+|Seconds including verification|78.0 s|81.7 s|83.5 s|
+|Object MB/s restored|119.7 MB/s|122.4 MB/s|128.2 MB/s|
+
+See [`results/bench.md`](results/bench.md) for all 12 benchmarks, JFR profiling and raw logs, and [`results/cv-bullets.md`](results/cv-bullets.md) for the measured summary.
 
 ## Failure boundaries
 
@@ -72,7 +94,7 @@ With Java 25 and Maven, run `mvn -B -ntp verify` and `python3 scripts/mutations.
 
 For destructive fault and measurement runs use a dedicated Docker host with the three demo credential variables exported and ports 9000 and 8404 free. The scripts recreate disposable projects and delete their volumes. For the three fault runs, use `RUN_LABEL=-bound bash scripts/chaos.sh 461 523 601` followed by `python3 scripts/chaos-report.py` in a clean results directory. To preserve the committed logs, pick another label and set the same `RUN_LABEL` for the report.
 
-The [Linux rebuild workflow](.github/workflows/rebuild.yml) uses the commands below in Bash.
+The [Linux benchmark workflow](.github/workflows/measure.yml) runs all `warp`, JMH, JFR, refusal, overhead and catch-up measurements on one Linux Docker host via `bash scripts/measure-linux.sh`. The [Linux rebuild workflow](.github/workflows/rebuild.yml) uses the commands below in Bash.
 
 ```bash
 export STASH_OVERRIDE=deploy/rebuild.yml

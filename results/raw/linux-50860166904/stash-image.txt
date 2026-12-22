@@ -1,0 +1,106 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------------< dev.stash:stash >---------------------------
+[INFO] Building stash 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ stash ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ stash ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ stash ---
+[INFO] skip non existing resourceDirectory /home/runner/work/Stash/Stash/src/test/resources
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ stash ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- surefire:3.6.1:test (default-test) @ stash ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- jar:3.5.0:jar (default-jar) @ stash ---
+[INFO] Building jar: /home/runner/work/Stash/Stash/target/stash.jar
+[INFO] 
+[INFO] --- shade:3.6.2:shade (default) @ stash ---
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] Discovered module-info.class. Shading will break its strong encapsulation.
+[WARNING] jackson-annotations-2.23.jar, jackson-core-2.23.0.jar, jackson-databind-2.23.0.jar, jackson-dataformat-yaml-2.23.0.jar define 2 overlapping resources: 
+[WARNING]   - META-INF/LICENSE
+[WARNING]   - META-INF/NOTICE
+[WARNING] jackson-core-2.23.0.jar, jackson-databind-2.23.0.jar, jackson-dataformat-yaml-2.23.0.jar, slf4j-api-2.0.17.jar, slf4j-simple-2.0.20.jar, snakeyaml-2.5.jar define 1 overlapping classes: 
+[WARNING]   - META-INF.versions.9.module-info
+[WARNING] slf4j-api-2.0.17.jar, slf4j-simple-2.0.20.jar define 1 overlapping resource: 
+[WARNING]   - META-INF/LICENSE.txt
+[WARNING] maven-shade-plugin has detected that some files are
+[WARNING] present in two or more JARs. When this happens, only one
+[WARNING] single version of the file is copied to the uber jar.
+[WARNING] Usually this is not harmful and you can skip these warnings,
+[WARNING] otherwise try to manually exclude artifacts based on
+[WARNING] mvn dependency:tree -Ddetail=true and the above output.
+[WARNING] See https://maven.apache.org/plugins/maven-shade-plugin/
+[INFO] Replacing original artifact with shaded artifact.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  1.254 s
+[INFO] Finished at: 2026-12-21T17:43:12Z
+[INFO] ------------------------------------------------------------------------
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 375B done
+#1 DONE 0.0s
+
+#2 [auth] library/eclipse-temurin:pull token for registry-1.docker.io
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/eclipse-temurin:25-jre
+#3 DONE 0.7s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 5.36MB 0.0s done
+#5 DONE 0.0s
+
+#6 [1/3] FROM docker.io/library/eclipse-temurin:25-jre@sha256:daac5882d913911e9e6a8636545b89fa774963a97a2f18f57825d288246ff15a
+#6 resolve docker.io/library/eclipse-temurin:25-jre@sha256:daac5882d913911e9e6a8636545b89fa774963a97a2f18f57825d288246ff15a 0.0s done
+#6 sha256:298e56ea5cfc9bf11b5a742a9efb2eb4e527d56176ee4458b43f5afe808cb0c0 2.46kB / 2.46kB 0.1s done
+#6 sha256:01c096456c162461bf523c3c9a7a5d10ed17838a1fcfb3e0f605dc4993c00b3e 3.15MB / 63.11MB 0.2s
+#6 sha256:246fc3f175b81b0ae9fe749f48cf9010f9358d4a71a877c48d5aab820f415c57 12.15MB / 12.15MB 0.3s done
+#6 sha256:01c096456c162461bf523c3c9a7a5d10ed17838a1fcfb3e0f605dc4993c00b3e 63.11MB / 63.11MB 0.5s
+#6 extracting sha256:246fc3f175b81b0ae9fe749f48cf9010f9358d4a71a877c48d5aab820f415c57
+#6 sha256:01c096456c162461bf523c3c9a7a5d10ed17838a1fcfb3e0f605dc4993c00b3e 63.11MB / 63.11MB 0.6s done
+#6 extracting sha256:246fc3f175b81b0ae9fe749f48cf9010f9358d4a71a877c48d5aab820f415c57 0.3s done
+#6 extracting sha256:01c096456c162461bf523c3c9a7a5d10ed17838a1fcfb3e0f605dc4993c00b3e
+#6 extracting sha256:01c096456c162461bf523c3c9a7a5d10ed17838a1fcfb3e0f605dc4993c00b3e 0.6s done
+#6 DONE 1.3s
+
+#6 [1/3] FROM docker.io/library/eclipse-temurin:25-jre@sha256:daac5882d913911e9e6a8636545b89fa774963a97a2f18f57825d288246ff15a
+#6 extracting sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1 done
+#6 extracting sha256:298e56ea5cfc9bf11b5a742a9efb2eb4e527d56176ee4458b43f5afe808cb0c0 done
+#6 DONE 1.3s
+
+#7 [2/3] RUN useradd --system --uid 10001 stash && mkdir -p /data && chown stash /data
+#7 0.330 useradd warning: stash's uid 10001 is greater than SYS_UID_MAX 999
+#7 DONE 1.8s
+
+#8 [3/3] COPY stash.jar /app/stash.jar
+#8 DONE 0.0s
+
+#9 exporting to image
+#9 exporting layers 0.1s done
+#9 exporting manifest sha256:428c0a8ee1e0860b0538d916b0248e5e5119195a1958cb1b9383f8643709f235 done
+#9 exporting config sha256:33be8955aa40eba72d666494996d2a90e684b1fc59deef77aad615ea962420a0 done
+#9 exporting attestation manifest sha256:1cb8608a0378232d919254c70de74e0189fac9d679b796267f1eed6c633224e2 done
+#9 exporting manifest list sha256:dc48e77918c394cd7eb54d5ef1d28f242a70686a21e80d990ef25ead977e2647 done
+#9 naming to docker.io/library/stash:dev done
+#9 unpacking to docker.io/library/stash:dev 0.0s done
+#9 DONE 0.2s

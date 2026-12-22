@@ -1,0 +1,537 @@
++ date -u
+Mon Dec 21 19:06:34 UTC 2026
++ git rev-parse HEAD
+98c75c3007177fe899cb2677fbb2e840d15680cc
++ go version -m target/warp
+target/warp: go1.26.12
+	path	github.com/minio/warp
+	mod	github.com/minio/warp	v1.8.2	h1:dXJmvw6SvpWzuXh+QP9VwdqeoVpKWaRJuqYyqU1nLyc=
+	dep	atomicgo.dev/cursor	v0.2.0	h1:H6XN5alUJ52FZZUkI7AlJbUc1aW38GWZalpYRPpoPOw=
+	dep	atomicgo.dev/keyboard	v0.2.9	h1:tOsIid3nlPLZ3lwgG8KZMp/SFmr7P0ssEN5JUsm78K8=
+	dep	atomicgo.dev/schedule	v0.1.0	h1:nTthAbhZS5YZmgYbb2+DH8uQIZcTlIrd4eYr3UQxEjs=
+	dep	cel.dev/expr	v0.25.2	h1:K6j46C81hXtZQfuX60cVWQFBJahKSE2gfRbNuvr5bFs=
+	dep	cloud.google.com/go	v0.123.0	h1:2NAUJwPR47q+E35uaJeYoNhuNEM9kM8SjgRgdeOJUSE=
+	dep	cloud.google.com/go/auth	v0.20.0	h1:kXTssoVb4azsVDoUiF8KvxAqrsQcQtB53DcSgta74CA=
+	dep	cloud.google.com/go/auth/oauth2adapt	v0.2.8	h1:keo8NaayQZ6wimpNSmW5OPc283g65QNIiLpZnkHRbnc=
+	dep	cloud.google.com/go/compute/metadata	v0.9.0	h1:pDUj4QMoPejqq20dK0Pg2N4yG9zIkYGdBtwLoEkH9Zs=
+	dep	cloud.google.com/go/iam	v1.7.0	h1:JD3zh0C6LHl16aCn5Akff0+GELdp1+4hmh6ndoFLl8U=
+	dep	cloud.google.com/go/monitoring	v1.24.3	h1:dde+gMNc0UhPZD1Azu6at2e79bfdztVDS5lvhOdsgaE=
+	dep	cloud.google.com/go/storage	v1.62.1	h1:Os0G3XbUbjZumkpDUf2Y0rLoXJTCF1kU2kWUujKYXD8=
+	dep	github.com/GoogleCloudPlatform/opentelemetry-operations-go/detectors/gcp	v1.33.0	h1:l7+6kwRMJNwdCvYdDl7Eax+wzEYHSnNY7zrrfbhDdTA=
+	dep	github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/metric	v0.55.0	h1:UnDZ/zFfG1JhH/DqxIZYU/1CUAlTUScoXD/LcM2Ykk8=
+	dep	github.com/GoogleCloudPlatform/opentelemetry-operations-go/internal/resourcemapping	v0.55.0	h1:0s6TxfCu2KHkkZPnBfsQ2y5qia0jl3MMrmBhu3nCOYk=
+	dep	github.com/RyuaNerin/go-krypto	v1.3.0	h1:smavTzSMAx8iuVlGb4pEwl9MD2qicqMzuXR2QWp2/Pg=
+	dep	github.com/andybalholm/brotli	v1.2.1	h1:R+f5xP285VArJDRgowrfb9DqL18yVK0gKAW/F+eTWro=
+	dep	github.com/antlr4-go/antlr/v4	v4.13.1	h1:SqQKkuVZ+zWkMMNkjy5FZe5mr5WURWnlpmOuzYWrPrQ=
+	dep	github.com/apache/arrow-go/v18	v18.6.0	h1:GX/Jyd3R7mCLiECAwY9FWbbaYblie2WXBSz4Sw8fNpM=
+	dep	github.com/apache/iceberg-go	v0.6.0	h1:tOVhC5BhBOEgPTowo5AVrPnAgsDo00qEbUPprFcLd4s=
+	dep	github.com/apache/thrift	v0.24.0	h1:zy31L1a49QTNB2bG1BBfMXol3yJrTH975G3pPubQVLQ=
+	dep	github.com/apapsch/go-jsonmerge/v2	v2.0.0	h1:axGnT1gRIfimI7gJifB699GoE/oq+F2MU7Dml6nw9rQ=
+	dep	github.com/aws/aws-sdk-go-v2	v1.41.7	h1:DWpAJt66FmnnaRIOT/8ASTucrvuDPZASqhhLey6tLY8=
+	dep	github.com/aws/aws-sdk-go-v2/config	v1.32.17	h1:FpL4/758/diKwqbytU0prpuiu60fgXKUWCpDJtApclU=
+	dep	github.com/aws/aws-sdk-go-v2/credentials	v1.19.16	h1:r3RJBuU7X9ibt8RHbMjWE6y60QbKBiII6wSrXnapxSU=
+	dep	github.com/aws/aws-sdk-go-v2/feature/ec2/imds	v1.18.23	h1:UuSfcORqNSz/ey3VPRS8TcVH2Ikf0/sC+Hdj400QI6U=
+	dep	github.com/aws/aws-sdk-go-v2/internal/configsources	v1.4.23	h1:GpT/TrnBYuE5gan2cZbTtvP+JlHsutdmlV2YfEyNde0=
+	dep	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2	v2.7.23	h1:bpd8vxhlQi2r1hiueOw02f/duEPTMK59Q4QMAoTTtTo=
+	dep	github.com/aws/aws-sdk-go-v2/internal/v4a	v1.4.24	h1:OQqn11BtaYv1WLUowvcA30MpzIu8Ti4pcLPIIyoKZrA=
+	dep	github.com/aws/aws-sdk-go-v2/service/internal/accept-encoding	v1.13.9	h1:FLudkZLt5ci0ozzgkVo8BJGwvqNaZbTWb3UcucAateA=
+	dep	github.com/aws/aws-sdk-go-v2/service/internal/presigned-url	v1.13.23	h1:pbrxO/kuIwgEsOPLkaHu0O+m4fNgLU8B3vxQ+72jTPw=
+	dep	github.com/aws/aws-sdk-go-v2/service/signin	v1.0.11	h1:TdJ+HdzOBhU8+iVAOGUTU63VXopcumCOF1paFulHWZc=
+	dep	github.com/aws/aws-sdk-go-v2/service/sso	v1.30.17	h1:7byT8HUWrgoRp6sXjxtZwgOKfhss5fW6SkLBtqzgRoE=
+	dep	github.com/aws/aws-sdk-go-v2/service/ssooidc	v1.35.21	h1:+1Kl1zx6bWi4X7cKi3VYh29h8BvsCoHQEQ6ST9X8w7w=
+	dep	github.com/aws/aws-sdk-go-v2/service/sts	v1.42.1	h1:F/M5Y9I3nwr2IEpshZgh1GeHpOItExNM9L1euNuh/fk=
+	dep	github.com/aws/smithy-go	v1.25.1	h1:J8ERsGSU7d+aCmdQur5Txg6bVoYelvQJgtZehD12GkI=
+	dep	github.com/aymanbagabas/go-osc52/v2	v2.0.1	h1:HwpRHbFMcZLEVr42D4p7XBqjyuxQH5SMiErDT4WkJ2k=
+	dep	github.com/blang/semver/v4	v4.0.0	h1:1PFHFE6yCCTv8C1TeyNNarDzntLi7wMI5i/pzqYIsAM=
+	dep	github.com/bygui86/multi-profile/v2	v2.1.0	h1:x/jPqeL/6hJqLXoDI/H5zLPsSFbDR6IEbrBbFpkWQdw=
+	dep	github.com/cespare/xxhash/v2	v2.3.0	h1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UFvs=
+	dep	github.com/charmbracelet/bubbles	v0.21.0	h1:9TdC97SdRVg/1aaXNVWfFH3nnLAwOXr8Fn6u6mfQdFs=
+	dep	github.com/charmbracelet/bubbletea	v1.3.10	h1:otUDHWMMzQSB0Pkc87rm691KZ3SWa4KUlvF9nRvCICw=
+	dep	github.com/charmbracelet/colorprofile	v0.4.3	h1:QPa1IWkYI+AOB+fE+mg/5/4HRMZcaXex9t5KX76i20Q=
+	dep	github.com/charmbracelet/harmonica	v0.2.0	h1:8NxJWRWg/bzKqqEaaeFNipOu77YR5t8aSwG4pgaUBiQ=
+	dep	github.com/charmbracelet/lipgloss	v1.1.0	h1:vYXsiLHVkK7fp74RkV7b2kq9+zDLoEU4MZoFqR/noCY=
+	dep	github.com/charmbracelet/x/ansi	v0.11.7	h1:kzv1kJvjg2S3r9KHo8hDdHFQLEqn4RBCb39dAYC84jI=
+	dep	github.com/charmbracelet/x/cellbuf	v0.0.14	h1:iUEMryGyFTelKW3THW4+FfPgi4fkmKnnaLOXuc+/Kj4=
+	dep	github.com/charmbracelet/x/term	v0.2.2	h1:xVRT/S2ZcKdhhOuSP4t5cLi5o+JxklsoEObBSgfgZRk=
+	dep	github.com/cheggaaa/pb	v1.0.29	h1:FckUN5ngEk2LpvuG0fw1GEFx6LtyY2pWI/Z2QgCnEYo=
+	dep	github.com/clipperhouse/displaywidth	v0.11.0	h1:lBc6kY44VFw+TDx4I8opi/EtL9m20WSEFgwIwO+UVM8=
+	dep	github.com/clipperhouse/uax29/v2	v2.7.0	h1:+gs4oBZ2gPfVrKPthwbMzWZDaAFPGYK72F0NJv2v7Vk=
+	dep	github.com/cncf/xds/go	v0.0.0-20260202195803-dba9d589def2	h1:aBangftG7EVZoUb69Os8IaYg++6uMOdKK83QtkkvJik=
+	dep	github.com/cockroachdb/apd/v3	v3.2.1	h1:U+8j7t0axsIgvQUqthuNm82HIrYXodOV2iWLWtEaIwg=
+	dep	github.com/containerd/console	v1.0.5	h1:R0ymNeydRqH2DmakFNdmjR2k0t7UPuiOV/N/27/qqsc=
+	dep	github.com/creasty/defaults	v1.8.0	h1:z27FJxCAa0JKt3utc0sCImAEb+spPucmKoOdLHvHYKk=
+	dep	github.com/cronokirby/saferith	v0.33.1-0.20250226174546-1f11f94ce488	h1:tLWBZgPg6TV67oe76W4p+aUQEWIa52wbcuiz8GFd3vo=
+	dep	github.com/davecgh/go-spew	v1.1.2-0.20180830191138-d8f796af33cc	h1:U9qPSI2PIWSS1VwoXQT9A3Wy9MM3WgvqSxFWenqJduM=
+	dep	github.com/dgryski/go-camellia	v0.0.0-20191119043421-69a8a13fb23d	h1:CPqTNIigGweVPT4CYb+OO2E6XyRKFOmvTHwWRLgCAlE=
+	dep	github.com/dustin/go-humanize	v1.0.1	h1:GzkhY7T5VNhEkwH0PVJgjz+fX1rhBrR7pRT3mDkpeCY=
+	dep	github.com/emmansun/gmsm	v0.41.1	h1:mD1MqmaXTEqt+9UVmDpRYvcEMIa5vuslFEnw7IWp6/w=
+	dep	github.com/envoyproxy/go-control-plane/envoy	v1.37.0	h1:u3riX6BoYRfF4Dr7dwSOroNfdSbEPe9Yyl09/B6wBrQ=
+	dep	github.com/envoyproxy/protoc-gen-validate	v1.3.3	h1:MVQghNeW+LZcmXe7SY1V36Z+WFMDjpqGAGacLe2T0ds=
+	dep	github.com/fatih/color	v1.19.0	h1:Zp3PiM21/9Ld6FzSKyL5c/BULoe/ONr9KlbYVOfG8+w=
+	dep	github.com/felixge/httpsnoop	v1.0.4	h1:NFTV2Zj1bL4mc9sqWACXbQFVBBg2W3GPvqp8/ESS2Wg=
+	dep	github.com/go-jose/go-jose/v4	v4.1.4	h1:moDMcTHmvE6Groj34emNPLs/qtYXRVcd6S7NHbHz3kA=
+	dep	github.com/go-logr/logr	v1.4.4	h1:tG4xh9yMsRCAiodLVTxyrkzSZ9+o0L1Kg/+cPVcbP/8=
+	dep	github.com/go-logr/stdr	v1.2.2	h1:hSWxHoqTgW2S2qGc0LTAI563KZ5YKYRhT3MFKZMbjag=
+	dep	github.com/goccy/go-json	v0.10.6	h1:p8HrPJzOakx/mn/bQtjgNjdTcN+/S6FcG2CTtQOrHVU=
+	dep	github.com/goccy/go-yaml	v1.17.1	h1:LI34wktB2xEE3ONG/2Ar54+/HJVBriAGJ55PHls4YuY=
+	dep	github.com/golang-jwt/jwt/v4	v4.5.2	h1:YtQM7lnr8iZ+j5q71MGKkNw9Mn7AjHM68uc9g5fXeUI=
+	dep	github.com/golang/protobuf	v1.5.4	h1:i7eJL8qZTpSEXOPTxNKhASYpMn+8e5Q6AdndVa1dWek=
+	dep	github.com/google/flatbuffers	v25.12.19+incompatible	h1:haMV2JRRJCe1998HeW/p0X9UaMTK6SDo0ffLn2+DbLs=
+	dep	github.com/google/s2a-go	v0.1.9	h1:LGD7gtMgezd8a/Xak7mEWL0PjoTQFvpRudN895yqKW0=
+	dep	github.com/google/uuid	v1.6.0	h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
+	dep	github.com/googleapis/enterprise-certificate-proxy	v0.3.15	h1:xolVQTEXusUcAA5UgtyRLjelpFFHWlPQ4XfWGc7MBas=
+	dep	github.com/googleapis/gax-go/v2	v2.22.0	h1:PjIWBpgGIVKGoCXuiCoP64altEJCj3/Ei+kSU5vlZD4=
+	dep	github.com/gookit/color	v1.6.0	h1:JjJXBTk1ETNyqyilJhkTXJYYigHG24TM9Xa2M1xAhRA=
+	dep	github.com/grafana/regexp	v0.0.0-20250905093917-f7b3be9d1853	h1:cLN4IBkmkYZNnk7EAJ0BHIethd+J6LqxFNw5mSiI2bM=
+	dep	github.com/hashicorp/errwrap	v1.1.0	h1:OxrOeh75EUXMY8TBjag2fzXGZ40LB6IKw45YeGUDY2I=
+	dep	github.com/hashicorp/go-multierror	v1.1.1	h1:H5DkEtf6CXdFp0N0Em5UCwQpXMWke8IA0+lD48awMYo=
+	dep	github.com/hashicorp/golang-lru/v2	v2.0.7	h1:a+bsQ5rvGLjzHuww6tVxozPZFVghXaHOwFs4luLUK2k=
+	dep	github.com/influxdata/influxdb-client-go/v2	v2.14.0	h1:AjbBfJuq+QoaXNcrova8smSjwJdUHnwvfjMF71M1iI4=
+	dep	github.com/influxdata/line-protocol	v0.0.0-20210922203350-b1ad95c89adf	h1:7JTmneyiNEwVBOHSjoMxiWAqB992atOeepeFYegn5RU=
+	dep	github.com/jfsmig/prng	v0.0.2	h1:aZun+YgmBnUyhqvI+EDjwmOYc1kCPsihdEr9V/1YlGA=
+	dep	github.com/klauspost/compress	v1.19.2	h1:hMRETovs/pu/dVWN7zIT1PGG8t509MwT6bO7XSi26R8=
+	dep	github.com/klauspost/cpuid/v2	v2.4.0	h1:S6Hrbc7+ywsr0r+RLapfGBHfyefhCTwEh3A0tV913Dw=
+	dep	github.com/klauspost/crc32	v1.3.0	h1:sSmTt3gUt81RP655XGZPElI0PelVTZ6YwCRnPSupoFM=
+	dep	github.com/lestrrat-go/blackmagic	v1.0.4	h1:IwQibdnf8l2KoO+qC3uT4OaTWsW7tuRQXy9TRN9QanA=
+	dep	github.com/lestrrat-go/dsig	v1.0.0	h1:OE09s2r9Z81kxzJYRn07TFM9XA4akrUdoMwr0L8xj38=
+	dep	github.com/lestrrat-go/httpcc	v1.0.1	h1:ydWCStUeJLkpYyjLDHihupbn2tYmZ7m22BGkcvZZrIE=
+	dep	github.com/lestrrat-go/httprc/v3	v3.0.1	h1:3n7Es68YYGZb2Jf+k//llA4FTZMl3yCwIjFIk4ubevI=
+	dep	github.com/lestrrat-go/jwx/v3	v3.0.12	h1:p25r68Y4KrbBdYjIsQweYxq794CtGCzcrc5dGzJIRjg=
+	dep	github.com/lestrrat-go/option	v1.0.1	h1:oAzP2fvZGQKWkvHa1/SAcFolBEca1oN+mQ7eooNBEYU=
+	dep	github.com/lestrrat-go/option/v2	v2.0.0	h1:XxrcaJESE1fokHy3FpaQ/cXW8ZsIdWcdFzzLOcID3Ss=
+	dep	github.com/lithammer/fuzzysearch	v1.1.8	h1:/HIuJnjHuXS8bKaiTMeeDlW2/AyIWk2brx1V8LFgLN4=
+	dep	github.com/lucasb-eyer/go-colorful	v1.4.0	h1:UtrWVfLdarDgc44HcS7pYloGHJUjHV/4FwW4TvVgFr4=
+	dep	github.com/mattn/go-colorable	v0.1.14	h1:9A9LHSqF/7dyVVX6g0U9cwm9pG3kP9gSzcuIPHPsaIE=
+	dep	github.com/mattn/go-isatty	v0.0.20	h1:xfD0iDuEKnDkl03q4limB+vH+GxLEtL/jb4xVJSWWEY=
+	dep	github.com/mattn/go-runewidth	v0.0.23	h1:7ykA0T0jkPpzSvMS5i9uoNn2Xy3R383f9HDx3RybWcw=
+	dep	github.com/matttproud/golang_protobuf_extensions	v1.0.4	h1:mmDVorXM7PCGKw94cs5zkfA9PSy5pEvNWRP0ET0TIVo=
+	dep	github.com/minio/cli	v1.24.2	h1:J+fCUh9mhPLjN3Lj/YhklXvxj8mnyE/D6FpFduXJ2jg=
+	dep	github.com/minio/crc64nvme	v1.1.1	h1:8dwx/Pz49suywbO+auHCBpCtlW1OfpcLN7wYgVR6wAI=
+	dep	github.com/minio/madmin-go/v4	v4.6.7	h1:+TCHQZrE2GjHvI1BH5zhfdhrP8sxxLLM4GxqUbTVG3g=
+	dep	github.com/minio/mc	v0.0.0-20251106162529-77f82e18b540	h1:OAeamQLGQyf7sT/JEocLpAfMTU2Me5Jx3c1MjyS/mNo=
+	dep	github.com/minio/md5-simd	v1.1.2	h1:Gdi1DZK69+ZVMoNHRXJyNcxrMA4dSxoYHZSQbirFg34=
+	dep	github.com/minio/minio-go/v7	v7.3.1-0.20260909183557-78bfa91607c2	h1:nvX7IksPFOF/cBvkSg/Z+urBZkmhZrfUVmzdNFLjZ5Y=
+	dep	github.com/minio/pkg/v3	v3.7.0	h1:0aL3kyWUTwqKXMMq5SQG89UU6u4+Ov2kAdtRS9I8WSQ=
+	dep	github.com/minio/websocket	v1.6.0	h1:CPvnQvNvlVaQmvw5gtJNyYQhg4+xRmrPNhBbv8BdpAE=
+	dep	github.com/muesli/ansi	v0.0.0-20230316100256-276c6243b2f6	h1:ZK8zHtRHOkbHy6Mmr5D264iyp3TiX5OmNcI5cIARiQI=
+	dep	github.com/muesli/cancelreader	v0.2.2	h1:3I4Kt4BQjOR54NavqnDogx/MIoWBFa0StPA8ELUXHmA=
+	dep	github.com/muesli/termenv	v0.16.0	h1:S5AlUN9dENB57rsbnkPyfdGuWIlkmzJjbFf0Tf5FWUc=
+	dep	github.com/munnerz/goautoneg	v0.0.0-20191010083416-a7dc8b61c822	h1:C3w9PqII01/Oq1c1nUAm88MOHcQC9l5mIlSMApZMrHA=
+	dep	github.com/oapi-codegen/runtime	v1.1.2	h1:P2+CubHq8fO4Q6fV1tqDBZHCwpVpvPg7oKiYzQgXIyI=
+	dep	github.com/philhofer/fwd	v1.2.0	h1:e6DnBTl7vGY+Gz322/ASL4Gyp1FspeMvx1RNDoToZuM=
+	dep	github.com/pierrec/lz4/v4	v4.1.26	h1:GrpZw1gZttORinvzBdXPUXATeqlJjqUG/D87TKMnhjY=
+	dep	github.com/pmezard/go-difflib	v1.0.1-0.20181226105442-5d4384ee4fb2	h1:Jamvg5psRIccs7FGNTlIRMkT8wgtp5eCXdBlqhYGL6U=
+	dep	github.com/pmorjan/kmod	v1.1.1	h1:Vfw6bMaOg/sYSBCqJPT9TbqHHf5zK00GbaL5JQLO4r0=
+	dep	github.com/posener/complete	v1.2.3	h1:NP0eAhjcjImqslEwo/1hq7gpajME0fTLTezBKDqfXqo=
+	dep	github.com/prometheus/client_model	v0.6.2	h1:oBsgwpGs7iVziMvrGhE53c/GrLUsZdHnqNwqPLxwZyk=
+	dep	github.com/prometheus/common	v0.67.5	h1:pIgK94WWlQt1WLwAC5j2ynLaBRDiinoAb86HZHTUGI4=
+	dep	github.com/prometheus/procfs	v0.19.2	h1:zUMhqEW66Ex7OXIiDkll3tl9a1ZdilUOd/F6ZXw4Vws=
+	dep	github.com/prometheus/prom2json	v1.5.0	h1:WIcAOjLE1x476W3dUlmTL6E/e98CgVGuwwYusl6MPP8=
+	dep	github.com/prometheus/prometheus	v0.311.3	h1:3IrVxQv6v5i/ZCGi6OrYeBhtCwaPTn6Z3DYruXoYm3M=
+	dep	github.com/pterm/pterm	v0.12.83	h1:ie+YmGmA727VuhxBlyGr74Ks+7McV6kT99IB8EU80aA=
+	dep	github.com/rivo/uniseg	v0.4.7	h1:WUdvkW8uEhrYfLC4ZzdpI2ztxP1I582+49Oc5Mq64VQ=
+	dep	github.com/rjeczalik/notify	v0.9.3	h1:6rJAzHTGKXGj76sbRgDiDcYj/HniypXmSJo1SWakZeY=
+	dep	github.com/rs/xid	v1.6.0	h1:fV591PaemRlL6JfRxGDEPl69wICngIQ3shQtzfy2gxU=
+	dep	github.com/safchain/ethtool	v0.7.0	h1:rlJzfDetsVvT61uz8x1YIcFn12akMfuPulHtZjtb7Is=
+	dep	github.com/secure-io/sio-go	v0.3.1	h1:dNvY9awjabXTYGsTF1PiCySl9Ltofk9GA3VdWlo7rRc=
+	dep	github.com/shirou/gopsutil/v4	v4.26.4	h1:B4SXVbcwTyrocPHEmWBC4uCYr4Xcu3MK1TXqbprAOWY=
+	dep	github.com/spiffe/go-spiffe/v2	v2.7.0	h1:uXe1MflJoHw58wAUvxVlcM7WpKtijWG7I1UidcGh6g4=
+	dep	github.com/stretchr/objx	v0.5.3	h1:jmXUvGomnU1o3W/V5h2VEradbpJDwGrzugQQvL0POH4=
+	dep	github.com/stretchr/testify	v1.11.1	h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu7U=
+	dep	github.com/substrait-io/substrait	v0.87.0	h1:40rP4LejyK6SNQlWz7NX6kQELf8cmScWMBGruWhN4io=
+	dep	github.com/substrait-io/substrait-go/v8	v8.1.0	h1:58nSM6Qsctke4DIHU2y4aR8FN5YC7syo1mk4zFKAo4U=
+	dep	github.com/substrait-io/substrait-protobuf/go	v0.85.0	h1:zk6MtNWLtDSl8a7qCZRFH0+EIIXVrrd/hsgYK/SQTgM=
+	dep	github.com/tinylib/msgp	v1.6.4	h1:mOwYbyYDLPj35mkA2BjjYejgJk9BuHxDdvRnb6v2ZcQ=
+	dep	github.com/tklauser/go-sysconf	v0.3.16	h1:frioLaCQSsF5Cy1jgRBrzr6t502KIIwQ0MArYICU0nA=
+	dep	github.com/tklauser/numcpus	v0.11.0	h1:nSTwhKH5e1dMNsCdVBukSZrURJRoHbSEQjdEbY+9RXw=
+	dep	github.com/twmb/avro	v1.7.2	h1:cmrEBRSbELRqsg/dRkQvVWuOaR2EfGifHIt/2iJ9lfI=
+	dep	github.com/twmb/murmur3	v1.1.8	h1:8Yt9taO/WN3l08xErzjeschgZU2QSrwm1kclYq+0aRg=
+	dep	github.com/valyala/fastjson	v1.6.4	h1:uAUNq9Z6ymTgGhcm0UynUAB6tlbakBrz6CQFax3BXVQ=
+	dep	github.com/xo/terminfo	v0.0.0-20220910002029-abceb7e1c41e	h1:JVG44RsyaB9T2KIHavMF/ppJZNG9ZpyihvCd0w101no=
+	dep	github.com/zeebo/xxh3	v1.1.0	h1:s7DLGDK45Dyfg7++yxI0khrfwq9661w9EN78eP/UZVs=
+	dep	gitlab.com/go-extension/aes-ccm	v0.0.0-20230221065045-e58665ef23c7	h1:UNrDfkQqiEYzdMlNsVvBYOAJWZjdktqFE9tQh5BT2+4=
+	dep	gitlab.com/go-extension/ffdh	v0.0.0-20251208192952-367b797915cb	h1:ASbVB14sRJ47XaoalmSxNUyvLky065IOKiDNyrTL8DU=
+	dep	gitlab.com/go-extension/hash	v0.0.0-20250912170447-263d1d8375e4	h1:SMsGMMkGS9WBYrlbVsGyvky2InkWVhyPLRBwynzmxvI=
+	dep	gitlab.com/go-extension/hpke	v0.0.0-20250903154322-ae11394c5e06	h1:Oq3ZLQwNdKzo9Td2reMCa/U5j4r48eKOjhJ+H8+Z5g8=
+	dep	gitlab.com/go-extension/http	v0.0.0-20251006175957-3113a1e48242	h1:J1Us00Z+h0en5JhvCS6+Z6worWjqxcSYn9HGLNmzyPM=
+	dep	gitlab.com/go-extension/rand	v0.0.0-20240303103951-707937a049b5	h1:xQA0rfVPqW3G6dnb4qtgBdxr9XLu9vzDfdqKfLqGFXA=
+	dep	gitlab.com/go-extension/tls	v0.0.0-20251218095625-a161feb36b6b	h1:2fFFhXzK5MfHX/0vyqwqyZJwLXt0+OPIqskWsASUxzY=
+	dep	gitlab.com/go-extension/utils	v0.0.0-20251006173700-b62b19cda891	h1:b45Hl2gyHbV6GANcg/7BSZ0A0JUjq/gBEq+OeJlAuM0=
+	dep	go.opentelemetry.io/auto/sdk	v1.2.1	h1:jXsnJ4Lmnqd11kwkBV2LgLoFMZKizbCi5fNZ/ipaZ64=
+	dep	go.opentelemetry.io/contrib/detectors/gcp	v1.44.0	h1:NmLfL734pJhM0JKaYd2Y28+nY9dPRWYAAbxhRCrKXPw=
+	dep	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc	v0.67.0	h1:yI1/OhfEPy7J9eoa6Sj051C7n5dvpj0QX8g4sRchg04=
+	dep	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp	v0.67.0	h1:OyrsyzuttWTSur2qN/Lm0m2a8yqyIjUVBZcxFPuXq2o=
+	dep	go.opentelemetry.io/otel	v1.45.0	h1:pdrWmLHofpubmArBv1LgFSv1Z0Ie/ppdZzu+kUN5EeU=
+	dep	go.opentelemetry.io/otel/metric	v1.45.0	h1:7Eg1uH7CJ5cXv9is6tnBe1FI6rj1nwUdbFypRm3br/M=
+	dep	go.opentelemetry.io/otel/sdk	v1.45.0	h1:4VVSMgQ83dUgW2aoX5f6JgLvHwIvzcuLnF9lUdCSpCw=
+	dep	go.opentelemetry.io/otel/sdk/metric	v1.45.0	h1:oVFszMfyj1Am6s24Vtc7wBb8BKLcwepJjNEYILuiE3o=
+	dep	go.opentelemetry.io/otel/trace	v1.45.0	h1:l/mP6Uv7oNO7/TblbhpbgMidxhq1uO/rPsikOyVhxag=
+	dep	go.yaml.in/yaml/v2	v2.4.4	h1:tuyd0P+2Ont/d6e2rl3be67goVK4R6deVxCUX5vyPaQ=
+	dep	go.yaml.in/yaml/v3	v3.0.5	h1:N6y/pJk8buWs9NY5ERU2HSMfm+IuD/OtfdAnq6kESPw=
+	dep	golang.org/x/crypto	v0.55.0	h1:+KWHjbgOaAQ66dh/YlkZKHlz9ZUlq61AFirAR9ntP8M=
+	dep	golang.org/x/exp	v0.0.0-20260218203240-3dfff04db8fa	h1:Zt3DZoOFFYkKhDT3v7Lm9FDMEV06GpzjG2jrqW+QTE0=
+	dep	golang.org/x/net	v0.58.0	h1:ynWG7rqYi4ccpTEuPZ2QGWHktVEM9DMCj9yzDE0Q7To=
+	dep	golang.org/x/oauth2	v0.36.0	h1:peZ/1z27fi9hUOFCAZaHyrpWG5lwe0RJEEEeH0ThlIs=
+	dep	golang.org/x/sync	v0.22.0	h1:SZjpbeLmrCk4xhRSZFNZW5gFUeCeFgjekvI/+gfScek=
+	dep	golang.org/x/sys	v0.47.0	h1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=
+	dep	golang.org/x/term	v0.45.0	h1:NwWyBmoJCbfTHpxrWoZ9C6/VxOf7ic219I8xZZFdrf0=
+	dep	golang.org/x/text	v0.41.0	h1:vz/seA0lnX87Othu2f/0L24RcgrXD9/YFTSuGjj3rH8=
+	dep	golang.org/x/time	v0.15.0	h1:bbrp8t3bGUeFOx08pvsMYRTCVSMk89u4tKbNOZbp88U=
+	dep	google.golang.org/api	v0.278.0	h1:W7jiRvRi53VYFfZ/HoZjQBtJk7gOFbHD8ot1RzVZU6E=
+	dep	google.golang.org/genproto	v0.0.0-20260319201613-d00831a3d3e7	h1:XzmzkmB14QhVhgnawEVsOn6OFsnpyxNPRY9QV01dNB0=
+	dep	google.golang.org/genproto/googleapis/api	v0.0.0-20260526163538-3dc84a4a5aaa	h1:Kjn0N0tCrDgiAFW+lGO4JZ3ck44CehvJQMAwj9QF0G8=
+	dep	google.golang.org/genproto/googleapis/rpc	v0.0.0-20260526163538-3dc84a4a5aaa	h1:mZHHdPZl0dbGHCflZgAq/Q468DWVFcU2whhB2KAo8fk=
+	dep	google.golang.org/grpc	v1.83.2	h1:EManeRomTObA0BU7I8vXgg/78uE5MJ9M8B39EX2WscU=
+	dep	google.golang.org/protobuf	v1.36.11	h1:fV6ZwhNocDyBLK0dj+fg8ektcVegBBuEolpbTQyBNVE=
+	dep	gopkg.in/ini.v1	v1.67.3	h1:iM9Lhz5MRSGhHVGGwCuzG9KO8PoirCXj/m/qTmOJJQw=
+	dep	gopkg.in/yaml.v3	v3.0.1	h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	DefaultGODEBUG=cryptocustomrand=1,httpservecontentmaxranges=1,tlssecpmlkem=0,urlstrictcolons=0
+	build	CGO_ENABLED=1
+	build	CGO_CFLAGS=
+	build	CGO_CPPFLAGS=
+	build	CGO_CXXFLAGS=
+	build	CGO_LDFLAGS=
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
++ docker compose -p measureplain down -v -t 2
+time="2026-12-21T19:06:34Z" level=warning msg="Warning: No resource found to remove for project \"measureplain\"."
++ docker compose -p measureplain up -d --no-build
+ Network measureplain_default Creating 
+ Network measureplain_default Created 
+ Volume measureplain_plain Creating 
+ Volume measureplain_plain Created 
+ Container measureplain-stash-a-1 Creating 
+ Container measureplain-stash-a-1 Created 
+ Container measureplain-haproxy-1 Creating 
+ Container measureplain-haproxy-1 Created 
+ Container measureplain-stash-a-1 Starting 
+ Container measureplain-stash-a-1 Started 
+ Container measureplain-haproxy-1 Starting 
+ Container measureplain-haproxy-1 Started 
+stash,a,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,1,4,,1,3,1,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
++ aws s3 ls
++ aws s3 mb s3://bench-plain
+make_bucket: bench-plain
++ aws s3api put-object --bucket bench-plain --key data0 --body target/bench-payload
++ aws s3api put-object --bucket bench-plain --key data1 --body target/bench-payload
++ aws s3api put-object --bucket bench-plain --key data2 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data3 --body target/bench-payload
++ aws s3api put-object --bucket bench-plain --key data4 --body target/bench-payload
++ aws s3api put-object --bucket bench-plain --key data5 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data6 --body target/bench-payload
++ aws s3api put-object --bucket bench-plain --key data7 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data8 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data9 --body target/bench-payload
++ aws s3api put-object --bucket bench-plain --key data10 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data11 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data12 --body target/bench-payload
++ aws s3api put-object --bucket bench-plain --key data13 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data14 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data15 --body target/bench-payload
++ aws s3api put-object --bucket bench-plain --key data16 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data17 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data18 --body target/bench-payload
++ aws s3api put-object --bucket bench-plain --key data19 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data20 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data21 --body target/bench-payload
++ aws s3api put-object --bucket bench-plain --key data22 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data23 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data24 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data25 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data26 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data27 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data28 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data29 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data30 --body target/bench-payload
++ aws s3api put-object --bucket bench-plain --key data31 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data32 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data33 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data34 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data35 --body target/bench-payload
++ aws s3api put-object --bucket bench-plain --key data36 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data37 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data38 --body target/bench-payload
++ aws s3api put-object --bucket bench-plain --key data39 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data40 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data41 --body target/bench-payload
++ aws s3api put-object --bucket bench-plain --key data42 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data43 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data44 --body target/bench-payload
++ aws s3api put-object --bucket bench-plain --key data45 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data46 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data47 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data48 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data49 --body target/bench-payload
++ aws s3api put-object --bucket bench-plain --key data50 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data51 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data52 --body target/bench-payload
++ aws s3api put-object --bucket bench-plain --key data53 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data54 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data55 --body target/bench-payload
++ aws s3api put-object --bucket bench-plain --key data56 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data57 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data58 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data59 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data60 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data61 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ aws s3api put-object --bucket bench-plain --key data62 --body target/bench-payload
++ aws s3api put-object --bucket bench-plain --key data63 --body target/bench-payload
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
+{
+    "ETag": "\"0cd8a241216e7840c39bbda5f2445410\""
+}
++ docker compose -p measureplain ps -q
++ target/warp get --host 127.0.0.1:9000 --region us-east-1 --lookup path --bucket bench-plain --obj.size 4KiB --concurrent 32 --duration 30s --disable-multipart --no-color --noclear --benchdata results/raw/bench/plain-smallget-1 --list-existing --objects 64
+free at start 86961045504
+exit plain-smallget-1 0 elapsed 33.34333084700029
+
+Report: GET. Concurrency: 32. Ran: 27s
+ * Average: 31.29 MiB/s, 8009.40 obj/s
+ * Reqs: Avg: 8.7ms, 50%: 7.5ms, 90%: 17.3ms, 99%: 24.7ms, Fastest: 0.2ms, Slowest: 99.0ms, StdDev: 6.3ms
+ * TTFB: Avg: 9ms, Best: 0s, 25th: 4ms, Median: 7ms, 75th: 13ms, 90th: 17ms, 99th: 25ms, Worst: 99ms StdDev: 6ms
+
+Throughput, split into 27 x 1s:
+ * Fastest: 35.6MiB/s, 9116.13 obj/s
+ * 50% Median: 33.4MiB/s, 8538.76 obj/s
+ * Slowest: 18.6MiB/s, 4749.29 obj/s
+
+
+
++ docker compose -p measureplain ps -q
++ target/warp get --host 127.0.0.1:9000 --region us-east-1 --lookup path --bucket bench-plain --obj.size 4KiB --concurrent 32 --duration 30s --disable-multipart --no-color --noclear --benchdata results/raw/bench/plain-smallget-2 --list-existing --objects 64
+free at start 86766026752
+exit plain-smallget-2 0 elapsed 33.34379359400009
+
+Report: GET. Concurrency: 32. Ran: 27s
+ * Average: 32.37 MiB/s, 8287.18 obj/s
+ * Reqs: Avg: 4.4ms, 50%: 3.8ms, 90%: 8.9ms, 99%: 22.5ms, Fastest: 0.2ms, Slowest: 127.2ms, StdDev: 4.3ms
+ * TTFB: Avg: 4ms, Best: 0s, 25th: 1ms, Median: 4ms, 75th: 6ms, 90th: 9ms, 99th: 22ms, Worst: 127ms StdDev: 4ms
+
+Throughput, split into 27 x 1s:
+ * Fastest: 35.3MiB/s, 9039.23 obj/s
+ * 50% Median: 32.7MiB/s, 8376.28 obj/s
+ * Slowest: 28.2MiB/s, 7226.90 obj/s
+
+
+
++ docker compose -p measureplain ps -q
++ target/warp get --host 127.0.0.1:9000 --region us-east-1 --lookup path --bucket bench-plain --obj.size 4KiB --concurrent 32 --duration 30s --disable-multipart --no-color --noclear --benchdata results/raw/bench/plain-smallget-3 --list-existing --objects 64
+free at start 86556893184
+exit plain-smallget-3 0 elapsed 33.34995685800004
+
+Report: GET. Concurrency: 32. Ran: 27s
+ * Average: 31.99 MiB/s, 8189.56 obj/s
+ * Reqs: Avg: 4.1ms, 50%: 3.4ms, 90%: 8.2ms, 99%: 20.0ms, Fastest: 0.2ms, Slowest: 112.8ms, StdDev: 4.0ms
+ * TTFB: Avg: 4ms, Best: 0s, 25th: 1ms, Median: 3ms, 75th: 5ms, 90th: 8ms, 99th: 19ms, Worst: 113ms StdDev: 4ms
+
+Throughput, split into 27 x 1s:
+ * Fastest: 35.9MiB/s, 9198.90 obj/s
+ * 50% Median: 32.4MiB/s, 8294.81 obj/s
+ * Slowest: 23.8MiB/s, 6094.53 obj/s
+
+
+
++ docker compose -p measureplain down -v -t 2
+ Container measureplain-haproxy-1 Stopping 
+ Container measureplain-haproxy-1 Stopped 
+ Container measureplain-haproxy-1 Removing 
+ Container measureplain-haproxy-1 Removed 
+ Container measureplain-stash-a-1 Stopping 
+ Container measureplain-stash-a-1 Stopped 
+ Container measureplain-stash-a-1 Removing 
+ Container measureplain-stash-a-1 Removed 
+ Volume measureplain_plain Removing 
+ Network measureplain_default Removing 
+ Volume measureplain_plain Removed 
+ Network measureplain_default Removed 
