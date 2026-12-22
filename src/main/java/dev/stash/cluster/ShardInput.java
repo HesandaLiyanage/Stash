@@ -22,6 +22,7 @@ final class ShardInput extends InputStream {
     private long index;
     private int pos,limit;
     private boolean degraded;
+    private boolean parityOpened;
 
     ShardInput(Coordinator owner,String b,Coordinator.Selection selection,long start,long last,boolean scrub) throws IOException {
         this.owner = owner;
@@ -29,17 +30,18 @@ final class ShardInput extends InputStream {
         selected = selection;
         meta = selection.meta();
         this.scrub = scrub;
-        codec = new ErasureCodec(meta.dataShards(),meta.parityShards(),meta.blockSize());
-        pieces = codec.newShardBuffers();
-        block = new byte[codec.blockSize()];
-        index = start / block.length;
+        codec = ErasureCodec.forParams(meta.dataShards(),meta.parityShards(),meta.blockSize());
+        int bufBlock = (int)Math.min(codec.blockSize(),Math.max(1L,meta.size()));
+        pieces = codec.newShardBuffers(bufBlock);
+        block = new byte[bufBlock];
+        index = start / codec.blockSize();
         end = Math.min(last,meta.size()-1);
         try {
             for (int i : Coordinator.ALL) if (!selected.nodes().contains(i)) bad(i);
             if (start<=end) {
                 open(false);
                 load();
-                pos = (int)(start%block.length);
+                pos = (int)(start%codec.blockSize());
             }
         } catch (IOException | RuntimeException e) {
             close();
@@ -54,49 +56,135 @@ final class ShardInput extends InputStream {
     }
 
     private void open(boolean parity) {
+        if (parity) parityOpened = true;
         var nodes = selected.nodes().stream().filter(i -> !attempted.contains(i) &&
                 (scrub || parity || Coordinator.position(bucket,meta.key(),i)<4)).toList();
         attempted.addAll(nodes);
-        long stride = 4L + block.length/4;
+        long stride = 4L + codec.blockSize()/4;
         long offset = index*stride;
-        long length = (end/block.length+1)*stride-offset;
-        streams.putAll(owner.parallel(nodes,i -> new DataInputStream(owner.open(i,bucket,selected,offset,length))));
+        long length = (end/codec.blockSize()+1)*stride-offset;
+        streams.putAll(owner.parallel(nodes,i -> {
+            InputStream raw = owner.open(i,bucket,selected,offset,length);
+            return new DataInputStream(raw instanceof ByteArrayInputStream ? raw : new BufferedInputStream(raw,131072));
+        }));
+    }
+
+    private enum ReadStatus { OK, BAD_CRC, IO_ERROR }
+
+    private static ReadStatus readPiece(DataInputStream in, byte[] dst, int len, byte[] hdr, CRC32C crc) {
+        try {
+            in.readFully(hdr,0,4);
+            int expected = ((hdr[0]&0xFF)<<24) | ((hdr[1]&0xFF)<<16) | ((hdr[2]&0xFF)<<8) | (hdr[3]&0xFF);
+            in.readFully(dst,0,len);
+            crc.reset();
+            crc.update(dst,0,len);
+            return expected==(int)crc.getValue() ? ReadStatus.OK : ReadStatus.BAD_CRC;
+        } catch (IOException e) {
+            return ReadStatus.IO_ERROR;
+        }
     }
 
     private void load() throws IOException {
-        int n = (int)Math.min(block.length,meta.size()-index*block.length);
+        int blockSize = codec.blockSize();
+        int n = (int)Math.min(blockSize,meta.size()-index*blockSize);
         int len = codec.shardLength(n);
         var present = new boolean[6];
         int good=0;
         var crc = new CRC32C();
-        for (int piece=0;piece<6;piece++) {
-            if (piece==4 && good<4) open(true);
-            int node = meta.nodeOrder().charAt(piece)-'a';
-            if (!attempted.contains(node)) continue;
-            var in = streams.get(node);
-            if (in==null) { bad(node); continue; }
-            try {
-                int expected = in.readInt();
-                in.readFully(pieces[piece],0,len);
-                crc.reset();
-                crc.update(pieces[piece],0,len);
-                if (expected!=(int)crc.getValue()) {
+        byte[] hdr = new byte[4];
+        if (len >= 65536 && !scrub) {
+            int limitPiece = parityOpened ? 6 : 4;
+            @SuppressWarnings("unchecked")
+            java.util.concurrent.Future<ReadStatus>[] jobs = new java.util.concurrent.Future[6];
+            int[] jobNodes = new int[6];
+            DataInputStream[] jobStreams = new DataInputStream[6];
+            int firstSync = -1;
+            for (int piece=0;piece<limitPiece;piece++) {
+                int node = meta.nodeOrder().charAt(piece)-'a';
+                jobNodes[piece] = node;
+                if (!attempted.contains(node)) continue;
+                var in = streams.get(node);
+                if (in==null) { bad(node); continue; }
+                jobStreams[piece] = in;
+                if (firstSync < 0) {
+                    firstSync = piece;
+                } else {
+                    int p = piece;
+                    jobs[p] = owner.submit(() -> readPiece(in, pieces[p], len, new byte[4], new CRC32C()));
+                }
+            }
+            ReadStatus firstStatus = firstSync >= 0 ? readPiece(jobStreams[firstSync], pieces[firstSync], len, hdr, crc) : null;
+            for (int piece=0;piece<limitPiece;piece++) {
+                if (jobStreams[piece]==null) continue;
+                ReadStatus status;
+                if (piece == firstSync) {
+                    status = firstStatus;
+                } else {
+                    try {
+                        status = jobs[piece].get();
+                    } catch (Exception e) {
+                        status = ReadStatus.IO_ERROR;
+                    }
+                }
+                int node = jobNodes[piece];
+                if (status == ReadStatus.OK) {
+                    good++;
+                    present[piece] = true;
+                } else if (status == ReadStatus.BAD_CRC) {
                     owner.rot.increment();
                     bad(node);
-                    continue;
+                } else {
+                    streams.remove(node);
+                    try { jobStreams[piece].close(); } catch (IOException ignored) {}
+                    bad(node);
                 }
-                good++;
-                present[piece]=true;
-            } catch (IOException e) {
-                streams.remove(node);
-                in.close();
-                bad(node);
+            }
+            if (good < 4 && !parityOpened) {
+                open(true);
+                for (int piece=4;piece<6;piece++) {
+                    int node = meta.nodeOrder().charAt(piece)-'a';
+                    if (!attempted.contains(node)) continue;
+                    var in = streams.get(node);
+                    if (in==null) { bad(node); continue; }
+                    ReadStatus status = readPiece(in, pieces[piece], len, hdr, crc);
+                    if (status == ReadStatus.OK) {
+                        good++;
+                        present[piece] = true;
+                    } else if (status == ReadStatus.BAD_CRC) {
+                        owner.rot.increment();
+                        bad(node);
+                    } else {
+                        streams.remove(node);
+                        try { in.close(); } catch (IOException ignored) {}
+                        bad(node);
+                    }
+                }
+            }
+        } else {
+            for (int piece=0;piece<6;piece++) {
+                if (piece==4 && good<4) open(true);
+                int node = meta.nodeOrder().charAt(piece)-'a';
+                if (!attempted.contains(node)) continue;
+                var in = streams.get(node);
+                if (in==null) { bad(node); continue; }
+                ReadStatus status = readPiece(in, pieces[piece], len, hdr, crc);
+                if (status == ReadStatus.OK) {
+                    good++;
+                    present[piece]=true;
+                } else if (status == ReadStatus.BAD_CRC) {
+                    owner.rot.increment();
+                    bad(node);
+                } else {
+                    streams.remove(node);
+                    try { in.close(); } catch (IOException ignored) {}
+                    bad(node);
+                }
             }
         }
         if (good<4) throw owner.unavailable();
         codec.decode(pieces,present,n,block);
         pos = 0;
-        limit = (int)Math.min(n,end-index*block.length+1);
+        limit = (int)Math.min(n,end-index*blockSize+1);
         index++;
     }
 
@@ -108,7 +196,7 @@ final class ShardInput extends InputStream {
     @Override public int read(byte[] dst,int off,int len) throws IOException {
         if (len==0) return 0;
         if (pos==limit) {
-            if (index*block.length>end) return -1;
+            if (index*codec.blockSize()>end) return -1;
             load();
         }
         int n = Math.min(len,limit-pos);

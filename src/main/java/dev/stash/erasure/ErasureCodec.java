@@ -29,6 +29,14 @@ public final class ErasureCodec {
     /** 4 data + 2 parity shards, 1 MiB blocks: survives losing any 2 shards, uses 1.5x the object size on disk. */
     public static final ErasureCodec STANDARD = new ErasureCodec(4, 2, 1 << 20);
 
+    /** Returns the shared standard instance when parameters match, avoiding per-request matrix construction. */
+    public static ErasureCodec forParams(int dataShards, int parityShards, int blockSize) {
+        if (dataShards == STANDARD.dataShards && parityShards == STANDARD.parityShards && blockSize == STANDARD.blockSize) {
+            return STANDARD;
+        }
+        return new ErasureCodec(dataShards, parityShards, blockSize);
+    }
+
     private final int dataShards;
     private final int parityShards;
     private final int blockSize;
@@ -73,13 +81,18 @@ public final class ErasureCodec {
         return new byte[totalShards()][blockSize / dataShards];
     }
 
+    /** One buffer per shard sized for a block of {@code blockLength} bytes (avoids 1.5 MiB allocs for small objects). */
+    public byte[][] newShardBuffers(int blockLength) {
+        return new byte[totalShards()][shardLength(blockLength)];
+    }
+
     /**
      * Splits {@code block[0..length)} into the data shards (zero padding at the end) and computes the parity shards.
      * Only the first {@link #shardLength}{@code (length)} bytes of each shard are meaningful.
      */
     public void encode(byte[] block, int length, byte[][] shards) {
         int shardLength = shardLength(length);
-        checkShards(shards);
+        checkShards(shards, shardLength);
         if (block.length < length) throw new IllegalArgumentException("block holds " + block.length + " bytes, not " + length);
         for (int i = 0; i < dataShards; i++) {
             int start = i * shardLength;
@@ -98,19 +111,21 @@ public final class ErasureCodec {
      */
     public void decode(byte[][] shards, boolean[] present, int length, byte[] out) throws NotEnoughShardsException {
         int shardLength = shardLength(length);
-        checkShards(shards);
+        checkShards(shards, shardLength);
         if (present.length != totalShards()) {
             throw new IllegalArgumentException("present has " + present.length + " flags, not " + totalShards());
         }
         if (out.length < length) throw new IllegalArgumentException("out holds " + out.length + " bytes, not " + length);
 
-        List<Integer> available = new ArrayList<>();
+        int availableCount = 0;
         boolean dataMissing = false;
         for (int i = 0; i < present.length; i++) {
-            if (present[i]) available.add(i);
+            if (present[i]) availableCount++;
             else if (i < dataShards) dataMissing = true;
         }
-        if (available.size() < dataShards) {
+        if (availableCount < dataShards) {
+            List<Integer> available = new ArrayList<>(availableCount);
+            for (int i = 0; i < present.length; i++) if (present[i]) available.add(i);
             throw new NotEnoughShardsException("only " + available.size() + " of " + totalShards()
                     + " shards present (need " + dataShards + "): present " + available);
         }
@@ -119,7 +134,8 @@ public final class ErasureCodec {
         }
         for (int i = 0; i < dataShards; i++) {
             int start = i * shardLength;
-            System.arraycopy(shards[i], 0, out, start, Math.clamp(length - start, 0, shardLength));
+            int count = Math.clamp(length - start, 0, shardLength);
+            if (count > 0) System.arraycopy(shards[i], 0, out, start, count);
         }
     }
 
@@ -155,13 +171,13 @@ public final class ErasureCodec {
         }
     }
 
-    private void checkShards(byte[][] shards) {
+    private void checkShards(byte[][] shards, int requiredShardLength) {
         if (shards.length != totalShards()) {
             throw new IllegalArgumentException(shards.length + " shard buffers, not " + totalShards());
         }
         for (byte[] shard : shards) {
-            if (shard.length != blockSize / dataShards) {
-                throw new IllegalArgumentException("shard buffer of " + shard.length + " bytes, not " + blockSize / dataShards);
+            if (shard.length < requiredShardLength) {
+                throw new IllegalArgumentException("shard buffer of " + shard.length + " bytes, need at least " + requiredShardLength);
             }
         }
     }

@@ -8,6 +8,7 @@ import java.nio.charset.CharacterCodingException;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.util.Properties;
+import java.util.regex.Pattern;
 
 /**
  * The "label" of an object in one disk folder: everything about it except the bytes.
@@ -55,6 +56,8 @@ public record ObjectMeta(String key, long size, String etag, String contentType,
         p.store(out, null);
     }
 
+    private static final Pattern DATA_FILE = Pattern.compile("data-[0-9]{13}-[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}");
+
     /** @throws CorruptLabelException if a field is missing or unreadable */
     public static ObjectMeta readFrom(Reader in) throws IOException {
         Properties p = new Properties();
@@ -64,7 +67,8 @@ public record ObjectMeta(String key, long size, String etag, String contentType,
             for (var k : p.stringPropertyNames()) {
                 if (k.startsWith("header.x-amz-meta-")) headers.put(k.substring(7), p.getProperty(k));
             }
-            if (!p.getProperty("tombstone","false").matches("true|false"))
+            String tomb = p.getProperty("tombstone","false");
+            if (!"true".equals(tomb) && !"false".equals(tomb))
                 throw new CorruptLabelException("invalid tombstone");
             var meta = new ObjectMeta(
                     required(p, "key"),
@@ -77,12 +81,12 @@ public record ObjectMeta(String key, long size, String etag, String contentType,
                     Integer.parseInt(required(p, "dataShards")),
                     Integer.parseInt(required(p, "parityShards")),
                     Integer.parseInt(required(p, "blockSize")),
-                    Boolean.parseBoolean(p.getProperty("tombstone")), p.getProperty("nodeOrder",""),
+                    "true".equals(tomb), p.getProperty("nodeOrder",""),
                     p.getProperty("parts",""), java.util.Map.copyOf(headers));
             if (meta.size < 0 || meta.dataShards != 4 || meta.parityShards != 2
                     || meta.shardIndex < 0 || meta.shardIndex >= 6 || meta.blockSize < 4
                     || meta.blockSize > (16 << 20) || meta.blockSize % 4 != 0
-                    || !meta.dataFile.matches("data-[0-9]{13}-[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}")) {
+                    || !DATA_FILE.matcher(meta.dataFile).matches()) {
                 throw new CorruptLabelException("invalid size, shard settings or version");
             }
             return meta;

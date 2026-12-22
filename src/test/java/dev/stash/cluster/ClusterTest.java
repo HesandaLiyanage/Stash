@@ -207,6 +207,34 @@ class ClusterTest {
         writer.put("photos","cut","x",new ByteArrayInputStream(block));
     }
 
+    @Test void smallObjectBoundariesAndDegradedReads() throws Exception {
+        var writer = nodes[0].cluster();
+        var reader = nodes[1].cluster();
+        writer.createBucket("small");
+        for (int size : new int[] {0, 1, 4096, 16384, 16385}) {
+            byte[] data = new byte[size];
+            new Random(size + 7L).nextBytes(data);
+            String key = "obj-" + size;
+            writer.put("small", key, "application/octet-stream", new ByteArrayInputStream(data));
+            try (var body = reader.get("small", key).body()) {
+                assertArrayEquals(data, body.readAllBytes(), "healthy size " + size);
+            }
+        }
+        nodes[4].stop();
+        nodes[5].stop();
+        await(() -> reader.live() == 4);
+        for (int size : new int[] {0, 1, 4096, 16384, 16385}) {
+            byte[] expected = new byte[size];
+            new Random(size + 7L).nextBytes(expected);
+            try (var body = reader.get("small", "obj-" + size).body()) {
+                assertArrayEquals(expected, body.readAllBytes(), "degraded size " + size);
+            }
+        }
+        start(4);
+        start(5);
+        await(() -> reader.live() == 6);
+    }
+
     static void await(java.util.concurrent.Callable<Boolean> check) throws Exception {
         for(int i=0;i<150;i++) {
             if(check.call()) return;

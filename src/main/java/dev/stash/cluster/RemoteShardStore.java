@@ -45,15 +45,41 @@ final class RemoteShardStore implements ShardStore {
     @Override public InputStream call(Call q,InputStream body) throws IOException {
         if (!live) throw new IOException("peer down");
         boolean upload = q.op().equals("prepare") || q.op().equals("commit");
+        boolean streamingRead = q.op().equals("read");
+        byte[] bufferedBody = upload && body instanceof ByteArrayInputStream ? body.readAllBytes() : null;
         Thread sender = Thread.currentThread();
+        if (!streamingRead) {
+            HttpResponse<byte[]> response;
+            try (var source = upload && bufferedBody == null ? new ProgressStream(body,Duration.ofSeconds(15),sender::interrupt) : null) {
+                var req = HttpRequest.newBuilder(URI.create(url+"/internal/shard"))
+                        .header("X-Stash-Target",target)
+                        .header("X-Stash-Secret",token).header("X-Stash-Call",q.encode())
+                        .timeout(upload && bufferedBody == null ? Duration.ofMinutes(5) : Duration.ofSeconds(4))
+                        .POST(bufferedBody != null ? HttpRequest.BodyPublishers.ofByteArray(bufferedBody)
+                                : upload ? HttpRequest.BodyPublishers.ofInputStream(() -> source)
+                                : HttpRequest.BodyPublishers.noBody())
+                        .build();
+                response = client.send(req,HttpResponse.BodyHandlers.ofByteArray());
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new InterruptedIOException();
+            } catch (IOException e) {
+                mark(false);
+                throw e;
+            }
+            if (response.statusCode()!=200) {
+                if (response.statusCode()==421) mark(false);
+                throw new IOException("peer error "+response.statusCode());
+            }
+            return new ByteArrayInputStream(response.body());
+        }
         HttpResponse<InputStream> response;
-        try (var source = upload ? new ProgressStream(body,Duration.ofSeconds(15),sender::interrupt) : null) {
+        try {
             var req = HttpRequest.newBuilder(URI.create(url+"/internal/shard"))
                     .header("X-Stash-Target",target)
                     .header("X-Stash-Secret",token).header("X-Stash-Call",q.encode())
-                    .timeout(upload ? Duration.ofMinutes(5) : Duration.ofSeconds(4))
-                    .POST(upload ? HttpRequest.BodyPublishers.ofInputStream(() -> source)
-                            : HttpRequest.BodyPublishers.noBody())
+                    .timeout(Duration.ofSeconds(4))
+                    .POST(HttpRequest.BodyPublishers.noBody())
                     .build();
             response = client.send(req,HttpResponse.BodyHandlers.ofInputStream());
         } catch (InterruptedException e) {

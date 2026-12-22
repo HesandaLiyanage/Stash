@@ -92,7 +92,13 @@ public final class Coordinator implements Store, AutoCloseable {
         }
         try (var in = local.call(Call.parse(request.getHeaders().get("X-Stash-Call")),Content.Source.asInputStream(request))) {
             var out = Content.Sink.asOutputStream(response);
-            in.transferTo(out);
+            if (in instanceof ByteArrayInputStream) {
+                out.write(in.readAllBytes());
+            } else {
+                byte[] buf = new byte[131072];
+                int n;
+                while ((n = in.read(buf)) >= 0) out.write(buf,0,n);
+            }
             out.close();
             cb.succeeded();
         } catch (Exception e) {
@@ -118,6 +124,8 @@ public final class Coordinator implements Store, AutoCloseable {
     }
 
     interface Task<T> { T run(int node) throws Exception; }
+
+    <T> Future<T> submit(Callable<T> task) { return pool.submit(task); }
 
     <T> Map<Integer,T> parallel(Collection<Integer> nodes,Task<T> task) {
         Map<Integer,Future<T>> jobs = new LinkedHashMap<>();
@@ -287,16 +295,56 @@ public final class Coordinator implements Store, AutoCloseable {
         }
     }
 
+    private static final int SMALL_PUT_LIMIT = 16384;
+
     private ObjectMeta stream(String b,String k,InputStream source,Collection<Integer> targets,int required,
                               java.util.function.BiFunction<Long,String,ObjectMeta> label) throws IOException {
         String id = UUID.randomUUID().toString();
         var uploads = new HashMap<Integer,Upload>();
         Set<Integer> committed = Set.of();
         try {
-            for (int i : targets) uploads.put(i,new Upload(i,new Call("prepare",b,k,id,0,0)));
             var md = MessageDigest.getInstance("MD5");
+            byte[] probe = new byte[SMALL_PUT_LIMIT + 1];
+            int probeLen = source.readNBytes(probe, 0, probe.length);
+            if (probeLen <= SMALL_PUT_LIMIT) {
+                md.update(probe, 0, probeLen);
+                byte[][] payloads = new byte[6][];
+                if (probeLen == 0) {
+                    Arrays.fill(payloads, new byte[0]);
+                } else {
+                    int shardLen = ErasureCodec.STANDARD.shardLength(probeLen);
+                    byte[][] shards = ErasureCodec.STANDARD.newShardBuffers(probeLen);
+                    ErasureCodec.STANDARD.encode(probe, probeLen, shards);
+                    CRC32C crc = new CRC32C();
+                    for (int s = 0; s < 6; s++) {
+                        crc.reset();
+                        crc.update(shards[s], 0, shardLen);
+                        int sum = (int) crc.getValue();
+                        byte[] piece = new byte[4 + shardLen];
+                        piece[0] = (byte) (sum >>> 24);
+                        piece[1] = (byte) (sum >>> 16);
+                        piece[2] = (byte) (sum >>> 8);
+                        piece[3] = (byte) sum;
+                        System.arraycopy(shards[s], 0, piece, 4, shardLen);
+                        payloads[s] = piece;
+                    }
+                }
+                var prepared = parallel(targets, i -> {
+                    try (var result = peers[i].call(new Call("prepare",b,k,id,0,0),
+                            new ByteArrayInputStream(payloads[position(b,k,i)]))) {
+                        return Arrays.equals(result.readAllBytes(), new byte[]{'o','k'}) ? true : null;
+                    }
+                });
+                if (prepared.size() < required) throw unavailable();
+                var m = label.apply((long) probeLen, HexFormat.of().formatHex(md.digest()));
+                committed = publish(b, m, id, prepared.keySet());
+                if (committed.size() < required) throw unavailable();
+                return m;
+            }
+            InputStream full = new SequenceInputStream(new ByteArrayInputStream(probe, 0, probeLen), source);
+            for (int i : targets) uploads.put(i,new Upload(i,new Call("prepare",b,k,id,0,0)));
             CRC32C crc = new CRC32C();
-            long size = ErasureCodec.STANDARD.encodeStream(new DigestInputStream(source,md),(block,shards,len) -> {
+            long size = ErasureCodec.STANDARD.encodeStream(new DigestInputStream(full,md),(block,shards,len) -> {
                 var iter = uploads.entrySet().iterator();
                 while (iter.hasNext()) {
                     var e = iter.next();
@@ -394,11 +442,17 @@ public final class Coordinator implements Store, AutoCloseable {
     }
 
     private void scanLoop() {
+        long lastScrubNanos = 0;
         while (!Thread.currentThread().isInterrupted()) {
             try {
                 Thread.sleep(3000);
                 int leader = ALL.stream().filter(i -> peers[i].up()).findFirst().orElse(self);
-                byte[] buffer = new byte[262144];
+                long scrubDelay = Long.getLong("stash.scrubDelayMillis",2);
+                long scrubIntervalNanos = TimeUnit.MILLISECONDS.toNanos(
+                        Long.getLong("stash.scrubIntervalMillis", scrubDelay == 0 ? 0L : 30_000L));
+                long now = System.nanoTime();
+                boolean doScrub = lastScrubNanos == 0 || (now - lastScrubNanos) >= scrubIntervalNanos;
+                byte[] buffer = doScrub ? new byte[262144] : null;
                 for (var bucket : listBuckets()) {
                     var b = bucket.name();
                     if (!local.disk.hasBucket(b)) local.disk.createBucket(b);
@@ -416,9 +470,10 @@ public final class Coordinator implements Store, AutoCloseable {
                             for (int i : ALL) if (!entry.getValue().contains(i)) enqueue(b,entry.getKey(),i);
                         }
                     }
+                    if (!doScrub) continue;
                     for (var m : local.disk.listObjects(b,"")) {
                         if (m.tombstone()) continue;
-                        Thread.sleep(Long.getLong("stash.scrubDelayMillis",2));
+                        if (scrubDelay > 0) Thread.sleep(scrubDelay);
                         try {
                             var data = local.disk.open(b,m.key());
                             if (data==null) continue;
@@ -444,6 +499,7 @@ public final class Coordinator implements Store, AutoCloseable {
                         }
                     }
                 }
+                if (doScrub) lastScrubNanos = System.nanoTime();
             } catch (InterruptedException stop) {
                 return;
             } catch (Exception e) {

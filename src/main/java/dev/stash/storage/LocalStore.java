@@ -77,6 +77,10 @@ public final class LocalStore {
     public record OpenData(ObjectMeta meta, FileChannel channel) {
     }
 
+    /** A label plus optional inlined shard bytes for small objects read in a single pass. */
+    public record SmallData(ObjectMeta meta, byte[] bytes) {
+    }
+
     /** A data file being written by {@link #begin}; finish it with {@link #seal} then {@link #commit}, or {@link #abort}. */
     public static final class PendingWrite {
         private final Path dir;
@@ -206,6 +210,14 @@ public final class LocalStore {
         LOG.debug("   wrote   {}  ({} bytes)", show(write.data), Files.size(write.data));
     }
 
+    /** Syncs a staged prepare-* shard file; install() renames it and syncs the object directory once with meta. */
+    public void sealPrepared(PendingWrite write) throws IOException {
+        try (FileOutputStream file = write.file) {
+            file.getFD().sync();
+        }
+        write.sealed = true;
+    }
+
     /**
      * Step 3: switches the label to the sealed data file. The rename is the commit point:
      * <ul>
@@ -260,7 +272,6 @@ public final class LocalStore {
                 var target = dir.resolve(next.dataFile());
                 if (Files.exists(source)) {
                     Files.move(source, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-                    fsyncDir(dir);
                 }
                 if (!Files.isRegularFile(target)) throw new IOException("missing prepared shard");
             }
@@ -338,6 +349,22 @@ public final class LocalStore {
                 return new OpenData(meta, FileChannel.open(dir.resolve(meta.dataFile()), StandardOpenOption.READ));
             } catch (NoSuchFileException e) {
                 // overwritten or deleted between reading the label and opening the data: read the label again
+            }
+        }
+        throw new IOException("Object kept changing while being opened: " + key);
+    }
+
+    /** Reads the label once and, for small live objects, its shard bytes in the same pass. */
+    public SmallData readSmall(String bucket, String key, int maxSize) throws IOException {
+        Path dir = objectDir(bucket, key);
+        for (int attempt = 0; attempt < 3; attempt++) {
+            ObjectMeta meta = readMeta(dir);
+            if (meta == null) return null;
+            if (meta.tombstone() || meta.size() > maxSize) return new SmallData(meta, null);
+            try {
+                return new SmallData(meta, Files.readAllBytes(dir.resolve(meta.dataFile())));
+            } catch (NoSuchFileException e) {
+                // overwritten or deleted between reading the label and reading the shard: retry
             }
         }
         throw new IOException("Object kept changing while being opened: " + key);
@@ -612,12 +639,16 @@ public final class LocalStore {
      */
     private static FileOutputStream openNew(Path dir, Path data) throws IOException {
         for (int attempt = 0; ; attempt++) {
+            boolean created = false;
             try {
                 Files.createDirectory(dir);
+                created = true;
             } catch (FileAlreadyExistsException existing) {
                 if (!Files.isDirectory(dir)) throw existing;
             }
-            fsyncDir(dir.getParent());
+            if (created || !Files.exists(dir.resolve(META))) {
+                fsyncDir(dir.getParent());
+            }
             try {
                 return new FileOutputStream(Files.createFile(data).toFile());
             } catch (NoSuchFileException e) {

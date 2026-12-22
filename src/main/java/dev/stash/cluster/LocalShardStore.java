@@ -59,17 +59,16 @@ final class LocalShardStore implements ShardStore {
                 for (var m : disk.listObjects(b,k)) labels.append(pack(m)).append("\n");
                 return reply(labels.toString());
             }
-            case "label", "peek" -> {
+            case "label" -> {
                 var m = disk.label(b,k);
-                if (m == null) return reply("");
-                if (q.op().equals("peek") && m.size() <= 16384 && !m.tombstone()) {
-                    var data = disk.open(b,k);
-                    if (data != null) try (var in = Channels.newInputStream(data.channel())) {
-                        if (m.equals(data.meta()))
-                            return reply(pack(m)+"."+Base64.getEncoder().encodeToString(in.readNBytes(16400)));
-                    }
-                }
-                return reply(pack(m));
+                return m == null ? reply("") : reply(pack(m));
+            }
+            case "peek" -> {
+                var small = disk.readSmall(b,k,16384);
+                if (small == null) return reply("");
+                if (small.bytes() != null)
+                    return reply(pack(small.meta())+"."+Base64.getEncoder().encodeToString(small.bytes()));
+                return reply(pack(small.meta()));
             }
             case "read" -> {
                 var data = disk.open(b,k);
@@ -113,8 +112,14 @@ final class LocalShardStore implements ShardStore {
                         return reply("ok");
                     }
                     try {
-                        body.transferTo(write.out());
-                        disk.seal(write);
+                        if (body instanceof ByteArrayInputStream) {
+                            write.out().write(body.readAllBytes());
+                        } else {
+                            byte[] buf = new byte[131072];
+                            int n;
+                            while ((n = body.read(buf)) >= 0) write.out().write(buf,0,n);
+                        }
+                        disk.sealPrepared(write);
                     } catch (IOException | RuntimeException e) {
                         disk.abort(write,e);
                         throw e;

@@ -87,7 +87,7 @@ public final class ObjectActions {
      * write failures arrive as ClientGoneException from ClientStreams.
      */
     private static void copyExactly(InputStream in, OutputStream out, long size) throws IOException {
-        byte[] buffer = new byte[64 * 1024];
+        byte[] buffer = new byte[(int) Math.min(256 * 1024, Math.max(1L, size))];
         long left = size;
         while (left > 0) {
             int n = in.read(buffer, 0, (int) Math.min(buffer.length, left));
