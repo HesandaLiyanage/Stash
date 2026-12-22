@@ -1,0 +1,12 @@
+
+Report: PUT. Concurrency: 16. Ran: 1m59s
+ * Average: 174.08 MiB/s, 2.72 obj/s
+ * Reqs: Avg: 5872.8ms, 50%: 5915.8ms, 90%: 6679.0ms, 99%: 7010.6ms, Fastest: 3469.3ms, Slowest: 10552.6ms, StdDev: 624.2ms
+ * TTFB: Avg: 4.966s, Best: 1.937s, 25th: 4.685s, Median: 4.986s, 75th: 5.39s, 90th: 5.848s, 99th: 6.178s, Worst: 9.5s StdDev: 628ms
+
+Throughput, split into 119 x 1s:
+ * Fastest: 194.2MiB/s, 3.03 obj/s
+ * 50% Median: 174.3MiB/s, 2.72 obj/s
+ * Slowest: 148.9MiB/s, 2.33 obj/s
+
+

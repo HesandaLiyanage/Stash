@@ -1,0 +1,2078 @@
++ mvn -B -ntp compile
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------------< dev.stash:stash >---------------------------
+[INFO] Building stash 0.1.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] Artifact org.apache.maven.plugins:maven-resources-plugin:pom:3.4.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.plugins:maven-resources-plugin:pom:3.4.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.plugins:maven-plugins:pom:45 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.plugins:maven-plugins:pom:45 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven:maven-parent:pom:45 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven:maven-parent:pom:45 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache:apache:pom:35 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache:apache:pom:35 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit:junit-bom:pom:5.13.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit:junit-bom:pom:5.13.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.plugins:maven-resources-plugin:jar:3.4.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.plugins:maven-resources-plugin:jar:3.4.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.plugins:maven-compiler-plugin:pom:3.16.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.plugins:maven-compiler-plugin:pom:3.16.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.plugins:maven-plugins:pom:49 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.plugins:maven-plugins:pom:49 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven:maven-parent:pom:49 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven:maven-parent:pom:49 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache:apache:pom:39 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache:apache:pom:39 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit:junit-bom:pom:5.14.4 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit:junit-bom:pom:5.14.4 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.plugins:maven-compiler-plugin:jar:3.16.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.plugins:maven-compiler-plugin:jar:3.16.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.eclipse.jetty:jetty-server:pom:12.1.15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.eclipse.jetty:jetty-server:pom:12.1.15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.eclipse.jetty:jetty-core:pom:12.1.15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.eclipse.jetty:jetty-core:pom:12.1.15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.eclipse.jetty:jetty-project:pom:12.1.15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.eclipse.jetty:jetty-project:pom:12.1.15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact com.fasterxml.jackson:jackson-bom:pom:2.22.4 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact com.fasterxml.jackson:jackson-bom:pom:2.22.4 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact com.fasterxml.jackson:jackson-parent:pom:2.22 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact com.fasterxml.jackson:jackson-parent:pom:2.22 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact com.fasterxml:oss-parent:pom:79 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact com.fasterxml:oss-parent:pom:79 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact io.grpc:grpc-bom:pom:1.85.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact io.grpc:grpc-bom:pom:1.85.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact io.netty:netty-bom:pom:4.2.19.Final is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact io.netty:netty-bom:pom:4.2.19.Final is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.sonatype.oss:oss-parent:pom:7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.sonatype.oss:oss-parent:pom:7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.hibernate.search:hibernate-search-bom:pom:8.4.0.Final is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.hibernate.search:hibernate-search-bom:pom:8.4.0.Final is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.infinispan:infinispan-bom:pom:16.3.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.infinispan:infinispan-bom:pom:16.3.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit:junit-bom:pom:6.1.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit:junit-bom:pom:6.1.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.ow2.asm:asm-bom:pom:9.11.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.ow2.asm:asm-bom:pom:9.11.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.ow2:ow2:pom:1.5.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.ow2:ow2:pom:1.5.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.testcontainers:testcontainers-bom:pom:2.0.5 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.testcontainers:testcontainers-bom:pom:2.0.5 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.eclipse.jetty:jetty-http:pom:12.1.15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.eclipse.jetty:jetty-http:pom:12.1.15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.eclipse.jetty:jetty-io:pom:12.1.15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.eclipse.jetty:jetty-io:pom:12.1.15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.eclipse.jetty:jetty-util:pom:12.1.15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.eclipse.jetty:jetty-util:pom:12.1.15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.slf4j:slf4j-api:pom:2.0.17 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.slf4j:slf4j-api:pom:2.0.17 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.slf4j:slf4j-parent:pom:2.0.17 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.slf4j:slf4j-parent:pom:2.0.17 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.slf4j:slf4j-bom:pom:2.0.17 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.slf4j:slf4j-bom:pom:2.0.17 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:pom:2.23.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:pom:2.23.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact com.fasterxml.jackson.dataformat:jackson-dataformats-text:pom:2.23.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact com.fasterxml.jackson.dataformat:jackson-dataformats-text:pom:2.23.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact com.fasterxml.jackson:jackson-base:pom:2.23.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact com.fasterxml.jackson:jackson-base:pom:2.23.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact com.fasterxml.jackson:jackson-bom:pom:2.23.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact com.fasterxml.jackson:jackson-bom:pom:2.23.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact com.fasterxml.jackson:jackson-parent:pom:2.23 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact com.fasterxml.jackson:jackson-parent:pom:2.23 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact com.fasterxml:oss-parent:pom:81 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact com.fasterxml:oss-parent:pom:81 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact org.junit:junit-bom:pom:5.14.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact org.junit:junit-bom:pom:5.14.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact com.fasterxml.jackson.core:jackson-databind:pom:2.23.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact com.fasterxml.jackson.core:jackson-databind:pom:2.23.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact com.fasterxml.jackson.core:jackson-annotations:pom:2.23 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact com.fasterxml.jackson.core:jackson-annotations:pom:2.23 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact com.fasterxml.jackson.core:jackson-core:pom:2.23.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact com.fasterxml.jackson.core:jackson-core:pom:2.23.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact org.yaml:snakeyaml:pom:2.5 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact org.yaml:snakeyaml:pom:2.5 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact org.slf4j:slf4j-simple:pom:2.0.20 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.slf4j:slf4j-simple:pom:2.0.20 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.slf4j:slf4j-parent:pom:2.0.20 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.slf4j:slf4j-parent:pom:2.0.20 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.slf4j:slf4j-bom:pom:2.0.20 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.slf4j:slf4j-bom:pom:2.0.20 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.slf4j:slf4j-api:pom:2.0.20 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.slf4j:slf4j-api:pom:2.0.20 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit.jupiter:junit-jupiter:pom:6.1.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit.jupiter:junit-jupiter:pom:6.1.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit.jupiter:junit-jupiter-api:pom:6.1.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit.jupiter:junit-jupiter-api:pom:6.1.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.opentest4j:opentest4j:pom:1.3.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.opentest4j:opentest4j:pom:1.3.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit.platform:junit-platform-commons:pom:6.1.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit.platform:junit-platform-commons:pom:6.1.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apiguardian:apiguardian-api:pom:1.1.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apiguardian:apiguardian-api:pom:1.1.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.jspecify:jspecify:pom:1.0.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.jspecify:jspecify:pom:1.0.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit.jupiter:junit-jupiter-params:pom:6.1.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit.jupiter:junit-jupiter-params:pom:6.1.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit.jupiter:junit-jupiter-engine:pom:6.1.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit.jupiter:junit-jupiter-engine:pom:6.1.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit.platform:junit-platform-engine:pom:6.1.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit.platform:junit-platform-engine:pom:6.1.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.eclipse.jetty:jetty-server:jar:12.1.15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.eclipse.jetty:jetty-http:jar:12.1.15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.eclipse.jetty:jetty-util:jar:12.1.15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.eclipse.jetty:jetty-io:jar:12.1.15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.slf4j:slf4j-api:jar:2.0.17 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:jar:2.23.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact com.fasterxml.jackson.core:jackson-databind:jar:2.23.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact com.fasterxml.jackson.core:jackson-annotations:jar:2.23 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact org.yaml:snakeyaml:jar:2.5 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact com.fasterxml.jackson.core:jackson-core:jar:2.23.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact org.eclipse.jetty:jetty-server:jar:12.1.15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.eclipse.jetty:jetty-http:jar:12.1.15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.eclipse.jetty:jetty-util:jar:12.1.15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.eclipse.jetty:jetty-io:jar:12.1.15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.slf4j:slf4j-api:jar:2.0.17 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:jar:2.23.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact com.fasterxml.jackson.core:jackson-databind:jar:2.23.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact com.fasterxml.jackson.core:jackson-annotations:jar:2.23 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact org.yaml:snakeyaml:jar:2.5 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] Artifact com.fasterxml.jackson.core:jackson-core:jar:2.23.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), central-snapshots (https://central.sonatype.com/repository/maven-snapshots, default, snapshots)]
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ stash ---
+[INFO] Artifact org.apache.maven.shared:maven-filtering:pom:3.4.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.shared:maven-filtering:pom:3.4.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.shared:maven-shared-components:pom:43 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.shared:maven-shared-components:pom:43 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven:maven-parent:pom:43 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven:maven-parent:pom:43 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache:apache:pom:33 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.apache:apache:pom:33 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.junit:junit-bom:pom:5.10.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.junit:junit-bom:pom:5.10.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact javax.inject:javax.inject:pom:1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact javax.inject:javax.inject:pom:1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.slf4j:slf4j-api:pom:1.7.36 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.slf4j:slf4j-api:pom:1.7.36 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.slf4j:slf4j-parent:pom:1.7.36 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.slf4j:slf4j-parent:pom:1.7.36 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.sonatype.plexus:plexus-build-api:pom:0.0.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.sonatype.plexus:plexus-build-api:pom:0.0.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.sonatype.spice:spice-parent:pom:15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.sonatype.spice:spice-parent:pom:15 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.sonatype.forge:forge-parent:pom:5 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.sonatype.forge:forge-parent:pom:5 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.codehaus.plexus:plexus-utils:pom:4.0.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.codehaus.plexus:plexus-utils:pom:4.0.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.codehaus.plexus:plexus-xml:pom:3.0.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.codehaus.plexus:plexus-xml:pom:3.0.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.codehaus.plexus:plexus:pom:18 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.codehaus.plexus:plexus:pom:18 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.junit:junit-bom:pom:5.10.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.junit:junit-bom:pom:5.10.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.codehaus.plexus:plexus-interpolation:pom:1.27 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.codehaus.plexus:plexus-interpolation:pom:1.27 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.codehaus.plexus:plexus:pom:16 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.codehaus.plexus:plexus:pom:16 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.junit:junit-bom:pom:5.10.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.junit:junit-bom:pom:5.10.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact commons-io:commons-io:pom:2.16.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact commons-io:commons-io:pom:2.16.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.apache.commons:commons-parent:pom:69 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.apache.commons:commons-parent:pom:69 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.apache:apache:pom:31 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.apache:apache:pom:31 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.apache.commons:commons-lang3:pom:3.16.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.apache.commons:commons-lang3:pom:3.16.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.apache.commons:commons-parent:pom:72 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.apache.commons:commons-parent:pom:72 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.junit:junit-bom:pom:5.11.0-M2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.junit:junit-bom:pom:5.11.0-M2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.apache.commons:commons-lang3:pom:3.20.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.commons:commons-lang3:pom:3.20.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.commons:commons-parent:pom:92 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.commons:commons-parent:pom:92 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit:junit-bom:pom:5.13.4 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit:junit-bom:pom:5.13.4 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.shared:maven-filtering:jar:3.4.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.slf4j:slf4j-api:jar:1.7.36 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.sonatype.plexus:plexus-build-api:jar:0.0.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.codehaus.plexus:plexus-utils:jar:4.0.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.codehaus.plexus:plexus-xml:jar:3.0.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.codehaus.plexus:plexus-interpolation:jar:1.27 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact commons-io:commons-io:jar:2.16.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.apache.commons:commons-lang3:jar:3.20.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact javax.inject:javax.inject:jar:1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.shared:maven-filtering:jar:3.4.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.slf4j:slf4j-api:jar:1.7.36 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.sonatype.plexus:plexus-build-api:jar:0.0.7 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.codehaus.plexus:plexus-utils:jar:4.0.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.codehaus.plexus:plexus-xml:jar:3.0.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.codehaus.plexus:plexus-interpolation:jar:1.27 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact commons-io:commons-io:jar:2.16.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.apache.commons:commons-lang3:jar:3.20.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact javax.inject:javax.inject:jar:1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ stash ---
+[INFO] Artifact org.ow2.asm:asm:pom:9.10.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.ow2.asm:asm:pom:9.10.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.shared:maven-shared-utils:pom:3.4.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.shared:maven-shared-utils:pom:3.4.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.shared:maven-shared-components:pom:39 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.shared:maven-shared-components:pom:39 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven:maven-parent:pom:39 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven:maven-parent:pom:39 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache:apache:pom:29 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.apache:apache:pom:29 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact commons-io:commons-io:pom:2.11.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact commons-io:commons-io:pom:2.11.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.apache.commons:commons-parent:pom:52 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.apache.commons:commons-parent:pom:52 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.apache:apache:pom:23 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.apache:apache:pom:23 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.junit:junit-bom:pom:5.7.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact org.junit:junit-bom:pom:5.7.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), apache.snapshots (https://repository.apache.org/snapshots, default, snapshots)]
+[INFO] Artifact commons-io:commons-io:pom:2.22.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact commons-io:commons-io:pom:2.22.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.commons:commons-parent:pom:98 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.commons:commons-parent:pom:98 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache:apache:pom:37 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache:apache:pom:37 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit:junit-bom:pom:5.14.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit:junit-bom:pom:5.14.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.shared:maven-shared-incremental:pom:1.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.shared:maven-shared-incremental:pom:1.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.shared:maven-shared-components:pom:19 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.shared:maven-shared-components:pom:19 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven:maven-parent:pom:23 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), maven-default-http-blocker (http://0.0.0.0/, default, snapshots, blocked)]
+[INFO] Artifact org.apache.maven:maven-parent:pom:23 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), maven-default-http-blocker (http://0.0.0.0/, default, snapshots, blocked)]
+[INFO] Artifact org.apache:apache:pom:13 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), maven-default-http-blocker (http://0.0.0.0/, default, snapshots, blocked)]
+[INFO] Artifact org.apache:apache:pom:13 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases), maven-default-http-blocker (http://0.0.0.0/, default, snapshots, blocked)]
+[INFO] Artifact org.codehaus.plexus:plexus-java:pom:1.6.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-java:pom:1.6.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-languages:pom:1.6.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-languages:pom:1.6.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus:pom:27 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus:pom:27 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact com.github.javaparser:javaparser-core:pom:3.28.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact com.github.javaparser:javaparser-core:pom:3.28.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact com.github.javaparser:javaparser-parent:pom:3.28.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact com.github.javaparser:javaparser-parent:pom:3.28.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-compiler-api:pom:2.17.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-compiler-api:pom:2.17.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-compiler:pom:2.17.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-compiler:pom:2.17.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-utils:pom:4.0.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-utils:pom:4.0.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus:pom:25 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus:pom:25 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit:junit-bom:pom:5.14.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.junit:junit-bom:pom:5.14.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-compiler-manager:pom:2.17.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-compiler-manager:pom:2.17.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-compiler-javac:pom:2.17.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-compiler-javac:pom:2.17.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-compilers:pom:2.17.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-compilers:pom:2.17.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.ow2.asm:asm:jar:9.10.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.shared:maven-shared-utils:jar:3.4.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact commons-io:commons-io:jar:2.22.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.shared:maven-shared-incremental:jar:1.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-java:jar:1.6.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact com.github.javaparser:javaparser-core:jar:3.28.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-compiler-api:jar:2.17.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-compiler-manager:jar:2.17.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-compiler-javac:jar:2.17.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-utils:jar:4.0.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.ow2.asm:asm:jar:9.10.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.shared:maven-shared-utils:jar:3.4.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact commons-io:commons-io:jar:2.22.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.apache.maven.shared:maven-shared-incremental:jar:1.1 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-java:jar:1.6.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact com.github.javaparser:javaparser-core:jar:3.28.2 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-compiler-api:jar:2.17.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-compiler-manager:jar:2.17.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-compiler-javac:jar:2.17.0 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Artifact org.codehaus.plexus:plexus-utils:jar:4.0.3 is present in the local repository, but cached from a remote repository ID that is unavailable in current build context, verifying that is downloadable from [google-maven-central (https://maven-central.storage-download.googleapis.com/maven2, default, releases)]
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 61 source files with javac [debug release 25] to target/classes
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  7.627 s
+[INFO] Finished at: 2026-12-22T05:46:57Z
+[INFO] ------------------------------------------------------------------------
++ for jar in org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar
++ [[ ! -f /home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar ]]
+++ dirname org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar
++ mkdir -p /home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37
++ curl -fsSL --retry 3 --retry-delay 5 https://repo.maven.apache.org/maven2/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar -o /home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar
++ for jar in org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar
++ [[ ! -f /home/runner/.m2/repository/org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar ]]
+++ dirname org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar
++ mkdir -p /home/runner/.m2/repository/org/openjdk/jmh/jmh-generator-annprocess/1.37
++ curl -fsSL --retry 3 --retry-delay 5 https://repo.maven.apache.org/maven2/org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar -o /home/runner/.m2/repository/org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar
++ for jar in org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar
++ [[ ! -f /home/runner/.m2/repository/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar ]]
+++ dirname net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar
++ mkdir -p /home/runner/.m2/repository/net/sf/jopt-simple/jopt-simple/5.0.4
++ curl -fsSL --retry 3 --retry-delay 5 https://repo.maven.apache.org/maven2/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar -o /home/runner/.m2/repository/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar
++ for jar in org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar
++ [[ ! -f /home/runner/.m2/repository/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar ]]
+++ dirname org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar
++ mkdir -p /home/runner/.m2/repository/org/apache/commons/commons-math3/3.6.1
++ curl -fsSL --retry 3 --retry-delay 5 https://repo.maven.apache.org/maven2/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar -o /home/runner/.m2/repository/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar
++ mkdir -p target/jmh
++ javac -cp target/classes:target/jmh:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar:/home/runner/.m2/repository/org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar:/home/runner/.m2/repository/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.m2/repository/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar -proc:full -d target/jmh src/jmh/java/dev/stash/CodecBench.java
++ mkdir -p results/raw/bench
++ for i in 1 2 3
++ java -cp target/classes:target/jmh:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar:/home/runner/.m2/repository/org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar:/home/runner/.m2/repository/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.m2/repository/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar org.openjdk.jmh.Main CodecBench.parity -t 1 -f 1 -wi 2 -w 500ms -i 3 -r 500ms -rf json -rff results/raw/bench/loops-1.json
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 0)
+
+# Run progress: 0.00% complete, ETA 00:00:30
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteInputOutputExpCodingLoop
+134.727 ops/s
+# Warmup Iteration   2: 140.403 ops/s
+Iteration   1: 141.009 ops/s
+Iteration   2: 140.997 ops/s
+Iteration   3: 141.158 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  141.055 ±(99.9%) 1.629 ops/s [Average]
+  (min, avg, max) = (140.997, 141.055, 141.158), stdev = 0.089
+  CI (99.9%): [139.426, 142.683] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 1)
+
+# Run progress: 8.33% complete, ETA 00:00:31
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteInputOutputTableCodingLoop
+164.282 ops/s
+# Warmup Iteration   2: 167.927 ops/s
+Iteration   1: 169.814 ops/s
+Iteration   2: 169.652 ops/s
+Iteration   3: 170.037 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  169.834 ±(99.9%) 3.531 ops/s [Average]
+  (min, avg, max) = (169.652, 169.834, 170.037), stdev = 0.194
+  CI (99.9%): [166.303, 173.366] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 2)
+
+# Run progress: 16.67% complete, ETA 00:00:28
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteOutputInputExpCodingLoop
+198.837 ops/s
+# Warmup Iteration   2: 203.659 ops/s
+Iteration   1: 203.730 ops/s
+Iteration   2: 204.544 ops/s
+Iteration   3: 204.341 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  204.205 ±(99.9%) 7.733 ops/s [Average]
+  (min, avg, max) = (203.730, 204.205, 204.544), stdev = 0.424
+  CI (99.9%): [196.472, 211.938] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 3)
+
+# Run progress: 25.00% complete, ETA 00:00:25
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteOutputInputTableCodingLoop
+204.697 ops/s
+# Warmup Iteration   2: 207.366 ops/s
+Iteration   1: 207.047 ops/s
+Iteration   2: 207.388 ops/s
+Iteration   3: 208.480 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  207.638 ±(99.9%) 13.663 ops/s [Average]
+  (min, avg, max) = (207.047, 207.638, 208.480), stdev = 0.749
+  CI (99.9%): [193.975, 221.301] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 4)
+
+# Run progress: 33.33% complete, ETA 00:00:22
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputByteOutputExpCodingLoop
+161.803 ops/s
+# Warmup Iteration   2: 169.749 ops/s
+Iteration   1: 168.468 ops/s
+Iteration   2: 168.783 ops/s
+Iteration   3: 167.647 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  168.299 ±(99.9%) 10.701 ops/s [Average]
+  (min, avg, max) = (167.647, 168.299, 168.783), stdev = 0.587
+  CI (99.9%): [157.599, 179.000] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 5)
+
+# Run progress: 41.67% complete, ETA 00:00:19
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputByteOutputTableCodingLoop
+212.318 ops/s
+# Warmup Iteration   2: 216.151 ops/s
+Iteration   1: 215.254 ops/s
+Iteration   2: 215.975 ops/s
+Iteration   3: 214.694 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  215.308 ±(99.9%) 11.718 ops/s [Average]
+  (min, avg, max) = (214.694, 215.308, 215.975), stdev = 0.642
+  CI (99.9%): [203.589, 227.026] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 6)
+
+# Run progress: 50.00% complete, ETA 00:00:16
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputOutputByteExpCodingLoop
+355.673 ops/s
+# Warmup Iteration   2: 367.751 ops/s
+Iteration   1: 366.343 ops/s
+Iteration   2: 368.851 ops/s
+Iteration   3: 367.386 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  367.527 ±(99.9%) 22.986 ops/s [Average]
+  (min, avg, max) = (366.343, 367.527, 368.851), stdev = 1.260
+  CI (99.9%): [344.540, 390.513] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 7)
+
+# Run progress: 58.33% complete, ETA 00:00:14
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputOutputByteTableCodingLoop
+1278.889 ops/s
+# Warmup Iteration   2: 1346.077 ops/s
+Iteration   1: 1357.312 ops/s
+Iteration   2: 1353.484 ops/s
+Iteration   3: 1345.912 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  1352.236 ±(99.9%) 105.844 ops/s [Average]
+  (min, avg, max) = (1345.912, 1352.236, 1357.312), stdev = 5.802
+  CI (99.9%): [1246.392, 1458.080] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 8)
+
+# Run progress: 66.67% complete, ETA 00:00:11
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputByteInputExpCodingLoop
+250.993 ops/s
+# Warmup Iteration   2: 254.557 ops/s
+Iteration   1: 256.504 ops/s
+Iteration   2: 258.925 ops/s
+Iteration   3: 258.713 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  258.048 ±(99.9%) 24.461 ops/s [Average]
+  (min, avg, max) = (256.504, 258.048, 258.925), stdev = 1.341
+  CI (99.9%): [233.587, 282.509] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 9)
+
+# Run progress: 75.00% complete, ETA 00:00:08
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputByteInputTableCodingLoop
+346.343 ops/s
+# Warmup Iteration   2: 356.137 ops/s
+Iteration   1: 357.420 ops/s
+Iteration   2: 352.176 ops/s
+Iteration   3: 358.075 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  355.890 ±(99.9%) 58.987 ops/s [Average]
+  (min, avg, max) = (352.176, 355.890, 358.075), stdev = 3.233
+  CI (99.9%): [296.904, 414.877] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 10)
+
+# Run progress: 83.33% complete, ETA 00:00:05
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputInputByteExpCodingLoop
+407.561 ops/s
+# Warmup Iteration   2: 416.413 ops/s
+Iteration   1: 419.843 ops/s
+Iteration   2: 417.396 ops/s
+Iteration   3: 416.256 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  417.832 ±(99.9%) 33.437 ops/s [Average]
+  (min, avg, max) = (416.256, 417.832, 419.843), stdev = 1.833
+  CI (99.9%): [384.395, 451.269] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 11)
+
+# Run progress: 91.67% complete, ETA 00:00:02
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputInputByteTableCodingLoop
+771.449 ops/s
+# Warmup Iteration   2: 810.707 ops/s
+Iteration   1: 809.355 ops/s
+Iteration   2: 810.691 ops/s
+Iteration   3: 811.163 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  810.403 ±(99.9%) 17.100 ops/s [Average]
+  (min, avg, max) = (809.355, 810.403, 811.163), stdev = 0.937
+  CI (99.9%): [793.303, 827.503] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:00:33
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark          (index)   Mode  Cnt     Score     Error  Units
+CodecBench.parity        0  thrpt    3   141.055 ±   1.629  ops/s
+CodecBench.parity        1  thrpt    3   169.834 ±   3.531  ops/s
+CodecBench.parity        2  thrpt    3   204.205 ±   7.733  ops/s
+CodecBench.parity        3  thrpt    3   207.638 ±  13.663  ops/s
+CodecBench.parity        4  thrpt    3   168.299 ±  10.701  ops/s
+CodecBench.parity        5  thrpt    3   215.308 ±  11.718  ops/s
+CodecBench.parity        6  thrpt    3   367.527 ±  22.986  ops/s
+CodecBench.parity        7  thrpt    3  1352.236 ± 105.844  ops/s
+CodecBench.parity        8  thrpt    3   258.048 ±  24.461  ops/s
+CodecBench.parity        9  thrpt    3   355.890 ±  58.987  ops/s
+CodecBench.parity       10  thrpt    3   417.832 ±  33.437  ops/s
+CodecBench.parity       11  thrpt    3   810.403 ±  17.100  ops/s
+
+Benchmark result is saved to results/raw/bench/loops-1.json
++ for i in 1 2 3
++ java -cp target/classes:target/jmh:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar:/home/runner/.m2/repository/org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar:/home/runner/.m2/repository/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.m2/repository/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar org.openjdk.jmh.Main CodecBench.parity -t 1 -f 1 -wi 2 -w 500ms -i 3 -r 500ms -rf json -rff results/raw/bench/loops-2.json
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 0)
+
+# Run progress: 0.00% complete, ETA 00:00:30
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteInputOutputExpCodingLoop
+134.017 ops/s
+# Warmup Iteration   2: 139.955 ops/s
+Iteration   1: 141.336 ops/s
+Iteration   2: 140.943 ops/s
+Iteration   3: 141.717 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  141.332 ±(99.9%) 7.062 ops/s [Average]
+  (min, avg, max) = (140.943, 141.332, 141.717), stdev = 0.387
+  CI (99.9%): [134.270, 148.394] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 1)
+
+# Run progress: 8.33% complete, ETA 00:00:30
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteInputOutputTableCodingLoop
+163.615 ops/s
+# Warmup Iteration   2: 168.501 ops/s
+Iteration   1: 168.034 ops/s
+Iteration   2: 169.015 ops/s
+Iteration   3: 168.485 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  168.511 ±(99.9%) 8.962 ops/s [Average]
+  (min, avg, max) = (168.034, 168.511, 169.015), stdev = 0.491
+  CI (99.9%): [159.550, 177.473] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 2)
+
+# Run progress: 16.67% complete, ETA 00:00:27
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteOutputInputExpCodingLoop
+200.288 ops/s
+# Warmup Iteration   2: 204.168 ops/s
+Iteration   1: 202.526 ops/s
+Iteration   2: 204.086 ops/s
+Iteration   3: 203.373 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  203.328 ±(99.9%) 14.250 ops/s [Average]
+  (min, avg, max) = (202.526, 203.328, 204.086), stdev = 0.781
+  CI (99.9%): [189.078, 217.578] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 3)
+
+# Run progress: 25.00% complete, ETA 00:00:25
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteOutputInputTableCodingLoop
+204.935 ops/s
+# Warmup Iteration   2: 207.746 ops/s
+Iteration   1: 208.178 ops/s
+Iteration   2: 207.234 ops/s
+Iteration   3: 207.515 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  207.642 ±(99.9%) 8.845 ops/s [Average]
+  (min, avg, max) = (207.234, 207.642, 208.178), stdev = 0.485
+  CI (99.9%): [198.797, 216.487] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 4)
+
+# Run progress: 33.33% complete, ETA 00:00:22
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputByteOutputExpCodingLoop
+162.413 ops/s
+# Warmup Iteration   2: 168.765 ops/s
+Iteration   1: 162.597 ops/s
+Iteration   2: 168.729 ops/s
+Iteration   3: 169.854 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  167.060 ±(99.9%) 71.262 ops/s [Average]
+  (min, avg, max) = (162.597, 167.060, 169.854), stdev = 3.906
+  CI (99.9%): [95.798, 238.322] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 5)
+
+# Run progress: 41.67% complete, ETA 00:00:19
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputByteOutputTableCodingLoop
+211.307 ops/s
+# Warmup Iteration   2: 214.242 ops/s
+Iteration   1: 214.597 ops/s
+Iteration   2: 215.249 ops/s
+Iteration   3: 215.682 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  215.176 ±(99.9%) 9.966 ops/s [Average]
+  (min, avg, max) = (214.597, 215.176, 215.682), stdev = 0.546
+  CI (99.9%): [205.210, 225.143] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 6)
+
+# Run progress: 50.00% complete, ETA 00:00:16
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputOutputByteExpCodingLoop
+351.908 ops/s
+# Warmup Iteration   2: 366.469 ops/s
+Iteration   1: 365.471 ops/s
+Iteration   2: 368.532 ops/s
+Iteration   3: 366.260 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  366.754 ±(99.9%) 28.992 ops/s [Average]
+  (min, avg, max) = (365.471, 366.754, 368.532), stdev = 1.589
+  CI (99.9%): [337.762, 395.746] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 7)
+
+# Run progress: 58.33% complete, ETA 00:00:13
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputOutputByteTableCodingLoop
+1279.222 ops/s
+# Warmup Iteration   2: 1351.473 ops/s
+Iteration   1: 1351.241 ops/s
+Iteration   2: 1348.183 ops/s
+Iteration   3: 1346.133 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  1348.519 ±(99.9%) 46.894 ops/s [Average]
+  (min, avg, max) = (1346.133, 1348.519, 1351.241), stdev = 2.570
+  CI (99.9%): [1301.625, 1395.413] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 8)
+
+# Run progress: 66.67% complete, ETA 00:00:11
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputByteInputExpCodingLoop
+249.392 ops/s
+# Warmup Iteration   2: 258.541 ops/s
+Iteration   1: 256.677 ops/s
+Iteration   2: 258.690 ops/s
+Iteration   3: 259.165 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  258.177 ±(99.9%) 24.095 ops/s [Average]
+  (min, avg, max) = (256.677, 258.177, 259.165), stdev = 1.321
+  CI (99.9%): [234.082, 282.273] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 9)
+
+# Run progress: 75.00% complete, ETA 00:00:08
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputByteInputTableCodingLoop
+341.853 ops/s
+# Warmup Iteration   2: 355.775 ops/s
+Iteration   1: 358.579 ops/s
+Iteration   2: 357.600 ops/s
+Iteration   3: 358.201 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  358.127 ±(99.9%) 9.013 ops/s [Average]
+  (min, avg, max) = (357.600, 358.127, 358.579), stdev = 0.494
+  CI (99.9%): [349.114, 367.139] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 10)
+
+# Run progress: 83.33% complete, ETA 00:00:05
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputInputByteExpCodingLoop
+405.987 ops/s
+# Warmup Iteration   2: 416.325 ops/s
+Iteration   1: 419.035 ops/s
+Iteration   2: 418.628 ops/s
+Iteration   3: 418.385 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  418.683 ±(99.9%) 5.993 ops/s [Average]
+  (min, avg, max) = (418.385, 418.683, 419.035), stdev = 0.329
+  CI (99.9%): [412.689, 424.676] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 11)
+
+# Run progress: 91.67% complete, ETA 00:00:02
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputInputByteTableCodingLoop
+943.671 ops/s
+# Warmup Iteration   2: 1008.739 ops/s
+Iteration   1: 1006.913 ops/s
+Iteration   2: 1006.165 ops/s
+Iteration   3: 1008.404 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  1007.161 ±(99.9%) 20.802 ops/s [Average]
+  (min, avg, max) = (1006.165, 1007.161, 1008.404), stdev = 1.140
+  CI (99.9%): [986.359, 1027.962] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:00:33
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark          (index)   Mode  Cnt     Score    Error  Units
+CodecBench.parity        0  thrpt    3   141.332 ±  7.062  ops/s
+CodecBench.parity        1  thrpt    3   168.511 ±  8.962  ops/s
+CodecBench.parity        2  thrpt    3   203.328 ± 14.250  ops/s
+CodecBench.parity        3  thrpt    3   207.642 ±  8.845  ops/s
+CodecBench.parity        4  thrpt    3   167.060 ± 71.262  ops/s
+CodecBench.parity        5  thrpt    3   215.176 ±  9.966  ops/s
+CodecBench.parity        6  thrpt    3   366.754 ± 28.992  ops/s
+CodecBench.parity        7  thrpt    3  1348.519 ± 46.894  ops/s
+CodecBench.parity        8  thrpt    3   258.177 ± 24.095  ops/s
+CodecBench.parity        9  thrpt    3   358.127 ±  9.013  ops/s
+CodecBench.parity       10  thrpt    3   418.683 ±  5.993  ops/s
+CodecBench.parity       11  thrpt    3  1007.161 ± 20.802  ops/s
+
+Benchmark result is saved to results/raw/bench/loops-2.json
++ for i in 1 2 3
++ java -cp target/classes:target/jmh:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar:/home/runner/.m2/repository/org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar:/home/runner/.m2/repository/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.m2/repository/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar org.openjdk.jmh.Main CodecBench.parity -t 1 -f 1 -wi 2 -w 500ms -i 3 -r 500ms -rf json -rff results/raw/bench/loops-3.json
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 0)
+
+# Run progress: 0.00% complete, ETA 00:00:30
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteInputOutputExpCodingLoop
+137.128 ops/s
+# Warmup Iteration   2: 138.871 ops/s
+Iteration   1: 140.681 ops/s
+Iteration   2: 140.982 ops/s
+Iteration   3: 140.886 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  140.850 ±(99.9%) 2.813 ops/s [Average]
+  (min, avg, max) = (140.681, 140.850, 140.982), stdev = 0.154
+  CI (99.9%): [138.037, 143.662] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 1)
+
+# Run progress: 8.33% complete, ETA 00:00:30
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteInputOutputTableCodingLoop
+163.867 ops/s
+# Warmup Iteration   2: 169.082 ops/s
+Iteration   1: 169.273 ops/s
+Iteration   2: 168.102 ops/s
+Iteration   3: 169.230 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  168.869 ±(99.9%) 12.113 ops/s [Average]
+  (min, avg, max) = (168.102, 168.869, 169.273), stdev = 0.664
+  CI (99.9%): [156.755, 180.982] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 2)
+
+# Run progress: 16.67% complete, ETA 00:00:27
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteOutputInputExpCodingLoop
+198.507 ops/s
+# Warmup Iteration   2: 201.200 ops/s
+Iteration   1: 203.121 ops/s
+Iteration   2: 203.795 ops/s
+Iteration   3: 204.279 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  203.732 ±(99.9%) 10.608 ops/s [Average]
+  (min, avg, max) = (203.121, 203.732, 204.279), stdev = 0.581
+  CI (99.9%): [193.124, 214.340] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 3)
+
+# Run progress: 25.00% complete, ETA 00:00:25
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=ByteOutputInputTableCodingLoop
+202.943 ops/s
+# Warmup Iteration   2: 207.486 ops/s
+Iteration   1: 206.366 ops/s
+Iteration   2: 207.174 ops/s
+Iteration   3: 207.603 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  207.048 ±(99.9%) 11.453 ops/s [Average]
+  (min, avg, max) = (206.366, 207.048, 207.603), stdev = 0.628
+  CI (99.9%): [195.594, 218.501] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 4)
+
+# Run progress: 33.33% complete, ETA 00:00:22
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputByteOutputExpCodingLoop
+162.408 ops/s
+# Warmup Iteration   2: 167.881 ops/s
+Iteration   1: 169.180 ops/s
+Iteration   2: 168.775 ops/s
+Iteration   3: 168.823 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  168.926 ±(99.9%) 4.034 ops/s [Average]
+  (min, avg, max) = (168.775, 168.926, 169.180), stdev = 0.221
+  CI (99.9%): [164.892, 172.960] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 5)
+
+# Run progress: 41.67% complete, ETA 00:00:19
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputByteOutputTableCodingLoop
+236.431 ops/s
+# Warmup Iteration   2: 246.098 ops/s
+Iteration   1: 246.582 ops/s
+Iteration   2: 246.049 ops/s
+Iteration   3: 246.104 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  246.245 ±(99.9%) 5.347 ops/s [Average]
+  (min, avg, max) = (246.049, 246.245, 246.582), stdev = 0.293
+  CI (99.9%): [240.897, 251.592] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 6)
+
+# Run progress: 50.00% complete, ETA 00:00:16
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputOutputByteExpCodingLoop
+353.370 ops/s
+# Warmup Iteration   2: 365.518 ops/s
+Iteration   1: 366.756 ops/s
+Iteration   2: 368.435 ops/s
+Iteration   3: 368.074 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  367.755 ±(99.9%) 16.119 ops/s [Average]
+  (min, avg, max) = (366.756, 367.755, 368.435), stdev = 0.884
+  CI (99.9%): [351.636, 383.874] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 7)
+
+# Run progress: 58.33% complete, ETA 00:00:13
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=InputOutputByteTableCodingLoop
+1265.628 ops/s
+# Warmup Iteration   2: 1333.434 ops/s
+Iteration   1: 1340.652 ops/s
+Iteration   2: 1349.949 ops/s
+Iteration   3: 1332.927 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  1341.176 ±(99.9%) 155.486 ops/s [Average]
+  (min, avg, max) = (1332.927, 1341.176, 1349.949), stdev = 8.523
+  CI (99.9%): [1185.689, 1496.662] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 8)
+
+# Run progress: 66.67% complete, ETA 00:00:11
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputByteInputExpCodingLoop
+250.130 ops/s
+# Warmup Iteration   2: 255.643 ops/s
+Iteration   1: 257.524 ops/s
+Iteration   2: 258.977 ops/s
+Iteration   3: 258.345 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  258.282 ±(99.9%) 13.290 ops/s [Average]
+  (min, avg, max) = (257.524, 258.282, 258.977), stdev = 0.728
+  CI (99.9%): [244.992, 271.572] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 9)
+
+# Run progress: 75.00% complete, ETA 00:00:08
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputByteInputTableCodingLoop
+347.228 ops/s
+# Warmup Iteration   2: 355.715 ops/s
+Iteration   1: 358.486 ops/s
+Iteration   2: 354.925 ops/s
+Iteration   3: 359.040 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  357.484 ±(99.9%) 40.745 ops/s [Average]
+  (min, avg, max) = (354.925, 357.484, 359.040), stdev = 2.233
+  CI (99.9%): [316.739, 398.229] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 10)
+
+# Run progress: 83.33% complete, ETA 00:00:05
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputInputByteExpCodingLoop
+404.615 ops/s
+# Warmup Iteration   2: 417.150 ops/s
+Iteration   1: 420.989 ops/s
+Iteration   2: 410.822 ops/s
+Iteration   3: 418.808 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  416.873 ±(99.9%) 97.655 ops/s [Average]
+  (min, avg, max) = (410.822, 416.873, 420.989), stdev = 5.353
+  CI (99.9%): [319.218, 514.528] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: <none>
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.parity
+# Parameters: (index = 11)
+
+# Run progress: 91.67% complete, ETA 00:00:02
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: loop=OutputInputByteTableCodingLoop
+767.971 ops/s
+# Warmup Iteration   2: 829.113 ops/s
+Iteration   1: 823.221 ops/s
+Iteration   2: 821.633 ops/s
+Iteration   3: 818.909 ops/s
+
+
+Result "dev.stash.CodecBench.parity":
+  821.254 ±(99.9%) 39.783 ops/s [Average]
+  (min, avg, max) = (818.909, 821.254, 823.221), stdev = 2.181
+  CI (99.9%): [781.471, 861.038] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:00:33
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark          (index)   Mode  Cnt     Score     Error  Units
+CodecBench.parity        0  thrpt    3   140.850 ±   2.813  ops/s
+CodecBench.parity        1  thrpt    3   168.869 ±  12.113  ops/s
+CodecBench.parity        2  thrpt    3   203.732 ±  10.608  ops/s
+CodecBench.parity        3  thrpt    3   207.048 ±  11.453  ops/s
+CodecBench.parity        4  thrpt    3   168.926 ±   4.034  ops/s
+CodecBench.parity        5  thrpt    3   246.245 ±   5.347  ops/s
+CodecBench.parity        6  thrpt    3   367.755 ±  16.119  ops/s
+CodecBench.parity        7  thrpt    3  1341.176 ± 155.486  ops/s
+CodecBench.parity        8  thrpt    3   258.282 ±  13.290  ops/s
+CodecBench.parity        9  thrpt    3   357.484 ±  40.745  ops/s
+CodecBench.parity       10  thrpt    3   416.873 ±  97.655  ops/s
+CodecBench.parity       11  thrpt    3   821.254 ±  39.783  ops/s
+
+Benchmark result is saved to results/raw/bench/loops-3.json
+++ python3 scripts/select-loop.py
++ loop=7
++ echo 7
++ for i in 1 2 3
++ java -Dstash.codingLoop=7 -cp target/classes:target/jmh:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar:/home/runner/.m2/repository/org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar:/home/runner/.m2/repository/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.m2/repository/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar org.openjdk.jmh.Main 'CodecBench.(encode|decodeOne|decodeTwo|crc32c)' -t 1 -f 1 -wi 2 -w 500ms -i 3 -r 500ms -rf json -rff results/raw/bench/jmh-1.json
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.crc32c
+
+# Run progress: 0.00% complete, ETA 00:00:10
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 66207.297 ops/s
+# Warmup Iteration   2: 65610.484 ops/s
+Iteration   1: 66067.574 ops/s
+Iteration   2: 65677.230 ops/s
+Iteration   3: 66258.708 ops/s
+
+
+Result "dev.stash.CodecBench.crc32c":
+  66001.171 ±(99.9%) 5406.922 ops/s [Average]
+  (min, avg, max) = (65677.230, 66001.171, 66258.708), stdev = 296.372
+  CI (99.9%): [60594.249, 71408.092] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.decodeOne
+
+# Run progress: 25.00% complete, ETA 00:00:08
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 2290.363 ops/s
+# Warmup Iteration   2: 2364.063 ops/s
+Iteration   1: 2448.273 ops/s
+Iteration   2: 2440.147 ops/s
+Iteration   3: 2365.888 ops/s
+
+
+Result "dev.stash.CodecBench.decodeOne":
+  2418.103 ±(99.9%) 828.294 ops/s [Average]
+  (min, avg, max) = (2365.888, 2418.103, 2448.273), stdev = 45.402
+  CI (99.9%): [1589.808, 3246.397] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.decodeTwo
+
+# Run progress: 50.00% complete, ETA 00:00:05
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 1185.184 ops/s
+# Warmup Iteration   2: 1217.901 ops/s
+Iteration   1: 1239.440 ops/s
+Iteration   2: 1253.841 ops/s
+Iteration   3: 1244.223 ops/s
+
+
+Result "dev.stash.CodecBench.decodeTwo":
+  1245.835 ±(99.9%) 133.813 ops/s [Average]
+  (min, avg, max) = (1239.440, 1245.835, 1253.841), stdev = 7.335
+  CI (99.9%): [1112.021, 1379.648] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.encode
+
+# Run progress: 75.00% complete, ETA 00:00:02
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 1217.032 ops/s
+# Warmup Iteration   2: 1262.847 ops/s
+Iteration   1: 1254.560 ops/s
+Iteration   2: 1252.706 ops/s
+Iteration   3: 1272.538 ops/s
+
+
+Result "dev.stash.CodecBench.encode":
+  1259.934 ±(99.9%) 199.841 ops/s [Average]
+  (min, avg, max) = (1252.706, 1259.934, 1272.538), stdev = 10.954
+  CI (99.9%): [1060.093, 1459.776] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:00:11
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark              Mode  Cnt      Score      Error  Units
+CodecBench.crc32c     thrpt    3  66001.171 ± 5406.922  ops/s
+CodecBench.decodeOne  thrpt    3   2418.103 ±  828.294  ops/s
+CodecBench.decodeTwo  thrpt    3   1245.835 ±  133.813  ops/s
+CodecBench.encode     thrpt    3   1259.934 ±  199.841  ops/s
+
+Benchmark result is saved to results/raw/bench/jmh-1.json
++ for i in 1 2 3
++ java -Dstash.codingLoop=7 -cp target/classes:target/jmh:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar:/home/runner/.m2/repository/org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar:/home/runner/.m2/repository/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.m2/repository/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar org.openjdk.jmh.Main 'CodecBench.(encode|decodeOne|decodeTwo|crc32c)' -t 1 -f 1 -wi 2 -w 500ms -i 3 -r 500ms -rf json -rff results/raw/bench/jmh-2.json
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.crc32c
+
+# Run progress: 0.00% complete, ETA 00:00:10
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 65679.224 ops/s
+# Warmup Iteration   2: 65377.255 ops/s
+Iteration   1: 66083.058 ops/s
+Iteration   2: 66013.006 ops/s
+Iteration   3: 65742.430 ops/s
+
+
+Result "dev.stash.CodecBench.crc32c":
+  65946.165 ±(99.9%) 3281.723 ops/s [Average]
+  (min, avg, max) = (65742.430, 65946.165, 66083.058), stdev = 179.882
+  CI (99.9%): [62664.441, 69227.888] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.decodeOne
+
+# Run progress: 25.00% complete, ETA 00:00:08
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 2117.057 ops/s
+# Warmup Iteration   2: 2288.598 ops/s
+Iteration   1: 2283.608 ops/s
+Iteration   2: 2286.000 ops/s
+Iteration   3: 2256.066 ops/s
+
+
+Result "dev.stash.CodecBench.decodeOne":
+  2275.225 ±(99.9%) 303.483 ops/s [Average]
+  (min, avg, max) = (2256.066, 2275.225, 2286.000), stdev = 16.635
+  CI (99.9%): [1971.742, 2578.708] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.decodeTwo
+
+# Run progress: 50.00% complete, ETA 00:00:05
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 1123.926 ops/s
+# Warmup Iteration   2: 1213.083 ops/s
+Iteration   1: 1220.842 ops/s
+Iteration   2: 1217.516 ops/s
+Iteration   3: 1215.584 ops/s
+
+
+Result "dev.stash.CodecBench.decodeTwo":
+  1217.981 ±(99.9%) 48.521 ops/s [Average]
+  (min, avg, max) = (1215.584, 1217.981, 1220.842), stdev = 2.660
+  CI (99.9%): [1169.459, 1266.502] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.encode
+
+# Run progress: 75.00% complete, ETA 00:00:02
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 1207.466 ops/s
+# Warmup Iteration   2: 1276.734 ops/s
+Iteration   1: 1282.300 ops/s
+Iteration   2: 1272.552 ops/s
+Iteration   3: 1275.025 ops/s
+
+
+Result "dev.stash.CodecBench.encode":
+  1276.626 ±(99.9%) 92.446 ops/s [Average]
+  (min, avg, max) = (1272.552, 1276.626, 1282.300), stdev = 5.067
+  CI (99.9%): [1184.180, 1369.072] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:00:11
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark              Mode  Cnt      Score      Error  Units
+CodecBench.crc32c     thrpt    3  65946.165 ± 3281.723  ops/s
+CodecBench.decodeOne  thrpt    3   2275.225 ±  303.483  ops/s
+CodecBench.decodeTwo  thrpt    3   1217.981 ±   48.521  ops/s
+CodecBench.encode     thrpt    3   1276.626 ±   92.446  ops/s
+
+Benchmark result is saved to results/raw/bench/jmh-2.json
++ for i in 1 2 3
++ java -Dstash.codingLoop=7 -cp target/classes:target/jmh:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar:/home/runner/.m2/repository/org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar:/home/runner/.m2/repository/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:/home/runner/.m2/repository/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar org.openjdk.jmh.Main 'CodecBench.(encode|decodeOne|decodeTwo|crc32c)' -t 1 -f 1 -wi 2 -w 500ms -i 3 -r 500ms -rf json -rff results/raw/bench/jmh-3.json
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.crc32c
+
+# Run progress: 0.00% complete, ETA 00:00:10
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 66166.834 ops/s
+# Warmup Iteration   2: 65340.731 ops/s
+Iteration   1: 66015.884 ops/s
+Iteration   2: 65941.223 ops/s
+Iteration   3: 66506.072 ops/s
+
+
+Result "dev.stash.CodecBench.crc32c":
+  66154.393 ±(99.9%) 5597.945 ops/s [Average]
+  (min, avg, max) = (65941.223, 66154.393, 66506.072), stdev = 306.842
+  CI (99.9%): [60556.448, 71752.338] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.decodeOne
+
+# Run progress: 25.00% complete, ETA 00:00:08
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 2247.813 ops/s
+# Warmup Iteration   2: 2401.702 ops/s
+Iteration   1: 2427.276 ops/s
+Iteration   2: 2422.050 ops/s
+Iteration   3: 2415.506 ops/s
+
+
+Result "dev.stash.CodecBench.decodeOne":
+  2421.611 ±(99.9%) 107.590 ops/s [Average]
+  (min, avg, max) = (2415.506, 2421.611, 2427.276), stdev = 5.897
+  CI (99.9%): [2314.021, 2529.201] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.decodeTwo
+
+# Run progress: 50.00% complete, ETA 00:00:05
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 1165.693 ops/s
+# Warmup Iteration   2: 1233.473 ops/s
+Iteration   1: 1219.931 ops/s
+Iteration   2: 1229.729 ops/s
+Iteration   3: 1233.149 ops/s
+
+
+Result "dev.stash.CodecBench.decodeTwo":
+  1227.603 ±(99.9%) 125.167 ops/s [Average]
+  (min, avg, max) = (1219.931, 1227.603, 1233.149), stdev = 6.861
+  CI (99.9%): [1102.436, 1352.770] (assumes normal distribution)
+
+
+# JMH version: 1.37
+# VM version: JDK 25.0.5.1, OpenJDK 64-Bit Server VM, 25.0.5.1+2-LTS
+# VM invoker: /usr/lib/jvm/temurin-25-jdk-amd64/bin/java
+# VM options: -Dstash.codingLoop=7
+# Blackhole mode: compiler (auto-detected, use -Djmh.blackhole.autoDetect=false to disable)
+# Warmup: 2 iterations, 500 ms each
+# Measurement: 3 iterations, 500 ms each
+# Timeout: 10 min per iteration
+# Threads: 1 thread, will synchronize iterations
+# Benchmark mode: Throughput, ops/time
+# Benchmark: dev.stash.CodecBench.encode
+
+# Run progress: 75.00% complete, ETA 00:00:02
+# Fork: 1 of 1
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.openjdk.jmh.util.Utils (file:/home/runner/.m2/repository/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar)
+WARNING: Please consider reporting this to the maintainers of class org.openjdk.jmh.util.Utils
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+# Warmup Iteration   1: 1169.864 ops/s
+# Warmup Iteration   2: 1252.823 ops/s
+Iteration   1: 1253.752 ops/s
+Iteration   2: 1254.482 ops/s
+Iteration   3: 1248.781 ops/s
+
+
+Result "dev.stash.CodecBench.encode":
+  1252.338 ±(99.9%) 56.598 ops/s [Average]
+  (min, avg, max) = (1248.781, 1252.338, 1254.482), stdev = 3.102
+  CI (99.9%): [1195.740, 1308.936] (assumes normal distribution)
+
+
+# Run complete. Total time: 00:00:11
+
+REMEMBER: The numbers below are just data. To gain reusable insights, you need to follow up on
+why the numbers are the way they are. Use profilers (see -prof, -lprof), design factorial
+experiments, perform baseline and negative tests that provide experimental control, make sure
+the benchmarking environment is safe on JVM/OS/HW level, ask for reviews from the domain experts.
+Do not assume the numbers tell you what you want them to tell.
+
+NOTE: Current JVM experimentally supports Compiler Blackholes, and they are in use. Please exercise
+extra caution when trusting the results, look into the generated code to check the benchmark still
+works, and factor in a small probability of new VM bugs. Additionally, while comparisons between
+different JVMs are already problematic, the performance difference caused by different Blackhole
+modes can be very significant. Please make sure you use the consistent Blackhole mode for comparisons.
+
+Benchmark              Mode  Cnt      Score      Error  Units
+CodecBench.crc32c     thrpt    3  66154.393 ± 5597.945  ops/s
+CodecBench.decodeOne  thrpt    3   2421.611 ±  107.590  ops/s
+CodecBench.decodeTwo  thrpt    3   1227.603 ±  125.167  ops/s
+CodecBench.encode     thrpt    3   1252.338 ±   56.598  ops/s
+
+Benchmark result is saved to results/raw/bench/jmh-3.json

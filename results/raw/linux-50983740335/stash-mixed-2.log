@@ -1,0 +1,56 @@
+
+Report: DELETE. Concurrency: 20. Ran: 27s
+ * Average: 13.73 obj/s
+ * Reqs: Avg: 206.3ms, 50%: 198.9ms, 90%: 275.5ms, 99%: 405.2ms, Fastest: 82.2ms, Slowest: 596.5ms, StdDev: 49.3ms
+
+Throughput, split into 27 x 1s:
+ * Fastest: 23.34 obj/s
+ * 50% Median: 14.04 obj/s
+ * Slowest: 7.83 obj/s
+
+──────────────────────────────────
+
+Report: GET. Concurrency: 20. Ran: 27s
+ * Average: 61.07 MiB/s, 61.07 obj/s
+ * Reqs: Avg: 159.9ms, 50%: 153.5ms, 90%: 224.9ms, 99%: 333.5ms, Fastest: 48.7ms, Slowest: 657.5ms, StdDev: 52.5ms
+ * TTFB: Avg: 154ms, Best: 47ms, 25th: 121ms, Median: 147ms, 75th: 182ms, 90th: 219ms, 99th: 328ms, Worst: 642ms StdDev: 52ms
+
+Throughput, split into 27 x 1s:
+ * Fastest: 87.6MiB/s, 87.57 obj/s
+ * 50% Median: 61.1MiB/s, 61.09 obj/s
+ * Slowest: 34.7MiB/s, 34.66 obj/s
+
+──────────────────────────────────
+
+Report: PUT. Concurrency: 20. Ran: 27s
+ * Average: 20.27 MiB/s, 20.27 obj/s
+ * Reqs: Avg: 254.9ms, 50%: 248.1ms, 90%: 333.1ms, 99%: 438.6ms, Fastest: 117.2ms, Slowest: 636.3ms, StdDev: 57.6ms
+ * TTFB: Avg: 250ms, Best: 115ms, 25th: 213ms, Median: 244ms, 75th: 279ms, 90th: 329ms, 99th: 435ms, Worst: 634ms StdDev: 58ms
+
+Throughput, split into 27 x 1s:
+ * Fastest: 25.8MiB/s, 25.82 obj/s
+ * 50% Median: 20.9MiB/s, 20.94 obj/s
+ * Slowest: 12.4MiB/s, 12.40 obj/s
+
+──────────────────────────────────
+
+Report: STAT. Concurrency: 20. Ran: 27s
+ * Average: 41.10 obj/s
+ * Reqs: Avg: 60.6ms, 50%: 56.2ms, 90%: 95.9ms, 99%: 148.0ms, Fastest: 11.9ms, Slowest: 277.9ms, StdDev: 26.1ms
+
+Throughput, split into 27 x 1s:
+ * Fastest: 57.29 obj/s
+ * 50% Median: 42.11 obj/s
+ * Slowest: 28.47 obj/s
+
+
+──────────────────────────────────
+
+Report: Total. Concurrency: 20. Ran: 27s
+ * Average: 81.34 MiB/s, 136.18 obj/s
+
+Throughput, split into 27 x 1s:
+ * Fastest: 100.3MiB/s, 173.76 obj/s
+ * 50% Median: 74.2MiB/s, 136.88 obj/s
+ * Slowest: 53.0MiB/s, 100.07 obj/s
+

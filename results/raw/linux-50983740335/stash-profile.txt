@@ -1,0 +1,525 @@
++ docker compose -p measurestash down -v -t 2
+time="2026-12-22T07:16:31Z" level=warning msg="Warning: No resource found to remove for project \"measurestash\"."
++ docker compose -p measurestash up -d --no-build
+ Network measurestash_stash Creating 
+ Network measurestash_stash Created 
+ Volume measurestash_data-f Creating 
+ Volume measurestash_data-f Created 
+ Volume measurestash_data-a Creating 
+ Volume measurestash_data-a Created 
+ Volume measurestash_data-b Creating 
+ Volume measurestash_data-b Created 
+ Volume measurestash_data-c Creating 
+ Volume measurestash_data-c Created 
+ Volume measurestash_data-d Creating 
+ Volume measurestash_data-d Created 
+ Volume measurestash_data-e Creating 
+ Volume measurestash_data-e Created 
+ Container measurestash-stash-f-1 Creating 
+ Container measurestash-stash-a-1 Creating 
+ Container measurestash-stash-d-1 Creating 
+ Container measurestash-stash-b-1 Creating 
+ Container measurestash-stash-c-1 Creating 
+ Container measurestash-stash-e-1 Creating 
+ Container measurestash-stash-c-1 Created 
+ Container measurestash-stash-d-1 Created 
+ Container measurestash-stash-a-1 Created 
+ Container measurestash-stash-e-1 Created 
+ Container measurestash-stash-f-1 Created 
+ Container measurestash-stash-b-1 Created 
+ Container measurestash-haproxy-1 Creating 
+ Container measurestash-haproxy-1 Created 
+ Container measurestash-stash-b-1 Starting 
+ Container measurestash-stash-c-1 Starting 
+ Container measurestash-stash-e-1 Starting 
+ Container measurestash-stash-d-1 Starting 
+ Container measurestash-stash-f-1 Starting 
+ Container measurestash-stash-a-1 Starting 
+ Container measurestash-stash-d-1 Started 
+ Container measurestash-stash-a-1 Started 
+ Container measurestash-stash-f-1 Started 
+ Container measurestash-stash-e-1 Started 
+ Container measurestash-stash-b-1 Started 
+ Container measurestash-stash-c-1 Started 
+ Container measurestash-haproxy-1 Starting 
+ Container measurestash-haproxy-1 Started 
+stash_live_nodes 6
+stash_transitions_total 0
+stash_quorum_failures_total 0
+stash_degraded_reads_total 0
+stash_bit_rot_total 0
+stash_healed_total 0
+
+stash,a,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,1,6,,1,3,1,,0,,2,0,,0,L7OK,200,2,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,b,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,1,6,,1,3,2,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,c,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,0,6,,1,3,3,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,d,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,2,4,,1,3,4,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,e,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,2,4,,1,3,5,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,f,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,1,4,,1,3,6,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
++ bash scripts/host.sh
+Tue Dec 22 07:16:39 UTC 2026
+31692eb5fe1702fc24bde75d4655fef35e8cc779
+Linux runnervmee2he 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 x86_64 GNU/Linux
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           48 bits physical, 57 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  4
+On-line CPU(s) list:                     0-3
+Vendor ID:                               GenuineIntel
+Model name:                              INTEL(R) XEON(R) PLATINUM 8573C
+CPU family:                              6
+Model:                                   207
+Thread(s) per core:                      2
+Core(s) per socket:                      2
+Socket(s):                               1
+Stepping:                                2
+CPU(s) scaling MHz:                      130%
+CPU max MHz:                             2300.0000
+CPU min MHz:                             800.0000
+BogoMIPS:                                4599.99
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq vmx ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch tpr_shadow ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves user_shstk avx_vnni avx512_bf16 vnmi avx512vbmi umip waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq la57 rdpid cldemote movdiri movdir64b fsrm serialize tsxldtrk ibt amx_bf16 avx512_fp16 amx_tile amx_int8 arch_capabilities
+Virtualization:                          VT-x
+Hypervisor vendor:                       Microsoft
+Virtualization type:                     full
+L1d cache:                               96 KiB (2 instances)
+L1i cache:                               64 KiB (2 instances)
+L2 cache:                                4 MiB (2 instances)
+L3 cache:                                260 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-3
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Not affected
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Vulnerable
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Vulnerable
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Retpolines; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Retpoline
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+               total        used        free      shared  buff/cache   available
+Mem:     16758362112  1903755264 12659851264    54128640  2610475008 14854606848
+Swap:     3221221376       69632  3221151744
+NAME           SIZE ROTA TYPE
+nvme0n1        150G    0 disk
+├─nvme0n1p1  148.9G    0 part
+├─nvme0n1p13  1023M    0 part
+├─nvme0n1p14     4M    0 part
+└─nvme0n1p15   106M    0 part
+Client: Docker Engine - Community
+ Version:           29.4.2
+ API version:       1.54
+ Go version:        go1.26.2
+ Git commit:        055a478
+ Built:             Fri May  1 10:24:04 2026
+ OS/Arch:           linux/amd64
+ Context:           default
+
+Server: Docker Engine - Community
+ Engine:
+  Version:          29.4.2
+  API version:      1.54 (minimum version 1.40)
+  Go version:       go1.26.2
+  Git commit:       d329809
+  Built:            Fri May  1 10:24:04 2026
+  OS/Arch:          linux/amd64
+  Experimental:     false
+ containerd:
+  Version:          v2.4.3
+  GitCommit:        4c315d1b6e22360ebab31214e9e4302f503988df
+ runc:
+  Version:          1.5.3
+  GitCommit:        v1.5.3-0-g46365c62
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+Docker CPUs 4 RAM 16758362112
+Docker Compose version v5.1.3
+NOTE: Picked up JDK_JAVA_OPTIONS: -XX:StartFlightRecording=settings=profile,filename=/tmp/stash.jfr,dumponexit=true,maxsize=32m
+Picked up JAVA_TOOL_OPTIONS: -Xmx256m -XX:ActiveProcessorCount=2 -Dstash.codingLoop=7
+[0.326s][info][jfr,startup] Started recording 1.
+[0.326s][info][jfr,startup] 
+[0.326s][info][jfr,startup] Use jcmd 53 JFR.dump name=1 to copy recording data to file.
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)
+aws-cli/2.44.0 Python/3.14.10 Linux/7.0.0-1024-azure exe/x86_64.ubuntu.26
++ aws s3 ls
++ aws s3 mb s3://bench-stash
+make_bucket: bench-stash
++ aws s3api put-object --bucket bench-stash --key data0 --body target/bench-payload
++ aws s3api put-object --bucket bench-stash --key data1 --body target/bench-payload
++ aws s3api put-object --bucket bench-stash --key data2 --body target/bench-payload
+{
+    "ETag": "\"a0383eb9d5928ae751c554523c080d9c\""
+}
+{
+    "ETag": "\"a0383eb9d5928ae751c554523c080d9c\""
+}
+{
+    "ETag": "\"a0383eb9d5928ae751c554523c080d9c\""
+}
++ aws s3api put-object --bucket bench-stash --key data3 --body target/bench-payload
++ aws s3api put-object --bucket bench-stash --key data4 --body target/bench-payload
++ aws s3api put-object --bucket bench-stash --key data5 --body target/bench-payload
+{
+    "ETag": "\"a0383eb9d5928ae751c554523c080d9c\""
+}
+{
+    "ETag": "\"a0383eb9d5928ae751c554523c080d9c\""
+}
++ aws s3api put-object --bucket bench-stash --key data6 --body target/bench-payload
++ aws s3api put-object --bucket bench-stash --key data7 --body target/bench-payload
+{
+    "ETag": "\"a0383eb9d5928ae751c554523c080d9c\""
+}
++ aws s3api put-object --bucket bench-stash --key data8 --body target/bench-payload
+{
+    "ETag": "\"a0383eb9d5928ae751c554523c080d9c\""
+}
+{
+    "ETag": "\"a0383eb9d5928ae751c554523c080d9c\""
+}
++ aws s3api put-object --bucket bench-stash --key data9 --body target/bench-payload
++ aws s3api put-object --bucket bench-stash --key data10 --body target/bench-payload
+{
+    "ETag": "\"a0383eb9d5928ae751c554523c080d9c\""
+}
++ aws s3api put-object --bucket bench-stash --key data11 --body target/bench-payload
+{
+    "ETag": "\"a0383eb9d5928ae751c554523c080d9c\""
+}
+{
+    "ETag": "\"a0383eb9d5928ae751c554523c080d9c\""
+}
+++  aws s3api put-object --bucket bench-stash --key data13 --body target/bench-payload
+aws s3api put-object --bucket bench-stash --key data12 --body target/bench-payload
+{
+    "ETag": "\"a0383eb9d5928ae751c554523c080d9c\""
+}
++ aws s3api put-object --bucket bench-stash --key data14 --body target/bench-payload
+{
+    "ETag": "\"a0383eb9d5928ae751c554523c080d9c\""
+}
+{
+    "ETag": "\"a0383eb9d5928ae751c554523c080d9c\""
+}
++ aws s3api put-object --bucket bench-stash --key data15 --body target/bench-payload
+{
+    "ETag": "\"a0383eb9d5928ae751c554523c080d9c\""
+}
+{
+    "ETag": "\"a0383eb9d5928ae751c554523c080d9c\""
+}
++ docker compose -p measurestash ps -q
++ target/warp get --host 127.0.0.1:9000 --region us-east-1 --lookup path --bucket bench-stash --obj.size 64MiB --concurrent 16 --duration 30s --disable-multipart --no-color --noclear --benchdata results/raw/bench/stash-profile-1 --list-existing --objects 16
+free at start 85297451008
+exit stash-profile-1 0 elapsed 34.04720875000021
+
+Report: GET. Concurrency: 16. Ran: 28s
+ * Average: 509.84 MiB/s, 7.97 obj/s
+ * Reqs: Avg: 2036.9ms, 50%: 2037.4ms, 90%: 2540.7ms, 99%: 3160.0ms, Fastest: 712.1ms, Slowest: 4044.3ms, StdDev: 426.2ms
+ * TTFB: Avg: 164ms, Best: 52ms, 25th: 122ms, Median: 148ms, 75th: 199ms, 90th: 257ms, 99th: 340ms, Worst: 453ms StdDev: 61ms
+
+Throughput, split into 28 x 1s:
+ * Fastest: 584.1MiB/s, 9.13 obj/s
+ * 50% Median: 522.7MiB/s, 8.17 obj/s
+ * Slowest: 369.8MiB/s, 5.78 obj/s
+
+
+
++ docker compose -p measurestash stop -t 15 stash-a
+ Container measurestash-stash-a-1 Stopping 
+ Container measurestash-stash-a-1 Stopped 
++ docker compose -p measurestash cp stash-a:/tmp/stash.jfr target/stash.jfr
+ measurestash-stash-a-1 Copying measurestash-stash-a-1:/tmp/stash.jfr to target/stash.jfr
+ measurestash-stash-a-1 Copied measurestash-stash-a-1:/tmp/stash.jfr to target/stash.jfr
++ docker compose -p measurestash down -v
+ Container measurestash-haproxy-1 Stopping 
+ Container measurestash-haproxy-1 Stopped 
+ Container measurestash-haproxy-1 Removing 
+ Container measurestash-haproxy-1 Removed 
+ Container measurestash-stash-f-1 Stopping 
+ Container measurestash-stash-a-1 Stopping 
+ Container measurestash-stash-c-1 Stopping 
+ Container measurestash-stash-d-1 Stopping 
+ Container measurestash-stash-b-1 Stopping 
+ Container measurestash-stash-e-1 Stopping 
+ Container measurestash-stash-a-1 Stopped 
+ Container measurestash-stash-a-1 Removing 
+ Container measurestash-stash-a-1 Removed 
+ Container measurestash-stash-d-1 Stopped 
+ Container measurestash-stash-d-1 Removing 
+ Container measurestash-stash-d-1 Removed 
+ Container measurestash-stash-c-1 Stopped 
+ Container measurestash-stash-c-1 Removing 
+ Container measurestash-stash-c-1 Removed 
+ Container measurestash-stash-f-1 Stopped 
+ Container measurestash-stash-f-1 Removing 
+ Container measurestash-stash-b-1 Stopped 
+ Container measurestash-stash-b-1 Removing 
+ Container measurestash-stash-f-1 Removed 
+ Container measurestash-stash-e-1 Stopped 
+ Container measurestash-stash-e-1 Removing 
+ Container measurestash-stash-b-1 Removed 
+ Container measurestash-stash-e-1 Removed 
+ Volume measurestash_data-e Removing 
+ Network measurestash_stash Removing 
+ Volume measurestash_data-b Removing 
+ Volume measurestash_data-a Removing 
+ Network measurestash_stash Removed 
+ Volume measurestash_data-e Removed 
+ Volume measurestash_data-d Removing 
+ Volume measurestash_data-c Removing 
+ Volume measurestash_data-f Removing 
+ Volume measurestash_data-a Removed 
+ Volume measurestash_data-b Removed 
+ Volume measurestash_data-f Removed 
+ Volume measurestash_data-c Removed 
+ Volume measurestash_data-d Removed 
++ /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/25.0.5-2/x64/bin/jfr summary target/stash.jfr
+
+ Version: 2.1
+ Chunks: 2
+ Start: 2026-12-22 07:16:39 (UTC)
+ Duration: 60 s
+
+ Event Type                              Count  Size (bytes) 
+=============================================================
+ jdk.ObjectAllocationSample              10672        167971
+ jdk.ThreadPark                           8325        309752
+ jdk.GCPhaseParallel                      6778        187011
+ jdk.PromoteObjectOutsidePLAB             4903         80586
+ jdk.NativeMethodSample                   2730         31580
+ jdk.PromoteObjectInNewPLAB               2557         43530
+ jdk.SocketWrite                          1638         75640
+ jdk.TenuringDistribution                 1095         12036
+ jdk.BooleanFlag                           992         30426
+ jdk.ModuleExport                          817          9215
+ jdk.SocketRead                            800         35025
+ jdk.ExecutionSample                       705          8639
+ jdk.JavaMonitorWait                       667         18752
+ jdk.MethodTrace                           556         13665
+ jdk.JavaExceptionThrow                    506         13366
+ jdk.Checkpoint                            395       1470112
+ jdk.GCPhasePauseLevel1                    390         15740
+ jdk.ActiveSetting                         376          9700
+ jdk.ActiveSetting                         376          9700
+ jdk.MetaspaceChunkFreeListSummary         376          7024
+ jdk.GCReferenceStatistics                 368          3929
+ jdk.LongFlag                              274          8800
+ jdk.GCPhasePauseLevel2                    190          6755
+ jdk.G1HeapSummary                         188          4672
+ jdk.GCHeapSummary                         188          7084
+ jdk.MetaspaceSummary                      188          9712
+ jdk.UnsignedLongFlag                      186          6280
+ jdk.ModuleRequire                         162          1701
+ jdk.ThreadSleep                           154          3464
+ jdk.ThreadCPULoad                         147          2449
+ jdk.Deoptimization                        144          3965
+ jdk.ExecuteVMOperation                    132          2302
+ jdk.SafepointBegin                        119          1703
+ jdk.GCPhaseConcurrent                     118          5473
+ jdk.OldObjectSample                       118          4162
+ jdk.G1MMU                                 111          1518
+ jdk.GCCPUTime                             111          1710
+ jdk.GCPhasePause                          111          2772
+ jdk.UnsignedIntFlag                        96          3164
+ jdk.GarbageCollection                      94          2197
+ jdk.IntFlag                                88          3118
+ jdk.ThreadAllocationStatistics             85           938
+ jdk.GCPhaseConcurrentLevel1                76          2882
+ jdk.EvacuationInformation                  73          1984
+ jdk.G1AdaptiveIHOP                         73          2893
+ jdk.G1BasicIHOP                            73          2887
+ jdk.G1EvacuationOldStatistics              73          1816
+ jdk.G1EvacuationYoungStatistics            73          2085
+ jdk.G1GarbageCollection                    73           990
+ jdk.YoungGarbageCollection                 73           990
+ jdk.Compilation                            72          2098
+ jdk.StringFlag                             68          2144
+ jdk.NativeLibrary                          61          3518
+ jdk.CPULoad                                59          1148
+ jdk.ClassLoadingStatistics                 59           617
+ jdk.CompilerStatistics                     59          1760
+ jdk.ExceptionStatistics                    59           608
+ jdk.JavaThreadStatistics                   59           676
+ jdk.ResidentSetSize                        59           912
+ jdk.JavaErrorThrow                         56           855
+ jdk.JavaMonitorEnter                       49          1257
+ jdk.InitialSecurityProperty                46          2306
+ jdk.InitialSecurityProperty                46          2306
+ jdk.ThreadStart                            45           571
+ jdk.MethodTiming                           40          2043
+ jdk.DoubleFlag                             32          1290
+ jdk.InitialSystemProperty                  31          1425
+ jdk.InitialEnvironmentVariable             28          1810
+ jdk.CompilerQueueUtilization               22           452
+ jdk.OldGarbageCollection                   21           274
+ jdk.CodeCacheStatistics                    12           399
+ jdk.GCHeapMemoryPoolUsage                  12           456
+ jdk.DirectBufferStatistics                 11           225
+ jdk.NetworkUtilization                     11           187
+ jdk.ClassLoaderStatistics                  10           283
+ jdk.MetaspaceGCThreshold                    7           114
+ jdk.StringTableStatistics                   5           182
+ jdk.SymbolTableStatistics                   5           192
+ jdk.ThreadContextSwitchRate                 5            57
+ jdk.FileForce                               4           317
+ jdk.GCConfiguration                         4           101
+ jdk.GCHeapMemoryUsage                       4            81
+ jdk.JavaMonitorStatistics                   4            33
+ jdk.PhysicalMemory                          4            69
+ jdk.SwapSpace                               4            69
+ jdk.DeprecatedInvocation                    3            63
+ jdk.NativeLibraryLoad                       3           175
+ jdk.SystemProcess                           3           138
+ jdk.CPUInformation                          2          2922
+ jdk.CPUTimeStampCounter                     2            38
+ jdk.CodeCacheConfiguration                  2            92
+ jdk.CompilationFailure                      2            83
+ jdk.CompilerConfiguration                   2            22
+ jdk.GCHeapConfiguration                     2            50
+ jdk.GCSurvivorConfiguration                 2            20
+ jdk.GCTLABConfiguration                     2            24
+ jdk.JVMInformation                          2           683
+ jdk.JavaExceptionThrow                      2           126
+ jdk.Metadata                                2        221022
+ jdk.OSInformation                           2           474
+ jdk.Shutdown                                2            89
+ jdk.ThreadEnd                               2            19
+ jdk.VirtualizationInformation               2            62
+ jdk.YoungGenerationConfiguration            2            32
+ jdk.ActiveRecording                         1            59
+ jdk.ContainerCPUThrottling                  1            11
+ jdk.ContainerCPUUsage                       1            23
+ jdk.ContainerConfiguration                  1            69
+ jdk.ContainerConfiguration                  1            69
+ jdk.ContainerIOUsage                        1            15
+ jdk.ContainerMemoryUsage                    1            19
+ jdk.JavaErrorThrow                          1            14
+ jdk.MetaspaceAllocationFailure              1            14
+ jdk.SerializationMisdeclaration             1            59
+ jdk.AllocationRequiringGC                   0             0
+ jdk.BooleanFlagChanged                      0             0
+ jdk.CPUTimeSample                           0             0
+ jdk.CPUTimeSamplesLost                      0             0
+ jdk.ClassDefine                             0             0
+ jdk.ClassLoad                               0             0
+ jdk.ClassRedefinition                       0             0
+ jdk.ClassUnload                             0             0
+ jdk.CodeCacheFull                           0             0
+ jdk.CompilerInlining                        0             0
+ jdk.CompilerPhase                           0             0
+ jdk.ConcurrentModeFailure                   0             0
+ jdk.ContainerCPUThrottling                  0             0
+ jdk.ContainerCPUUsage                       0             0
+ jdk.ContainerIOUsage                        0             0
+ jdk.ContainerMemoryUsage                    0             0
+ jdk.ContinuationFreeze                      0             0
+ jdk.ContinuationFreezeFast                  0             0
+ jdk.ContinuationFreezeSlow                  0             0
+ jdk.ContinuationThaw                        0             0
+ jdk.ContinuationThawFast                    0             0
+ jdk.ContinuationThawSlow                    0             0
+ jdk.DataLoss                                0             0
+ jdk.Deserialization                         0             0
+ jdk.DirectBufferStatistics                  0             0
+ jdk.DoubleFlagChanged                       0             0
+ jdk.DumpReason                              0             0
+ jdk.EvacuationFailed                        0             0
+ jdk.ExceptionStatistics                     0             0
+ jdk.FileForce                               0             0
+ jdk.FileRead                                0             0
+ jdk.FileWrite                               0             0
+ jdk.FinalizerStatistics                     0             0
+ jdk.Flush                                   0             0
+ jdk.G1HeapRegionInformation                 0             0
+ jdk.G1HeapRegionTypeChange                  0             0
+ jdk.GCPhaseConcurrentLevel2                 0             0
+ jdk.GCPhasePauseLevel3                      0             0
+ jdk.GCPhasePauseLevel4                      0             0
+ jdk.HeapDump                                0             0
+ jdk.IntFlagChanged                          0             0
+ jdk.JITRestart                              0             0
+ jdk.JavaAgent                               0             0
+ jdk.JavaMonitorDeflate                      0             0
+ jdk.JavaMonitorInflate                      0             0
+ jdk.JavaMonitorNotify                       0             0
+ jdk.LongFlagChanged                         0             0
+ jdk.MetaspaceOOM                            0             0
+ jdk.MethodTiming                            0             0
+ jdk.MethodTrace                             0             0
+ jdk.NativeAgent                             0             0
+ jdk.NativeLibraryUnload                     0             0
+ jdk.NativeMemoryUsage                       0             0
+ jdk.NativeMemoryUsageTotal                  0             0
+ jdk.ObjectAllocationInNewTLAB               0             0
+ jdk.ObjectAllocationOutsideTLAB             0             0
+ jdk.ObjectCount                             0             0
+ jdk.ObjectCountAfterGC                      0             0
+ jdk.PSHeapSummary                           0             0
+ jdk.ParallelOldGarbageCollection            0             0
+ jdk.ProcessStart                            0             0
+ jdk.ProcessStart                            0             0
+ jdk.PromotionFailed                         0             0
+ jdk.RedefineClasses                         0             0
+ jdk.ReservedStackActivation                 0             0
+ jdk.RetransformClasses                      0             0
+ jdk.SafepointEnd                            0             0
+ jdk.SafepointLatency                        0             0
+ jdk.SafepointStateSynchronization           0             0
+ jdk.SecurityPropertyModification            0             0
+ jdk.SecurityPropertyModification            0             0
+ jdk.SecurityProviderService                 0             0
+ jdk.SecurityProviderService                 0             0
+ jdk.SerializationMisdeclaration             0             0
+ jdk.ShenandoahEvacuationInformation         0             0
+ jdk.ShenandoahHeapRegionInformation         0             0
+ jdk.ShenandoahHeapRegionStateChange         0             0
+ jdk.SocketRead                              0             0
+ jdk.SocketWrite                             0             0
+ jdk.StringFlagChanged                       0             0
+ jdk.SyncOnValueBasedClass                   0             0
+ jdk.SystemGC                                0             0
+ jdk.TLSHandshake                            0             0
+ jdk.TLSHandshake                            0             0
+ jdk.ThreadDump                              0             0
+ jdk.ThreadSleep                             0             0
+ jdk.UnsignedIntFlagChanged                  0             0
+ jdk.UnsignedLongFlagChanged                 0             0
+ jdk.VirtualThreadEnd                        0             0
+ jdk.VirtualThreadEnd                        0             0
+ jdk.VirtualThreadPinned                     0             0
+ jdk.VirtualThreadStart                      0             0
+ jdk.VirtualThreadStart                      0             0
+ jdk.VirtualThreadSubmitFailed               0             0
+ jdk.VirtualThreadSubmitFailed               0             0
+ jdk.X509Certificate                         0             0
+ jdk.X509Certificate                         0             0
+ jdk.X509Validation                          0             0
+ jdk.X509Validation                          0             0
+ jdk.ZAllocationStall                        0             0
+ jdk.ZOldGarbageCollection                   0             0
+ jdk.ZPageAllocation                         0             0
+ jdk.ZRelocationSet                          0             0
+ jdk.ZRelocationSetGroup                     0             0
+ jdk.ZStatisticsCounter                      0             0
+ jdk.ZStatisticsSampler                      0             0
+ jdk.ZThreadPhase                            0             0
+ jdk.ZUncommit                               0             0
+ jdk.ZYoungGarbageCollection                 0             0
++ /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/25.0.5-2/x64/bin/jfr print --json --events jdk.ExecutionSample --stack-depth 64 target/stash.jfr
+Window 1797923819.5078242 1797923853.632568 JVM CPU samples 449 with Stash frames 337
+Top sampled methods [('dev/stash/api/upload/Crc64Nvme.update', 36), ('java/security/DigestInputStream.java.management.rmi', 19), ('sun/nio/ch/SocketDispatcher.writev0', 19), ('dev/stash/erasure/ErasureCodec.decode', 19), ('com/backblaze/erasure/InputOutputByteTableCodingLoop.codeSomeShards', 18), ('javax/imageio/plugins/bmp.position', 16), ('dev/stash/api/actions/ObjectActions.copyExactly', 16), ('dev/stash/cluster/ShardInput.readPiece', 12), ('java/io/BufferedInputStream.java.management.rmi', 9), ('jdk/internal/net/http/HttpClientImpl$SelectorManager.platform', 9), ('dev/stash/api/upload/ChecksumAlgorithm$1.update', 8), ('javax/swing/border.put', 8), ('org/eclipse/jetty/io/ManagedSelector.submit', 7), ('java/io/BufferedInputStream.read1', 6), ('java/lang/ThreadLocal$ThreadLocalMap.getEntryAfterMiss', 6), ('jdk/internal/net/http/HttpClientImpl$SelectorManager.register', 5), ('jdk/internal/net/http/SocketTube.readAvailable', 5), ('jdk/internal/net/http/HttpClientImpl$SelectorManager.eventUpdated', 5), ('java/util/concurrent/locks/AbstractQueuedSynchronizer.signalNext', 4), ('java/lang/System$1.blockedOn', 4), ('java/lang/ThreadLocal.get', 3), ('java.lang.invoke.LambdaForm$MH/0x00000000332b1800.invoke', 3), ('javax/imageio/plugins/bmp.put', 3), ('java/util/concurrent/ForkJoinPool.awaitWork', 3), ('java/util/stream/ReferencePipeline$2$1.jrt:/jdk.net', 3)]
+First Stash or codec frame [('dev/stash/api/upload/Crc64Nvme.update', 36), ('dev/stash/cluster/ProgressStream.java.management.rmi', 36), ('dev/stash/cluster/ShardInput.readPiece', 33), ('dev/stash/cluster/Coordinator.internal', 24), ('dev/stash/erasure/ErasureCodec.encodeStream', 19), ('dev/stash/erasure/ErasureCodec.decode', 19), ('dev/stash/storage/ObjectMeta.readFrom', 18), ('com/backblaze/erasure/InputOutputByteTableCodingLoop.codeSomeShards', 18), ('dev/stash/cluster/RemoteShardStore.call', 17), ('dev/stash/api/body/ClientStreams$2.write', 17), ('dev/stash/api/actions/ObjectActions.copyExactly', 16), ('dev/stash/cluster/LocalShardStore$1.java.management.rmi', 15), ('dev/stash/api/upload/ChecksumAlgorithm$1.update', 8), ('dev/stash/storage/ObjectMeta.writeTo', 7), ('dev/stash/api/NodeHandler.handle', 5), ('dev/stash/cluster/Coordinator.lambda$stream$1', 5), ('dev/stash/cluster/LocalShardStore.call', 5), ('dev/stash/cluster/RemoteShardStore.probe', 5), ('dev/stash/storage/ObjectMeta.hashCode', 5), ('dev/stash/cluster/ShardInput.load', 4), ('dev/stash/api/SigV4.(Ljava/lang/Class;ILjava/lang/Class;Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/invoke/MethodHandle;', 4), ('dev/stash/cluster/Coordinator.scanLoop', 2), ('dev/stash/api/NodeHandler.handleS3', 2), ('dev/stash/storage/LocalStore.compareUtf8', 1), ('dev/stash/cluster/ShardStore.unpack', 1)]

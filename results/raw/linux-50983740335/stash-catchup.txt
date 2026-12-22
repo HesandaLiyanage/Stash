@@ -1,0 +1,1891 @@
+trial 1 catchup
++ docker compose -p measurestash down -v -t 2
+time="2026-12-22T07:21:30Z" level=warning msg="Warning: No resource found to remove for project \"measurestash\"."
++ docker compose -p measurestash up -d --no-build
+ Network measurestash_stash Creating 
+ Network measurestash_stash Created 
+ Volume measurestash_data-b Creating 
+ Volume measurestash_data-b Created 
+ Volume measurestash_data-c Creating 
+ Volume measurestash_data-c Created 
+ Volume measurestash_data-d Creating 
+ Volume measurestash_data-d Created 
+ Volume measurestash_data-e Creating 
+ Volume measurestash_data-e Created 
+ Volume measurestash_data-f Creating 
+ Volume measurestash_data-f Created 
+ Volume measurestash_data-a Creating 
+ Volume measurestash_data-a Created 
+ Container measurestash-stash-b-1 Creating 
+ Container measurestash-stash-f-1 Creating 
+ Container measurestash-stash-e-1 Creating 
+ Container measurestash-stash-c-1 Creating 
+ Container measurestash-stash-a-1 Creating 
+ Container measurestash-stash-d-1 Creating 
+ Container measurestash-stash-e-1 Created 
+ Container measurestash-stash-f-1 Created 
+ Container measurestash-stash-d-1 Created 
+ Container measurestash-stash-a-1 Created 
+ Container measurestash-stash-b-1 Created 
+ Container measurestash-stash-c-1 Created 
+ Container measurestash-haproxy-1 Creating 
+ Container measurestash-haproxy-1 Created 
+ Container measurestash-stash-a-1 Starting 
+ Container measurestash-stash-f-1 Starting 
+ Container measurestash-stash-c-1 Starting 
+ Container measurestash-stash-e-1 Starting 
+ Container measurestash-stash-d-1 Starting 
+ Container measurestash-stash-b-1 Starting 
+ Container measurestash-stash-b-1 Started 
+ Container measurestash-stash-c-1 Started 
+ Container measurestash-stash-e-1 Started 
+ Container measurestash-stash-f-1 Started 
+ Container measurestash-stash-a-1 Started 
+ Container measurestash-stash-d-1 Started 
+ Container measurestash-haproxy-1 Starting 
+ Container measurestash-haproxy-1 Started 
+stash_live_nodes 6
+stash_transitions_total 0
+stash_quorum_failures_total 0
+stash_degraded_reads_total 0
+stash_bit_rot_total 0
+stash_healed_total 0
+
+stash,a,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,1,6,,1,3,1,,0,,2,0,,0,L7OK,200,2,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,b,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,1,6,,1,3,2,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,c,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,2,4,,1,3,3,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,d,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,2,4,,1,3,4,,0,,2,0,,0,* L7OK,0,2,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,e,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,2,4,,1,3,5,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,f,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,1,4,,1,3,6,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
++ bash scripts/host.sh
+Tue Dec 22 07:21:38 UTC 2026
+31692eb5fe1702fc24bde75d4655fef35e8cc779
+Linux runnervmee2he 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 x86_64 GNU/Linux
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           48 bits physical, 57 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  4
+On-line CPU(s) list:                     0-3
+Vendor ID:                               GenuineIntel
+Model name:                              INTEL(R) XEON(R) PLATINUM 8573C
+CPU family:                              6
+Model:                                   207
+Thread(s) per core:                      2
+Core(s) per socket:                      2
+Socket(s):                               1
+Stepping:                                2
+CPU(s) scaling MHz:                      130%
+CPU max MHz:                             2300.0000
+CPU min MHz:                             800.0000
+BogoMIPS:                                4599.99
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq vmx ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch tpr_shadow ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves user_shstk avx_vnni avx512_bf16 vnmi avx512vbmi umip waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq la57 rdpid cldemote movdiri movdir64b fsrm serialize tsxldtrk ibt amx_bf16 avx512_fp16 amx_tile amx_int8 arch_capabilities
+Virtualization:                          VT-x
+Hypervisor vendor:                       Microsoft
+Virtualization type:                     full
+L1d cache:                               96 KiB (2 instances)
+L1i cache:                               64 KiB (2 instances)
+L2 cache:                                4 MiB (2 instances)
+L3 cache:                                260 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-3
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Not affected
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Vulnerable
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Vulnerable
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Retpolines; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Retpoline
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+               total        used        free      shared  buff/cache   available
+Mem:     16758362112  2116890624 12365111296    54128640  2692083712 14641471488
+Swap:     3221221376       69632  3221151744
+NAME           SIZE ROTA TYPE
+nvme0n1        150G    0 disk
+├─nvme0n1p1  148.9G    0 part
+├─nvme0n1p13  1023M    0 part
+├─nvme0n1p14     4M    0 part
+└─nvme0n1p15   106M    0 part
+Client: Docker Engine - Community
+ Version:           29.4.2
+ API version:       1.54
+ Go version:        go1.26.2
+ Git commit:        055a478
+ Built:             Fri May  1 10:24:04 2026
+ OS/Arch:           linux/amd64
+ Context:           default
+
+Server: Docker Engine - Community
+ Engine:
+  Version:          29.4.2
+  API version:      1.54 (minimum version 1.40)
+  Go version:       go1.26.2
+  Git commit:       d329809
+  Built:            Fri May  1 10:24:04 2026
+  OS/Arch:          linux/amd64
+  Experimental:     false
+ containerd:
+  Version:          v2.4.3
+  GitCommit:        4c315d1b6e22360ebab31214e9e4302f503988df
+ runc:
+  Version:          1.5.3
+  GitCommit:        v1.5.3-0-g46365c62
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+Docker CPUs 4 RAM 16758362112
+Docker Compose version v5.1.3
+Picked up JAVA_TOOL_OPTIONS: -Xmx256m -XX:ActiveProcessorCount=2 -Dstash.codingLoop=7
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)
+aws-cli/2.44.0 Python/3.14.10 Linux/7.0.0-1024-azure exe/x86_64.ubuntu.26
++ aws s3 ls
++ aws s3 mb s3://bench-stash
+make_bucket: bench-stash
++ docker compose -p measurestash stop -t 3 stash-f
+ Container measurestash-stash-f-1 Stopping 
+ Container measurestash-stash-f-1 Stopped 
+stash_live_nodes 5
+stash_transitions_total 1
+stash_quorum_failures_total 0
+stash_degraded_reads_total 0
+stash_bit_rot_total 0
+stash_healed_total 0
+
+stash,a,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,8,6,,1,3,1,,0,,2,0,,0,L7OK,200,2,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,b,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,8,6,,1,3,2,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,c,0,0,0,1,,1,747,378,,0,,0,0,0,0,UP,1,1,0,1,1,9,4,,1,3,3,,1,,2,0,,1,L7OK,200,1,0,1,0,0,0,0,,,,1,0,0,,,,,6,,,0,0,18,18,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,1,0,,,1,,0,0,18,18,0,1,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,d,0,0,0,1,,1,109,231,,0,,0,0,0,0,UP,1,1,0,1,1,9,4,,1,3,4,,1,,2,0,,1,L7OK,200,1,0,1,0,0,0,0,,,,1,0,0,,,,,7,,,0,0,4,4,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,1,0,,,1,,0,0,4,4,0,1,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,e,0,0,0,1,,1,771,154,,0,,0,0,0,0,UP,1,1,0,1,1,9,4,,1,3,5,,1,,2,0,,1,L7OK,200,1,0,1,0,0,0,0,,,,1,0,0,,,,,5,,,0,0,26,26,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,1,0,,,1,,0,0,26,26,0,1,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,f,0,0,0,0,,0,0,0,,0,,0,0,0,0,DOWN,1,1,0,3,2,0,4,,1,3,6,,0,,2,0,,0,L4TOUT,,2001,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer4 timeout,,2,2,0,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
++ aws s3api put-object --bucket bench-stash --key key0 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key1 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key2 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key3 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key4 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key5 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key6 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key7 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key8 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key9 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key10 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key11 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key12 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key13 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key14 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key15 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key16 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key17 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key18 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key19 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key20 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key21 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key22 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key23 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key24 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key25 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key26 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key27 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key28 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key29 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key30 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key31 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key32 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key33 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key34 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key35 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key36 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key37 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key38 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key39 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key40 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key41 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key42 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key43 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key44 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key45 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key46 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key47 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key48 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key49 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key50 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key51 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key52 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key53 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key54 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key55 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key56 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key57 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key58 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key59 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key60 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key61 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key62 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key63 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key64 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key65 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key66 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key67 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key68 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key69 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key70 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key71 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key72 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key73 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key74 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key75 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key76 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key77 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key78 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key79 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key80 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key81 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key82 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key83 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key84 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key85 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key86 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key87 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key88 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key89 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key90 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key91 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key92 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key93 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key94 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key95 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key96 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key97 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
++ aws s3api put-object --bucket bench-stash --key key98 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key99 --body target/disk-payload
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+{
+    "ETag": "\"10362f3ea3d2dbca3d64e9e577bb6d74\""
+}
+payload 4096 count 100 sha256 170f6ca76e0a32118cb4a30f84829fb213448cb59d023c4d0da97f1a75594cfb
++ docker compose -p measurestash start stash-f
+ Container measurestash-stash-f-1 Starting 
+ Container measurestash-stash-f-1 Started 
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
+{"offline": 60.000106703999336, "objects": 100, "payload": "170f6ca76e0a32118cb4a30f84829fb213448cb59d023c4d0da97f1a75594cfb", "labels_restored": 7.208239954000419}
+trial 2 catchup
++ docker compose -p measurestash down -v -t 2
+ Container measurestash-haproxy-1 Stopping 
+ Container measurestash-haproxy-1 Stopped 
+ Container measurestash-haproxy-1 Removing 
+ Container measurestash-haproxy-1 Removed 
+ Container measurestash-stash-c-1 Stopping 
+ Container measurestash-stash-e-1 Stopping 
+ Container measurestash-stash-d-1 Stopping 
+ Container measurestash-stash-f-1 Stopping 
+ Container measurestash-stash-a-1 Stopping 
+ Container measurestash-stash-b-1 Stopping 
+ Container measurestash-stash-a-1 Stopped 
+ Container measurestash-stash-a-1 Removing 
+ Container measurestash-stash-a-1 Removed 
+ Container measurestash-stash-f-1 Stopped 
+ Container measurestash-stash-f-1 Removing 
+ Container measurestash-stash-f-1 Removed 
+ Container measurestash-stash-b-1 Stopped 
+ Container measurestash-stash-b-1 Removing 
+ Container measurestash-stash-e-1 Stopped 
+ Container measurestash-stash-e-1 Removing 
+ Container measurestash-stash-d-1 Stopped 
+ Container measurestash-stash-d-1 Removing 
+ Container measurestash-stash-b-1 Removed 
+ Container measurestash-stash-e-1 Removed 
+ Container measurestash-stash-c-1 Stopped 
+ Container measurestash-stash-c-1 Removing 
+ Container measurestash-stash-d-1 Removed 
+ Container measurestash-stash-c-1 Removed 
+ Network measurestash_stash Removing 
+ Volume measurestash_data-d Removing 
+ Volume measurestash_data-a Removing 
+ Volume measurestash_data-f Removing 
+ Volume measurestash_data-e Removing 
+ Volume measurestash_data-b Removing 
+ Volume measurestash_data-f Removed 
+ Volume measurestash_data-c Removing 
+ Network measurestash_stash Removed 
+ Volume measurestash_data-a Removed 
+ Volume measurestash_data-e Removed 
+ Volume measurestash_data-d Removed 
+ Volume measurestash_data-c Removed 
+ Volume measurestash_data-b Removed 
++ docker compose -p measurestash up -d --no-build
+ Network measurestash_stash Creating 
+ Network measurestash_stash Created 
+ Volume measurestash_data-f Creating 
+ Volume measurestash_data-f Created 
+ Volume measurestash_data-a Creating 
+ Volume measurestash_data-a Created 
+ Volume measurestash_data-b Creating 
+ Volume measurestash_data-b Created 
+ Volume measurestash_data-c Creating 
+ Volume measurestash_data-c Created 
+ Volume measurestash_data-d Creating 
+ Volume measurestash_data-d Created 
+ Volume measurestash_data-e Creating 
+ Volume measurestash_data-e Created 
+ Container measurestash-stash-a-1 Creating 
+ Container measurestash-stash-e-1 Creating 
+ Container measurestash-stash-c-1 Creating 
+ Container measurestash-stash-d-1 Creating 
+ Container measurestash-stash-f-1 Creating 
+ Container measurestash-stash-b-1 Creating 
+ Container measurestash-stash-f-1 Created 
+ Container measurestash-stash-c-1 Created 
+ Container measurestash-stash-b-1 Created 
+ Container measurestash-stash-d-1 Created 
+ Container measurestash-stash-e-1 Created 
+ Container measurestash-stash-a-1 Created 
+ Container measurestash-haproxy-1 Creating 
+ Container measurestash-haproxy-1 Created 
+ Container measurestash-stash-d-1 Starting 
+ Container measurestash-stash-b-1 Starting 
+ Container measurestash-stash-a-1 Starting 
+ Container measurestash-stash-e-1 Starting 
+ Container measurestash-stash-f-1 Starting 
+ Container measurestash-stash-c-1 Starting 
+ Container measurestash-stash-c-1 Started 
+ Container measurestash-stash-b-1 Started 
+ Container measurestash-stash-e-1 Started 
+ Container measurestash-stash-d-1 Started 
+ Container measurestash-stash-a-1 Started 
+ Container measurestash-stash-f-1 Started 
+ Container measurestash-haproxy-1 Starting 
+ Container measurestash-haproxy-1 Started 
+stash_live_nodes 6
+stash_transitions_total 0
+stash_quorum_failures_total 0
+stash_degraded_reads_total 0
+stash_bit_rot_total 0
+stash_healed_total 0
+
+stash,a,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,1,6,,1,3,1,,0,,2,0,,0,L7OK,200,2,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,b,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,1,6,,1,3,2,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,c,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,2,4,,1,3,3,,0,,2,0,,0,L7OK,200,2,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,d,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,2,4,,1,3,4,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,e,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,2,4,,1,3,5,,0,,2,0,,0,L7OK,200,2,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,f,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,1,4,,1,3,6,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
++ bash scripts/host.sh
+Tue Dec 22 07:23:03 UTC 2026
+31692eb5fe1702fc24bde75d4655fef35e8cc779
+Linux runnervmee2he 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 x86_64 GNU/Linux
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           48 bits physical, 57 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  4
+On-line CPU(s) list:                     0-3
+Vendor ID:                               GenuineIntel
+Model name:                              INTEL(R) XEON(R) PLATINUM 8573C
+CPU family:                              6
+Model:                                   207
+Thread(s) per core:                      2
+Core(s) per socket:                      2
+Socket(s):                               1
+Stepping:                                2
+CPU(s) scaling MHz:                      129%
+CPU max MHz:                             2300.0000
+CPU min MHz:                             800.0000
+BogoMIPS:                                4599.99
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq vmx ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch tpr_shadow ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves user_shstk avx_vnni avx512_bf16 vnmi avx512vbmi umip waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq la57 rdpid cldemote movdiri movdir64b fsrm serialize tsxldtrk ibt amx_bf16 avx512_fp16 amx_tile amx_int8 arch_capabilities
+Virtualization:                          VT-x
+Hypervisor vendor:                       Microsoft
+Virtualization type:                     full
+L1d cache:                               96 KiB (2 instances)
+L1i cache:                               64 KiB (2 instances)
+L2 cache:                                4 MiB (2 instances)
+L3 cache:                                260 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-3
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Not affected
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Vulnerable
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Vulnerable
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Retpolines; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Retpoline
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+               total        used        free      shared  buff/cache   available
+Mem:     16758362112  1961455616 12519063552    54128640  2693570560 14796906496
+Swap:     3221221376       69632  3221151744
+NAME           SIZE ROTA TYPE
+nvme0n1        150G    0 disk
+├─nvme0n1p1  148.9G    0 part
+├─nvme0n1p13  1023M    0 part
+├─nvme0n1p14     4M    0 part
+└─nvme0n1p15   106M    0 part
+Client: Docker Engine - Community
+ Version:           29.4.2
+ API version:       1.54
+ Go version:        go1.26.2
+ Git commit:        055a478
+ Built:             Fri May  1 10:24:04 2026
+ OS/Arch:           linux/amd64
+ Context:           default
+
+Server: Docker Engine - Community
+ Engine:
+  Version:          29.4.2
+  API version:      1.54 (minimum version 1.40)
+  Go version:       go1.26.2
+  Git commit:       d329809
+  Built:            Fri May  1 10:24:04 2026
+  OS/Arch:          linux/amd64
+  Experimental:     false
+ containerd:
+  Version:          v2.4.3
+  GitCommit:        4c315d1b6e22360ebab31214e9e4302f503988df
+ runc:
+  Version:          1.5.3
+  GitCommit:        v1.5.3-0-g46365c62
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+Docker CPUs 4 RAM 16758362112
+Docker Compose version v5.1.3
+Picked up JAVA_TOOL_OPTIONS: -Xmx256m -XX:ActiveProcessorCount=2 -Dstash.codingLoop=7
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)
+aws-cli/2.44.0 Python/3.14.10 Linux/7.0.0-1024-azure exe/x86_64.ubuntu.26
++ aws s3 ls
++ aws s3 mb s3://bench-stash
+make_bucket: bench-stash
++ docker compose -p measurestash stop -t 3 stash-f
+ Container measurestash-stash-f-1 Stopping 
+ Container measurestash-stash-f-1 Stopped 
+stash_live_nodes 5
+stash_transitions_total 1
+stash_quorum_failures_total 0
+stash_degraded_reads_total 0
+stash_bit_rot_total 0
+stash_healed_total 0
+
+stash,a,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,8,6,,1,3,1,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,b,0,0,0,1,,1,771,154,,0,,0,0,0,0,UP,1,1,0,1,1,8,6,,1,3,2,,1,,2,0,,1,L7OK,200,1,0,1,0,0,0,0,,,,1,0,0,,,,,5,,,0,0,37,37,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,1,0,,,1,,0,0,37,37,0,1,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,c,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,9,4,,1,3,3,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,d,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,9,4,,1,3,4,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,e,0,0,0,1,,1,747,378,,0,,0,0,0,0,UP,1,1,0,1,1,9,4,,1,3,5,,1,,2,0,,1,L7OK,200,1,0,1,0,0,0,0,,,,1,0,0,,,,,6,,,0,0,18,18,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,1,0,,,1,,0,0,18,18,0,1,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,f,0,0,0,1,,1,109,231,,0,,0,0,0,0,DOWN,1,1,0,3,2,0,4,,1,3,6,,1,,2,0,,1,L4TOUT,,2001,0,1,0,0,0,0,,,,1,0,0,,,,,7,,,0,0,5,5,,,,Layer4 timeout,,2,2,0,,,,,,http,,,,,,,,0,1,0,,,0,,0,0,5,5,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+++  aws s3api put-object --bucket bench-stash --key key1 --body target/disk-payload
+aws s3api put-object --bucket bench-stash --key key0 --body target/disk-payload+ aws s3api put-object --bucket bench-stash --key key2 --body target/disk-payload
++ 
+aws s3api put-object --bucket bench-stash --key key3 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key4 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key5 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key6 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key7 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key8 --body target/disk-payload
+++ aws s3api put-object --bucket bench-stash --key key10 --body target/disk-payload
+ aws s3api put-object --bucket bench-stash --key key9 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key11 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key12 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key13 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key14 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key15 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key16 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key17 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key18 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key19 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key20 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key21 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key22 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key23 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key24 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key25 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key26 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key27 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key28 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key29 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key30 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key31 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key32 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key33 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key34 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key35 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key36 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key37 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key38 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key39 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key40 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key41 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key42 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key43 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key44 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key45 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key46 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key47 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key48 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key49 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key50 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key51 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key52 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key53 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key54 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key55 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key56 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key57 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key58 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key59 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key60 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key61 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key62 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key63 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key64 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key65 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key66 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key67 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key68 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key69 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key70 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key71 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key72 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key73 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key74 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key75 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key76 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key77 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key78 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key79 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key80 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key81 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key82 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key83 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key84 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key85 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key86 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key87 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key88 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key89 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key90 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key91 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key92 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key93 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key94 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key95 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key96 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key97 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
++ aws s3api put-object --bucket bench-stash --key key98 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key99 --body target/disk-payload
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+{
+    "ETag": "\"0f079ac61f1af37445dacd1cd0f72114\""
+}
+payload 4096 count 100 sha256 a0c9a9bf680a4bbd95c56ab87adb24799120feff0d309ae1b5c90237fb3f2bd1
++ docker compose -p measurestash start stash-f
+ Container measurestash-stash-f-1 Starting 
+ Container measurestash-stash-f-1 Started 
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
+{"offline": 60.00009043400041, "objects": 100, "payload": "a0c9a9bf680a4bbd95c56ab87adb24799120feff0d309ae1b5c90237fb3f2bd1", "labels_restored": 6.640658888999496}
+trial 3 catchup
++ docker compose -p measurestash down -v -t 2
+ Container measurestash-haproxy-1 Stopping 
+ Container measurestash-haproxy-1 Stopped 
+ Container measurestash-haproxy-1 Removing 
+ Container measurestash-haproxy-1 Removed 
+ Container measurestash-stash-f-1 Stopping 
+ Container measurestash-stash-a-1 Stopping 
+ Container measurestash-stash-d-1 Stopping 
+ Container measurestash-stash-c-1 Stopping 
+ Container measurestash-stash-e-1 Stopping 
+ Container measurestash-stash-b-1 Stopping 
+ Container measurestash-stash-b-1 Stopped 
+ Container measurestash-stash-b-1 Removing 
+ Container measurestash-stash-b-1 Removed 
+ Container measurestash-stash-f-1 Stopped 
+ Container measurestash-stash-f-1 Removing 
+ Container measurestash-stash-f-1 Removed 
+ Container measurestash-stash-d-1 Stopped 
+ Container measurestash-stash-d-1 Removing 
+ Container measurestash-stash-d-1 Removed 
+ Container measurestash-stash-e-1 Stopped 
+ Container measurestash-stash-e-1 Removing 
+ Container measurestash-stash-a-1 Stopped 
+ Container measurestash-stash-a-1 Removing 
+ Container measurestash-stash-c-1 Stopped 
+ Container measurestash-stash-c-1 Removing 
+ Container measurestash-stash-a-1 Removed 
+ Container measurestash-stash-e-1 Removed 
+ Container measurestash-stash-c-1 Removed 
+ Volume measurestash_data-b Removing 
+ Volume measurestash_data-d Removing 
+ Volume measurestash_data-a Removing 
+ Volume measurestash_data-f Removing 
+ Network measurestash_stash Removing 
+ Volume measurestash_data-c Removing 
+ Volume measurestash_data-e Removing 
+ Volume measurestash_data-a Removed 
+ Network measurestash_stash Removed 
+ Volume measurestash_data-e Removed 
+ Volume measurestash_data-c Removed 
+ Volume measurestash_data-b Removed 
+ Volume measurestash_data-f Removed 
+ Volume measurestash_data-d Removed 
++ docker compose -p measurestash up -d --no-build
+ Network measurestash_stash Creating 
+ Network measurestash_stash Created 
+ Volume measurestash_data-b Creating 
+ Volume measurestash_data-b Created 
+ Volume measurestash_data-c Creating 
+ Volume measurestash_data-c Created 
+ Volume measurestash_data-d Creating 
+ Volume measurestash_data-d Created 
+ Volume measurestash_data-e Creating 
+ Volume measurestash_data-e Created 
+ Volume measurestash_data-f Creating 
+ Volume measurestash_data-f Created 
+ Volume measurestash_data-a Creating 
+ Volume measurestash_data-a Created 
+ Container measurestash-stash-d-1 Creating 
+ Container measurestash-stash-e-1 Creating 
+ Container measurestash-stash-a-1 Creating 
+ Container measurestash-stash-c-1 Creating 
+ Container measurestash-stash-b-1 Creating 
+ Container measurestash-stash-f-1 Creating 
+ Container measurestash-stash-a-1 Created 
+ Container measurestash-stash-d-1 Created 
+ Container measurestash-stash-b-1 Created 
+ Container measurestash-stash-e-1 Created 
+ Container measurestash-stash-c-1 Created 
+ Container measurestash-stash-f-1 Created 
+ Container measurestash-haproxy-1 Creating 
+ Container measurestash-haproxy-1 Created 
+ Container measurestash-stash-b-1 Starting 
+ Container measurestash-stash-c-1 Starting 
+ Container measurestash-stash-e-1 Starting 
+ Container measurestash-stash-f-1 Starting 
+ Container measurestash-stash-a-1 Starting 
+ Container measurestash-stash-d-1 Starting 
+ Container measurestash-stash-f-1 Started 
+ Container measurestash-stash-d-1 Started 
+ Container measurestash-stash-b-1 Started 
+ Container measurestash-stash-e-1 Started 
+ Container measurestash-stash-c-1 Started 
+ Container measurestash-stash-a-1 Started 
+ Container measurestash-haproxy-1 Starting 
+ Container measurestash-haproxy-1 Started 
+stash_live_nodes 6
+stash_transitions_total 0
+stash_quorum_failures_total 0
+stash_degraded_reads_total 0
+stash_bit_rot_total 0
+stash_healed_total 0
+
+stash,a,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,1,6,,1,3,1,,0,,2,0,,0,L7OK,200,2,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,b,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,1,6,,1,3,2,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,c,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,0,6,,1,3,3,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,d,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,2,4,,1,3,4,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,e,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,2,4,,1,3,5,,0,,2,0,,0,L7OK,200,2,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,f,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,1,4,,1,3,6,,0,,2,0,,0,L7OK,200,5,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
++ bash scripts/host.sh
+Tue Dec 22 07:24:27 UTC 2026
+31692eb5fe1702fc24bde75d4655fef35e8cc779
+Linux runnervmee2he 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 x86_64 GNU/Linux
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           48 bits physical, 57 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  4
+On-line CPU(s) list:                     0-3
+Vendor ID:                               GenuineIntel
+Model name:                              INTEL(R) XEON(R) PLATINUM 8573C
+CPU family:                              6
+Model:                                   207
+Thread(s) per core:                      2
+Core(s) per socket:                      2
+Socket(s):                               1
+Stepping:                                2
+CPU(s) scaling MHz:                      131%
+CPU max MHz:                             2300.0000
+CPU min MHz:                             800.0000
+BogoMIPS:                                4599.99
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid aperfmperf tsc_known_freq pni pclmulqdq vmx ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch tpr_shadow ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves user_shstk avx_vnni avx512_bf16 vnmi avx512vbmi umip waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq la57 rdpid cldemote movdiri movdir64b fsrm serialize tsxldtrk ibt amx_bf16 avx512_fp16 amx_tile amx_int8 arch_capabilities
+Virtualization:                          VT-x
+Hypervisor vendor:                       Microsoft
+Virtualization type:                     full
+L1d cache:                               96 KiB (2 instances)
+L1i cache:                               64 KiB (2 instances)
+L2 cache:                                4 MiB (2 instances)
+L3 cache:                                260 MiB (1 instance)
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-3
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Ghostwrite:                Not affected
+Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Not affected
+Vulnerability Old microcode:             Not affected
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Vulnerable
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Vulnerable
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Retpolines; STIBP disabled; RSB filling; PBRSB-eIBRS Not affected; BHI Retpoline
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Not affected
+Vulnerability Vmscape:                   Not affected
+               total        used        free      shared  buff/cache   available
+Mem:     16758362112  1898106880 12582150144    54136832  2693836800 14860255232
+Swap:     3221221376       69632  3221151744
+NAME           SIZE ROTA TYPE
+nvme0n1        150G    0 disk
+├─nvme0n1p1  148.9G    0 part
+├─nvme0n1p13  1023M    0 part
+├─nvme0n1p14     4M    0 part
+└─nvme0n1p15   106M    0 part
+Client: Docker Engine - Community
+ Version:           29.4.2
+ API version:       1.54
+ Go version:        go1.26.2
+ Git commit:        055a478
+ Built:             Fri May  1 10:24:04 2026
+ OS/Arch:           linux/amd64
+ Context:           default
+
+Server: Docker Engine - Community
+ Engine:
+  Version:          29.4.2
+  API version:      1.54 (minimum version 1.40)
+  Go version:       go1.26.2
+  Git commit:       d329809
+  Built:            Fri May  1 10:24:04 2026
+  OS/Arch:          linux/amd64
+  Experimental:     false
+ containerd:
+  Version:          v2.4.3
+  GitCommit:        4c315d1b6e22360ebab31214e9e4302f503988df
+ runc:
+  Version:          1.5.3
+  GitCommit:        v1.5.3-0-g46365c62
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+Docker CPUs 4 RAM 16758362112
+Docker Compose version v5.1.3
+Picked up JAVA_TOOL_OPTIONS: -Xmx256m -XX:ActiveProcessorCount=2 -Dstash.codingLoop=7
+openjdk version "25.0.5.1" 2026-11-17 LTS
+OpenJDK Runtime Environment Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS)
+OpenJDK 64-Bit Server VM Temurin-25.0.5.1+2 (build 25.0.5.1+2-LTS, mixed mode, sharing)
+aws-cli/2.44.0 Python/3.14.10 Linux/7.0.0-1024-azure exe/x86_64.ubuntu.26
++ aws s3 ls
++ aws s3 mb s3://bench-stash
+make_bucket: bench-stash
++ docker compose -p measurestash stop -t 3 stash-f
+ Container measurestash-stash-f-1 Stopping 
+ Container measurestash-stash-f-1 Stopped 
+stash_live_nodes 5
+stash_transitions_total 1
+stash_quorum_failures_total 0
+stash_degraded_reads_total 0
+stash_bit_rot_total 0
+stash_healed_total 0
+
+stash,a,0,0,0,1,,1,109,231,,0,,0,0,0,0,UP,1,1,0,1,1,8,6,,1,3,1,,1,,2,0,,1,L7OK,200,1,0,1,0,0,0,0,,,,1,0,0,,,,,7,,,0,0,4,4,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,1,0,,,1,,0,0,4,4,0,1,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,b,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,8,6,,1,3,2,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,c,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,7,6,,1,3,3,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,d,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,9,4,,1,3,4,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,e,0,0,0,0,,0,0,0,,0,,0,0,0,0,UP,1,1,0,1,1,9,4,,1,3,5,,0,,2,0,,0,L7OK,200,1,0,0,0,0,0,0,,,,0,0,0,,,,,-1,,,0,0,0,0,,,,Layer7 check passed,,2,2,3,,,,,,http,,,,,,,,0,0,0,,,0,,0,0,0,0,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+stash,f,0,0,0,1,,2,1518,532,,0,,0,0,0,0,DOWN,1,1,0,3,2,0,4,,1,3,6,,2,,2,0,,2,L4TOUT,,2002,0,2,0,0,0,0,,,,2,0,0,,,,,5,,,0,0,17,17,,,,Layer4 timeout,,2,2,0,,,,,,http,,,,,,,,0,2,0,,,0,,0,0,17,17,0,0,0,0,1,1,,,,0,,,,,,,,,,-,0,0,0,0,0,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
++ +aws s3api put-object --bucket bench-stash --key key0 --body target/disk-payload
+ aws s3api put-object --bucket bench-stash --key key1 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key2 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key3 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key4 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key5 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key6 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key7 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key8 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key9 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key10 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key11 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key12 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key13 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key14 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key15 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key16 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key17 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key18 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key19 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key20 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key21 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key22 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key23 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key24 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key25 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key26 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key27 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key28 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key29 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key30 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key31 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key32 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key33 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key34 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key35 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key36 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key37 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key38 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key39 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key40 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key41 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key42 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key43 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key44 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key45 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key46 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key47 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key48 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key49 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key50 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key51 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key52 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key53 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key54 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key55 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key56 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key57 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key58 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key59 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key60 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key61 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key62 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key63 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key64 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key65 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key66 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key67 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key68 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key69 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key70 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key71 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key72 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key73 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key74 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key75 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key76 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key77 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key78 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key79 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key80 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key81 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key82 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key83 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key84 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key85 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key86 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key87 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key88 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key89 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key90 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key91 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key92 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key93 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key94 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key95 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key96 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key97 --body target/disk-payload
++ aws s3api put-object --bucket bench-stash --key key98 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
++ aws s3api put-object --bucket bench-stash --key key99 --body target/disk-payload
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+{
+    "ETag": "\"92c604e10f7d8592571030379896621b\""
+}
+payload 4096 count 100 sha256 a4c1565c6b81f1eb6b362815c00de61ef5b5b5ddae43526b19a7a70addb7d94b
++ docker compose -p measurestash start stash-f
+ Container measurestash-stash-f-1 Starting 
+ Container measurestash-stash-f-1 Started 
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
++ docker compose -p measurestash exec -T stash-f sh -ec 'find /data/bench-stash -name meta | wc -l'
+{"offline": 60.000095522000265, "objects": 100, "payload": "a4c1565c6b81f1eb6b362815c00de61ef5b5b5ddae43526b19a7a70addb7d94b", "labels_restored": 7.072493003999625}
++ docker compose -p measurestash down -v -t 2
+ Container measurestash-haproxy-1 Stopping 
+ Container measurestash-haproxy-1 Stopped 
+ Container measurestash-haproxy-1 Removing 
+ Container measurestash-haproxy-1 Removed 
+ Container measurestash-stash-d-1 Stopping 
+ Container measurestash-stash-a-1 Stopping 
+ Container measurestash-stash-e-1 Stopping 
+ Container measurestash-stash-b-1 Stopping 
+ Container measurestash-stash-f-1 Stopping 
+ Container measurestash-stash-c-1 Stopping 
+ Container measurestash-stash-b-1 Stopped 
+ Container measurestash-stash-b-1 Removing 
+ Container measurestash-stash-b-1 Removed 
+ Container measurestash-stash-f-1 Stopped 
+ Container measurestash-stash-f-1 Removing 
+ Container measurestash-stash-e-1 Stopped 
+ Container measurestash-stash-e-1 Removing 
+ Container measurestash-stash-f-1 Removed 
+ Container measurestash-stash-e-1 Removed 
+ Container measurestash-stash-c-1 Stopped 
+ Container measurestash-stash-c-1 Removing 
+ Container measurestash-stash-d-1 Stopped 
+ Container measurestash-stash-d-1 Removing 
+ Container measurestash-stash-c-1 Removed 
+ Container measurestash-stash-d-1 Removed 
+ Container measurestash-stash-a-1 Stopped 
+ Container measurestash-stash-a-1 Removing 
+ Container measurestash-stash-a-1 Removed 
+ Volume measurestash_data-e Removing 
+ Volume measurestash_data-b Removing 
+ Volume measurestash_data-f Removing 
+ Volume measurestash_data-d Removing 
+ Volume measurestash_data-c Removing 
+ Network measurestash_stash Removing 
+ Volume measurestash_data-a Removing 
+ Volume measurestash_data-f Removed 
+ Network measurestash_stash Removed 
+ Volume measurestash_data-e Removed 
+ Volume measurestash_data-c Removed 
+ Volume measurestash_data-a Removed 
+ Volume measurestash_data-d Removed 
+ Volume measurestash_data-b Removed 

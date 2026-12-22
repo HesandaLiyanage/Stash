@@ -1,0 +1,12 @@
+
+Report: GET. Concurrency: 16. Ran: 1m58s
+ * Average: 685.04 MiB/s, 10.70 obj/s
+ * Reqs: Avg: 1491.8ms, 50%: 1507.6ms, 90%: 1692.8ms, 99%: 1858.1ms, Fastest: 637.4ms, Slowest: 1933.3ms, StdDev: 165.1ms
+ * TTFB: Avg: 97ms, Best: 23ms, 25th: 76ms, Median: 93ms, 75th: 114ms, 90th: 144ms, 99th: 203ms, Worst: 260ms StdDev: 32ms
+
+Throughput, split into 118 x 1s:
+ * Fastest: 730.4MiB/s, 11.41 obj/s
+ * 50% Median: 685.9MiB/s, 10.72 obj/s
+ * Slowest: 645.4MiB/s, 10.08 obj/s
+
+
