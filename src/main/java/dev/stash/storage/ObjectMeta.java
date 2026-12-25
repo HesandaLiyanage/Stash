@@ -28,6 +28,17 @@ public record ObjectMeta(String key, long size, String etag, String contentType,
         return new ObjectMeta(key, size, etag, contentType, lastModified, dataFile, index, dataShards, parityShards, blockSize);
     }
 
+    /** Whether two labels describe the exact same version of an object (ignoring shardIndex). */
+    public boolean sameVersion(ObjectMeta other) {
+        return size == other.size
+                && dataShards == other.dataShards
+                && parityShards == other.parityShards
+                && blockSize == other.blockSize
+                && key.equals(other.key)
+                && etag.equals(other.etag)
+                && dataFile.equals(other.dataFile);
+    }
+
     void writeTo(Writer out) throws IOException {
         Properties p = new Properties();
         p.setProperty("key", key);
@@ -43,12 +54,12 @@ public record ObjectMeta(String key, long size, String etag, String contentType,
         p.store(out, null);
     }
 
-    /** @throws CorruptLabelException if a field is missing or unreadable */
+    /** @throws CorruptLabelException if a field is missing, unreadable, or out of bounds */
     static ObjectMeta readFrom(Reader in) throws IOException {
         Properties p = new Properties();
         try {
             p.load(in);
-            return new ObjectMeta(
+            ObjectMeta meta = new ObjectMeta(
                     required(p, "key"),
                     Long.parseLong(required(p, "size")),
                     required(p, "etag"),
@@ -59,11 +70,37 @@ public record ObjectMeta(String key, long size, String etag, String contentType,
                     Integer.parseInt(required(p, "dataShards")),
                     Integer.parseInt(required(p, "parityShards")),
                     Integer.parseInt(required(p, "blockSize")));
+            validate(meta);
+            return meta;
         } catch (IllegalArgumentException | DateTimeException e) {   // includes NumberFormatException
             throw new CorruptLabelException(e.getMessage());
         } catch (CharacterCodingException e) {
             // Bytes that aren't UTF-8 (bit rot). Other IOExceptions are real disk errors and pass through.
             throw new CorruptLabelException("not valid UTF-8");
+        }
+    }
+
+    private static void validate(ObjectMeta meta) throws CorruptLabelException {
+        if (meta.size < 0) {
+            throw new CorruptLabelException("negative size: " + meta.size);
+        }
+        if (meta.dataShards <= 0) {
+            throw new CorruptLabelException("invalid dataShards: " + meta.dataShards);
+        }
+        if (meta.parityShards < 0) {
+            throw new CorruptLabelException("invalid parityShards: " + meta.parityShards);
+        }
+        if (meta.blockSize <= 0) {
+            throw new CorruptLabelException("invalid blockSize: " + meta.blockSize);
+        }
+        if (meta.shardIndex < 0 || meta.shardIndex >= meta.dataShards + meta.parityShards) {
+            throw new CorruptLabelException("invalid shardIndex: " + meta.shardIndex);
+        }
+        if (!meta.dataFile.startsWith("data-")
+                || meta.dataFile.contains("/")
+                || meta.dataFile.contains("\\")
+                || meta.dataFile.contains("..")) {
+            throw new CorruptLabelException("invalid dataFile: " + meta.dataFile);
         }
     }
 

@@ -216,10 +216,33 @@ public final class LocalStore {
      * </ul>
      */
     public void commit(PendingWrite write, ObjectMeta meta) throws IOException {
+        String oldDataFile = commitKeepOld(write, meta);
+        if (oldDataFile != null) {
+            removeOldData(write.dir, oldDataFile);
+        }
+    }
+
+    /**
+     * Step 3a (for multi-disk callers): switches the label to the sealed data file without deleting the previous
+     * data file yet. Returns the previous {@code dataFile} name (or null) so the caller can remove it once the
+     * cross-disk switch has settled.
+     */
+    public String commitKeepOld(PendingWrite write, ObjectMeta meta) throws IOException {
         if (!write.sealed || !meta.dataFile().equals(write.dataFile())) {
             throw new IllegalStateException("commit needs the sealed data file the label names: " + write.dataFile());
         }
-        switchLabel(write.dir, meta, () -> Files.deleteIfExists(write.data), () -> deleteIfEmpty(write.dir));
+        return switchLabelKeepOld(write.dir, meta, () -> Files.deleteIfExists(write.data), () -> deleteIfEmpty(write.dir));
+    }
+
+    /**
+     * Step 3b (for multi-disk callers): best-effort removal of a superseded data file after the cross-disk switch
+     * has settled. Re-checks the current label under lock so it can never delete the active version.
+     */
+    public void removeOldData(String bucket, String key, String oldDataFile) {
+        if (oldDataFile == null) {
+            return;
+        }
+        removeOldData(objectDir(bucket, key), oldDataFile);
     }
 
     /** Undoes {@link #begin}: closes and deletes the data file. Problems are attached to {@code failure}. */
@@ -303,6 +326,17 @@ public final class LocalStore {
      * {@code undoBeforeRename} runs if the switch fails before the rename (see {@link #commit}).
      */
     private void switchLabel(Path dir, ObjectMeta meta, CleanupStep... undoBeforeRename) throws IOException {
+        String oldDataFile = switchLabelKeepOld(dir, meta, undoBeforeRename);
+        if (oldDataFile != null) {
+            removeOldData(dir, oldDataFile);
+        }
+    }
+
+    /**
+     * Atomically points the folder's label at {@code meta.dataFile()} and syncs the folder, returning the
+     * previous version's data file name (if different) without deleting it yet.
+     */
+    private String switchLabelKeepOld(Path dir, ObjectMeta meta, CleanupStep... undoBeforeRename) throws IOException {
         ReentrantLock lock = lockFor(dir);
         lock.lock();
         try {
@@ -329,12 +363,26 @@ public final class LocalStore {
                 throw e;
             }
             LOG.debug("   label   {}  now points to {}", show(dir.resolve(META)), show(meta.dataFile()));
-            if (old != null && !old.dataFile().equals(meta.dataFile())) {
-                tidyAfterCommit("old version " + show(old.dataFile()), () -> {
-                    Files.deleteIfExists(dir.resolve(old.dataFile()));
-                    LOG.debug("   removed old version {}", show(old.dataFile()));
-                });
+            return (old != null && !old.dataFile().equals(meta.dataFile())) ? old.dataFile() : null;
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    private void removeOldData(Path dir, String oldDataFile) {
+        ReentrantLock lock = lockFor(dir);
+        lock.lock();
+        try {
+            ObjectMeta current = readMetaOrNullIfCorrupt(dir);
+            if (current != null && oldDataFile.equals(current.dataFile())) {
+                return;   // still active: never remove
             }
+            tidyAfterCommit("old version " + show(oldDataFile), () -> {
+                Files.deleteIfExists(dir.resolve(oldDataFile));
+                LOG.debug("   removed old version {}", show(oldDataFile));
+            });
+        } catch (IOException e) {
+            LOG.warn("   could not inspect label before removing {} ({}); recovery will", show(oldDataFile), e.toString());
         } finally {
             lock.unlock();
         }

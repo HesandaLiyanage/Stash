@@ -1,6 +1,7 @@
 package dev.stash.erasure;
 
 import dev.stash.erasure.error.NotEnoughShardsException;
+import dev.stash.storage.BucketName;
 import dev.stash.storage.LocalStore;
 import dev.stash.storage.LocalStore.BucketInfo;
 import dev.stash.storage.LocalStore.FolderState;
@@ -17,6 +18,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.DigestInputStream;
 import java.security.MessageDigest;
@@ -60,6 +63,7 @@ public final class ErasureStore {
     private static final Logger LOG = LoggerFactory.getLogger(ErasureStore.class);
     private static final int CRC_BYTES = 4;
 
+    private final Path dataDir;
     private final ErasureCodec codec = ErasureCodec.STANDARD;
     private final List<LocalStore> disks = new ArrayList<>();
 
@@ -70,6 +74,7 @@ public final class ErasureStore {
     private final ReentrantLock[] locks = new ReentrantLock[64];
 
     public ErasureStore(Path dataDir) {
+        this.dataDir = dataDir;
         for (int i = 0; i < codec.totalShards(); i++) {
             disks.add(new LocalStore(dataDir.resolve("disk-" + i)));
         }
@@ -112,14 +117,20 @@ public final class ErasureStore {
         LOG.info("   removed bucket {}/ from every disk", bucket);
     }
 
-    /** Buckets found on any disk, sorted by name. */
+    /** Buckets found on any readable disk, sorted by name. */
     public List<BucketInfo> listBuckets() throws IOException {
         Map<String, BucketInfo> found = new TreeMap<>();
-        for (LocalStore disk : disks) {
-            if (disk.exists()) {
+        for (int i = 0; i < disks.size(); i++) {
+            LocalStore disk = disks.get(i);
+            if (!disk.exists()) {
+                continue;
+            }
+            try {
                 for (BucketInfo b : disk.listBuckets()) {
                     found.merge(b.name(), b, (x, y) -> x.created().isBefore(y.created()) ? x : y);
                 }
+            } catch (IOException e) {
+                LOG.warn("   disk-{}: could not list buckets, using the other disks ({})", i, e.toString());
             }
         }
         LOG.info("   found   {} buckets", found.size());
@@ -130,16 +141,30 @@ public final class ErasureStore {
     public List<ObjectMeta> listObjects(String bucket, String prefix) throws IOException {
         requireBucket(bucket);
         Map<String, List<ObjectMeta>> byKey = new HashMap<>();
-        for (LocalStore disk : disks) {
-            if (disk.hasBucket(bucket)) {
+        for (int i = 0; i < disks.size(); i++) {
+            LocalStore disk = disks.get(i);
+            if (!disk.hasBucket(bucket)) {
+                continue;
+            }
+            try {
                 for (ObjectMeta meta : disk.listObjects(bucket, prefix)) {
-                    byKey.computeIfAbsent(meta.key(), k -> new ArrayList<>()).add(meta);
+                    if (meta.shardIndex() == i) {
+                        byKey.computeIfAbsent(meta.key(), k -> new ArrayList<>()).add(meta);
+                    } else {
+                        LOG.warn("   disk-{}: ignoring label of {}/{} with wrong shardIndex {}", i, bucket, meta.key(), meta.shardIndex());
+                    }
                 }
+            } catch (IOException e) {
+                LOG.warn("   disk-{}: could not list {}/, using the other disks ({})", i, bucket, e.toString());
             }
         }
         List<ObjectMeta> objects = new ArrayList<>();
-        for (List<ObjectMeta> labels : byKey.values()) {
-            ObjectMeta chosen = readableVersion(labels);
+        for (Map.Entry<String, List<ObjectMeta>> entry : byKey.entrySet()) {
+            ObjectMeta chosen = readableVersion(entry.getValue());
+            if (chosen == null) {
+                // Re-read under the per-key lock in case a concurrent overwrite split the unlocked scan.
+                chosen = readableVersion(readLabelsLocked(bucket, entry.getKey(), new int[1]));
+            }
             if (chosen != null) {
                 objects.add(chosen);
             }
@@ -195,13 +220,17 @@ public final class ErasureStore {
         LOG.info("   wrote   {} shard files of {}/{}  ({} bytes, md5 {})", writes.size(), bucket, key, size, etag);
 
         // Switch every disk, even after one fails: the more disks hold the new version, the safer it is.
+        // Keep old shard files until enough disks have switched so a partial failure never destroys both versions.
         IOException failed = null;
+        String[] oldFiles = new String[disks.size()];
+        int committed = 0;
         ReentrantLock lock = lockFor(bucket, key);
         lock.lock();
         try {
             for (int i = 0; i < disks.size(); i++) {
                 try {
-                    disks.get(i).commit(writes.get(i), meta.withShardIndex(i));
+                    oldFiles[i] = disks.get(i).commitKeepOld(writes.get(i), meta.withShardIndex(i));
+                    committed++;
                 } catch (IOException | RuntimeException e) {
                     if (failed == null) {
                         failed = new IOException("label switch failed on disk " + i + " for " + bucket + "/" + key, e);
@@ -212,6 +241,13 @@ public final class ErasureStore {
             }
         } finally {
             lock.unlock();
+        }
+        if (committed >= codec.dataShards()) {
+            for (int i = 0; i < disks.size(); i++) {
+                if (oldFiles[i] != null) {
+                    disks.get(i).removeOldData(bucket, key, oldFiles[i]);
+                }
+            }
         }
         if (failed != null) {
             throw failed;
@@ -227,24 +263,25 @@ public final class ErasureStore {
     public StoredObject get(String bucket, String key) throws IOException {
         requireBucket(bucket);
         OpenData[] open = new OpenData[disks.size()];
+        int[] problems = {0};
         ObjectMeta meta;
         ReentrantLock lock = lockFor(bucket, key);
         lock.lock();
         try {
             for (int i = 0; i < disks.size(); i++) {
-                open[i] = openOrNull(i, bucket, key);
+                open[i] = openOrNull(i, bucket, key, problems);
             }
         } finally {
             lock.unlock();
         }
         try {
-            meta = chooseVersion(bucket, key, labelsOf(open));
-            FileChannel[] shards = new FileChannel[codec.totalShards()];
+            meta = chooseVersion(bucket, key, labelsOf(open), problems[0]);
+            FileChannel[] shards = new FileChannel[meta.dataShards() + meta.parityShards()];
             for (OpenData data : open) {
                 if (data == null) {
                     continue;
                 }
-                if (data.meta().dataFile().equals(meta.dataFile()) && shards[data.meta().shardIndex()] == null) {
+                if (data.meta().sameVersion(meta) && shards[data.meta().shardIndex()] == null) {
                     shards[data.meta().shardIndex()] = data.channel();
                 } else {
                     data.channel().close();   // another version, or a duplicate index: not needed
@@ -270,20 +307,9 @@ public final class ErasureStore {
 
     public ObjectMeta head(String bucket, String key) throws IOException {
         requireBucket(bucket);
-        List<ObjectMeta> labels = new ArrayList<>();
-        ReentrantLock lock = lockFor(bucket, key);
-        lock.lock();
-        try {
-            for (int i = 0; i < disks.size(); i++) {
-                ObjectMeta label = labelOrNull(i, bucket, key);
-                if (label != null) {
-                    labels.add(label);
-                }
-            }
-        } finally {
-            lock.unlock();
-        }
-        ObjectMeta meta = chooseVersion(bucket, key, labels);
+        int[] problems = {0};
+        List<ObjectMeta> labels = readLabelsLocked(bucket, key, problems);
+        ObjectMeta meta = chooseVersion(bucket, key, labels, problems[0]);
         LOG.info("   labels  of {}/{} read ({} bytes, md5 {})", bucket, key, meta.size(), meta.etag());
         return meta;
     }
@@ -308,20 +334,18 @@ public final class ErasureStore {
     // ---- crash recovery ----
 
     /**
-     * Runs before the node serves requests. For each object it settles what a crash between disks left:
-     * <ul>
-     *   <li>a write whose labels switched on some disks only: rolled forward on the others (its shard files are
-     *       already durable on every disk: they are made durable before any label switches);</li>
-     *   <li>a version that fewer than 4 disks can serve (a delete that crashed halfway): removed, since it can
-     *       never be read again.</li>
-     * </ul>
+     * Runs before the node serves requests. Rejects pre-erasure single-disk layouts, then settles what a crash
+     * between disks left: a write whose labels switched on some disks only is rolled forward on the others if
+     * enough usable disks hold its shard file. Surviving shards of an under-replicated object are never deleted
+     * here (missing disks are unknown, not proof of a delete).
      * Then each disk removes its own leftovers (data files no label points to, temp labels, empty folders).
      */
     public void recover() throws IOException {
+        rejectLegacyLayout();
         for (LocalStore disk : disks) {
             disk.createRoot();
         }
-        int rolledForward = 0, removed = 0;
+        int rolledForward = 0;
         for (String bucket : allBuckets()) {
             for (LocalStore disk : disks) {
                 if (!disk.hasBucket(bucket)) {
@@ -335,66 +359,114 @@ public final class ErasureStore {
                 }
             }
             for (Map.Entry<String, FolderState[]> object : objects.entrySet()) {
-                int[] result = settle(bucket, object.getKey(), object.getValue());
-                rolledForward += result[0];
-                removed += result[1];
+                rolledForward += settle(bucket, object.getKey(), object.getValue());
             }
         }
         for (LocalStore disk : disks) {
             disk.recover();
         }
-        LOG.info("recovery: rolled {} labels forward, removed {} unreadable objects", rolledForward, removed);
+        LOG.info("recovery: rolled {} labels forward", rolledForward);
     }
 
-    /** @return {labels rolled forward, objects removed} */
-    private int[] settle(String bucket, String folder, FolderState[] states) throws IOException {
-        // The newest version that some label names and that enough disks hold a shard file of.
-        Map<String, ObjectMeta> labelled = new TreeMap<>();
-        for (FolderState state : states) {
-            if (state != null && state.label() != null) {
-                labelled.put(state.label().dataFile(), state.label());
-            }
+    /** Fails startup if {@code dataDir} contains pre-erasure bucket folders directly instead of {@code disk-0..5}. */
+    private void rejectLegacyLayout() throws IOException {
+        if (!Files.isDirectory(dataDir)) {
+            return;
         }
-        if (labelled.isEmpty()) {
-            return new int[] {0, 0};   // nothing committed: each disk's own recovery removes the data files
-        }
-        ObjectMeta newest = null;
-        for (ObjectMeta label : labelled.values()) {   // sorted by data file name = by time
-            int held = 0;
-            for (FolderState state : states) {
-                if (state != null && state.dataFiles().contains(label.dataFile())) {
-                    held++;
+        try (DirectoryStream<Path> dirs = Files.newDirectoryStream(dataDir, Files::isDirectory)) {
+            for (Path dir : dirs) {
+                String name = dir.getFileName().toString();
+                if (!isDiskFolderName(name) && BucketName.isValid(name)) {
+                    throw new IOException("Found pre-erasure bucket folder '" + name + "' directly under " + dataDir
+                            + "; expected disk-0..disk-" + (disks.size() - 1));
                 }
             }
-            if (held >= codec.dataShards()) {
-                newest = label;
+        }
+    }
+
+    private boolean isDiskFolderName(String name) {
+        for (int i = 0; i < disks.size(); i++) {
+            if (name.equals("disk-" + i)) {
+                return true;
             }
         }
-        if (newest == null) {
-            for (int i = 0; i < states.length; i++) {
-                if (states[i] != null && !states[i].corruptLabel()) {
-                    disks.get(i).removeObjectFolder(bucket, folder);
-                }
+        return false;
+    }
+
+    /** @return number of labels rolled forward */
+    private int settle(String bucket, String folder, FolderState[] states) throws IOException {
+        ObjectMeta target = chooseRecoveryVersion(states);
+        if (target == null) {
+            if (hasAnyLabel(states)) {
+                LOG.warn("recovery: kept {}/{} untouched: fewer than {} usable disks hold any committed version",
+                        bucket, folder, codec.dataShards());
             }
-            LOG.warn("recovery: removed {}/{}: fewer than {} disks hold any version of it",
-                    bucket, labelled.values().iterator().next().key(), codec.dataShards());
-            return new int[] {0, 1};
+            return 0;
         }
         int rolled = 0;
         for (int i = 0; i < states.length; i++) {
             FolderState state = states[i];
             boolean behind = state != null && !state.corruptLabel()
-                    && state.dataFiles().contains(newest.dataFile())
-                    && (state.label() == null || !state.label().dataFile().equals(newest.dataFile()));
+                    && state.dataFiles().contains(target.dataFile())
+                    && (state.label() == null || !state.label().sameVersion(target));
             if (behind) {
-                disks.get(i).relabel(bucket, folder, newest.withShardIndex(i));
+                disks.get(i).relabel(bucket, folder, target.withShardIndex(i));
                 rolled++;
             }
         }
         if (rolled > 0) {
-            LOG.warn("recovery: rolled {}/{} forward to {} on {} disks", bucket, newest.key(), show(newest.dataFile()), rolled);
+            LOG.warn("recovery: rolled {}/{} forward to {} on {} disks", bucket, target.key(), show(target.dataFile()), rolled);
         }
-        return new int[] {rolled, 0};
+        return rolled;
+    }
+
+    /**
+     * Picks the version to roll forward: prefers the version with the most committed matching labels
+     * (tie-breaking by newest dataFile) among versions held by enough usable (non-corrupt) disks.
+     */
+    private ObjectMeta chooseRecoveryVersion(FolderState[] states) {
+        Map<VersionKey, List<ObjectMeta>> committed = new LinkedHashMap<>();
+        for (int i = 0; i < states.length; i++) {
+            FolderState state = states[i];
+            if (state != null && !state.corruptLabel() && state.label() != null && state.label().shardIndex() == i) {
+                committed.computeIfAbsent(VersionKey.of(state.label()), k -> new ArrayList<>()).add(state.label());
+            }
+        }
+        ObjectMeta best = null;
+        int bestCommits = 0;
+        for (List<ObjectMeta> group : committed.values()) {
+            ObjectMeta candidate = group.getFirst();
+            int usable = countUsableShards(states, candidate.dataFile());
+            if (usable < candidate.dataShards()) {
+                continue;
+            }
+            int commits = group.size();
+            if (best == null || commits > bestCommits
+                    || (commits == bestCommits && candidate.dataFile().compareTo(best.dataFile()) > 0)) {
+                best = candidate;
+                bestCommits = commits;
+            }
+        }
+        return best;
+    }
+
+    private static int countUsableShards(FolderState[] states, String dataFile) {
+        int usable = 0;
+        for (FolderState state : states) {
+            if (state != null && !state.corruptLabel() && state.dataFiles().contains(dataFile)) {
+                usable++;
+            }
+        }
+        return usable;
+    }
+
+    private static boolean hasAnyLabel(FolderState[] states) {
+        for (FolderState state : states) {
+            if (state != null && (state.label() != null || state.corruptLabel())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private List<String> allBuckets() throws IOException {
@@ -409,29 +481,40 @@ public final class ErasureStore {
 
     // ---- choosing a version ----
 
+    /** Version-wide identity: all disks holding the same version must agree on these fields. */
+    private record VersionKey(String key, long size, String etag, String dataFile,
+                              int dataShards, int parityShards, int blockSize) {
+        static VersionKey of(ObjectMeta m) {
+            return new VersionKey(m.key(), m.size(), m.etag(), m.dataFile(), m.dataShards(), m.parityShards(), m.blockSize());
+        }
+    }
+
     /**
      * The version to serve: the one most disks' labels agree on (newest on a tie), if at least 4 disks hold it.
      *
-     * @throws StorageException NO_SUCH_KEY when no disk has a label
-     * @throws NotEnoughShardsException when labels exist but no version is on enough disks
+     * @throws StorageException NO_SUCH_KEY when no disk has a label and no disk reported a read/corrupt error
+     * @throws NotEnoughShardsException when labels or disk errors exist but no version is on enough disks
      */
-    private ObjectMeta chooseVersion(String bucket, String key, Collection<ObjectMeta> labels) throws IOException {
-        if (labels.isEmpty()) {
+    private ObjectMeta chooseVersion(String bucket, String key, Collection<ObjectMeta> labels, int problems) throws IOException {
+        if (labels.isEmpty() && problems == 0) {
             throw new StorageException(NO_SUCH_KEY, "The specified key does not exist: " + key);
         }
         ObjectMeta chosen = readableVersion(labels);
         if (chosen == null) {
             throw new NotEnoughShardsException(bucket + "/" + key + ": no version is on " + codec.dataShards()
-                    + " disks (labels found on " + labels.size() + ")");
+                    + " disks (valid labels: " + labels.size() + ", disk errors: " + problems + ")");
         }
         return chosen;
     }
 
-    /** The version most labels agree on, newest on a tie, or null if fewer than 4 agree. */
+    /** The version most labels agree on (all version-wide fields), newest on a tie, or null if fewer than dataShards agree. */
     private ObjectMeta readableVersion(Collection<ObjectMeta> labels) {
-        Map<String, List<ObjectMeta>> byVersion = new LinkedHashMap<>();
+        if (labels.isEmpty()) {
+            return null;
+        }
+        Map<VersionKey, List<ObjectMeta>> byVersion = new LinkedHashMap<>();
         for (ObjectMeta label : labels) {
-            byVersion.computeIfAbsent(label.dataFile(), v -> new ArrayList<>()).add(label);
+            byVersion.computeIfAbsent(VersionKey.of(label), v -> new ArrayList<>()).add(label);
         }
         List<ObjectMeta> best = null;
         for (List<ObjectMeta> group : byVersion.values()) {
@@ -441,6 +524,23 @@ public final class ErasureStore {
             }
         }
         return best.size() >= best.getFirst().dataShards() ? best.getFirst() : null;
+    }
+
+    private List<ObjectMeta> readLabelsLocked(String bucket, String key, int[] problems) {
+        List<ObjectMeta> labels = new ArrayList<>();
+        ReentrantLock lock = lockFor(bucket, key);
+        lock.lock();
+        try {
+            for (int i = 0; i < disks.size(); i++) {
+                ObjectMeta label = labelOrNull(i, bucket, key, problems);
+                if (label != null) {
+                    labels.add(label);
+                }
+            }
+        } finally {
+            lock.unlock();
+        }
+        return labels;
     }
 
     private static List<ObjectMeta> labelsOf(OpenData[] open) {
@@ -453,24 +553,50 @@ public final class ErasureStore {
         return labels;
     }
 
-    /** A disk that lost the bucket, the label or the shard counts as one shard fewer, never as a failed read. */
-    private OpenData openOrNull(int disk, String bucket, String key) throws IOException {
+    /** A disk that lost the bucket, the label, the shard, or has a wrong shardIndex counts as one shard fewer. */
+    private OpenData openOrNull(int disk, String bucket, String key, int[] problems) {
         try {
-            return disks.get(disk).hasBucket(bucket) ? disks.get(disk).open(bucket, key) : null;
+            if (!disks.get(disk).hasBucket(bucket)) {
+                return null;
+            }
+            OpenData data = disks.get(disk).open(bucket, key);
+            if (data != null && data.meta().shardIndex() != disk) {
+                LOG.warn("   disk-{}: label of {}/{} has wrong shardIndex {}, ignoring", disk, bucket, key, data.meta().shardIndex());
+                data.channel().close();
+                problems[0]++;
+                return null;
+            }
+            return data;
         } catch (CorruptLabelException e) {
             LOG.warn("   disk-{}: unreadable label of {}/{}, using the other disks ({})", disk, bucket, key, e.getMessage());
+            problems[0]++;
             return null;
         } catch (IOException e) {
             LOG.warn("   disk-{}: could not open {}/{}, using the other disks ({})", disk, bucket, key, e.toString());
+            problems[0]++;
             return null;
         }
     }
 
-    private ObjectMeta labelOrNull(int disk, String bucket, String key) throws IOException {
+    private ObjectMeta labelOrNull(int disk, String bucket, String key, int[] problems) {
         try {
-            return disks.get(disk).hasBucket(bucket) ? disks.get(disk).label(bucket, key) : null;
+            if (!disks.get(disk).hasBucket(bucket)) {
+                return null;
+            }
+            ObjectMeta label = disks.get(disk).label(bucket, key);
+            if (label != null && label.shardIndex() != disk) {
+                LOG.warn("   disk-{}: label of {}/{} has wrong shardIndex {}, ignoring", disk, bucket, key, label.shardIndex());
+                problems[0]++;
+                return null;
+            }
+            return label;
         } catch (CorruptLabelException e) {
             LOG.warn("   disk-{}: unreadable label of {}/{}, using the other disks ({})", disk, bucket, key, e.getMessage());
+            problems[0]++;
+            return null;
+        } catch (IOException e) {
+            LOG.warn("   disk-{}: could not read label of {}/{}, using the other disks ({})", disk, bucket, key, e.toString());
+            problems[0]++;
             return null;
         }
     }
