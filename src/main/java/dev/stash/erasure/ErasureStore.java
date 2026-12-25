@@ -8,6 +8,7 @@ import dev.stash.storage.LocalStore.FolderState;
 import dev.stash.storage.LocalStore.OpenData;
 import dev.stash.storage.LocalStore.PendingWrite;
 import dev.stash.storage.ObjectMeta;
+import dev.stash.storage.Store;
 import dev.stash.storage.error.CorruptLabelException;
 import dev.stash.storage.error.StorageException;
 import org.slf4j.Logger;
@@ -60,7 +61,7 @@ import static dev.stash.storage.error.StorageException.Reason.*;
  * files durable first, then switches the 6 labels. A crash in between leaves some labels on the new version;
  * {@link #recover} rolls it forward, since all of its shards are already on disk.
  */
-public final class ErasureStore {
+public final class ErasureStore implements Store {
 
     private static final Logger LOG = LoggerFactory.getLogger(ErasureStore.class);
     private static final int CRC_BYTES = 4;
@@ -83,10 +84,6 @@ public final class ErasureStore {
         for (int i = 0; i < locks.length; i++) {
             locks[i] = new ReentrantLock();
         }
-    }
-
-    /** An open object: its label and a stream of its bytes, decoded block by block. The caller must close it. */
-    public record StoredObject(ObjectMeta meta, InputStream body) {
     }
 
     // ---- buckets: a folder on every disk ----

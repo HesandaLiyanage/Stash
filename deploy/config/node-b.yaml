@@ -6,3 +6,11 @@ node:
 http:
   idleTimeoutSeconds: 300   # longer than HAProxy's idle timeouts, so HAProxy closes first
   stopTimeoutSeconds: 8     # below Docker's 10 s stop grace period
+cluster:
+  nodes:
+    - { id: a, host: stash-a, internalPort: 9001 }
+    - { id: b, host: stash-b, internalPort: 9001 }
+    - { id: c, host: stash-c, internalPort: 9001 }
+    - { id: d, host: stash-d, internalPort: 9001 }
+    - { id: e, host: stash-e, internalPort: 9001 }
+    - { id: f, host: stash-f, internalPort: 9001 }

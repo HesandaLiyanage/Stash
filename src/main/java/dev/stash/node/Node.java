@@ -3,6 +3,7 @@ package dev.stash.node;
 import dev.stash.api.NodeHandler;
 import dev.stash.config.StashConfig;
 import dev.stash.erasure.ErasureStore;
+import dev.stash.storage.Store;
 import org.eclipse.jetty.http.UriCompliance;
 import org.eclipse.jetty.server.HttpConfiguration;
 import org.eclipse.jetty.server.HttpConnectionFactory;
@@ -22,7 +23,7 @@ public final class Node {
     private final StashConfig config;
     private final Server server;
     private final ServerConnector connector;
-    private final ErasureStore store;
+    private final Store store;
 
     public Node(StashConfig config) {
         this.config = config;
