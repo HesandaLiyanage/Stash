@@ -3,9 +3,9 @@ package dev.stash.api.actions;
 import dev.stash.api.error.S3Exception;
 import dev.stash.api.routing.S3Request;
 import dev.stash.api.xml.Xml;
-import dev.stash.erasure.ErasureStore;
 import dev.stash.storage.LocalStore.BucketInfo;
 import dev.stash.storage.ObjectMeta;
+import dev.stash.storage.Store;
 import org.eclipse.jetty.http.HttpHeader;
 import org.eclipse.jetty.http.HttpStatus;
 import org.eclipse.jetty.io.Content;
@@ -29,9 +29,9 @@ public final class BucketActions {
     private static final Logger LOG = LoggerFactory.getLogger(BucketActions.class);
     private static final int MAX_KEYS = 1000;   // S3's page size limit
 
-    private final ErasureStore store;
+    private final Store store;
 
-    public BucketActions(ErasureStore store) {
+    public BucketActions(Store store) {
         this.store = store;
     }
 
