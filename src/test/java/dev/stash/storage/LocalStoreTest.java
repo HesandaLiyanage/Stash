@@ -404,4 +404,32 @@ class LocalStoreTest {
 
         assertEquals(NO_SUCH_KEY, reasonOf(() -> head("photos", "cat.jpg")));
     }
+
+    @Test
+    void rejectsLabelsWithInvalidFieldValues() throws Exception {
+        put("photos", "cat.jpg", "image/jpeg", bytes("hello"));
+        Path meta = objectDir("cat.jpg").resolve("meta");
+        String valid = Files.readString(meta);
+
+        List<String> invalidLabels = List.of(
+                valid.replace("size=5", "size=-1"),
+                valid.replace("blockSize=1048576", "blockSize=0"),
+                valid.replace("dataShards=4", "dataShards=0"),
+                valid.replace("parityShards=2", "parityShards=-1"),
+                valid.replace("shardIndex=0", "shardIndex=-1"),
+                valid.replace("shardIndex=0", "shardIndex=6"),
+                valid.replaceFirst("dataFile=.*", "dataFile=../escape"),
+                valid.replaceFirst("dataFile=.*", "dataFile=not-a-shard"));
+
+        for (String bad : invalidLabels) {
+            Files.writeString(meta, bad);
+            assertThrows(CorruptLabelException.class, () -> store.label("photos", "cat.jpg"),
+                    "expected CorruptLabelException for:\n" + bad);
+        }
+    }
+
+    @Test
+    void removeOldDataIgnoresMissingBucketAfterCommit() {
+        assertDoesNotThrow(() -> store.removeOldData("gone-bucket", "cat.jpg", "data-0000000000001-x"));
+    }
 }

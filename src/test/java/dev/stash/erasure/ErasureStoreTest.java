@@ -24,9 +24,11 @@ import java.util.Comparator;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
 
@@ -320,18 +322,19 @@ class ErasureStoreTest {
     void crashBetweenDiskCommitsIsRolledForwardByRecovery() throws Exception {
         put("cat.jpg", random(MiB + 1));
         List<Path> v1Labels = new ArrayList<>(), v1Shards = new ArrayList<>();
+        List<String> v1Names = new ArrayList<>();
         Path saved = Files.createDirectory(tmp.resolve("saved"));
         for (int i = 3; i < 6; i++) {
+            Path shard = shardFile(i);
+            v1Names.add(shard.getFileName().toString());
             v1Labels.add(Files.copy(objectDir(i).resolve("meta"), saved.resolve("meta-" + i)));
-            v1Shards.add(Files.copy(shardFile(i), saved.resolve(shardFile(i).getFileName() + "-" + i)));
+            v1Shards.add(Files.copy(shard, saved.resolve("shard-" + i)));
         }
         byte[] v2 = random(2 * MiB + 1);
         put("cat.jpg", v2);
         // Make disks 3-5 look as if the crash hit before their label switch: v1 label + v1 shard + v2 shard.
         for (int i = 3; i < 6; i++) {
-            Path v1Shard = v1Shards.get(i - 3);
-            String v1Name = v1Shard.getFileName().toString().replace("-" + i, "");
-            Files.copy(v1Shard, objectDir(i).resolve(v1Name));
+            Files.copy(v1Shards.get(i - 3), objectDir(i).resolve(v1Names.get(i - 3)));
             Files.copy(v1Labels.get(i - 3), objectDir(i).resolve("meta"), StandardCopyOption.REPLACE_EXISTING);
         }
 
@@ -356,17 +359,134 @@ class ErasureStoreTest {
     }
 
     @Test
-    void recoveryFinishesADeleteThatCrashedHalfway() throws Exception {
+    void recoveryNeverDeletesSurvivingShardsWhenDisksAreMissing() throws Exception {
         put("cat.jpg", random(100));
-        for (int i = 0; i < 4; i++) {   // the delete got through 4 of 6 disks
-            Files.delete(objectDir(i).resolve("meta"));
-            Files.delete(shardFile(i));
-            Files.delete(objectDir(i));
-        }
+        deleteDisk(0);
+        deleteDisk(1);
+        deleteDisk(2);
+
         store.recover();
-        assertEquals(NO_SUCH_KEY, assertThrows(StorageException.class, () -> store.get("photos", "cat.jpg")).reason());
-        for (int i = 0; i < 6; i++) assertEquals(0, dataFiles(disk(i)), "disk " + i);
-        store.deleteBucket("photos");
+
+        for (int i = 3; i < 6; i++) {
+            assertTrue(Files.exists(objectDir(i).resolve("meta")), "label on surviving disk " + i);
+            assertEquals(1, dataFiles(disk(i)), "shard on surviving disk " + i);
+        }
+    }
+
+    @Test
+    void recoveryIgnoresCorruptLabelsWhenCountingUsableShards() throws Exception {
+        byte[] v1 = random(MiB + 5);
+        ObjectMeta v1Meta = put("cat.jpg", v1);
+        Path saved = Files.createDirectory(tmp.resolve("saved-corrupt"));
+        List<Path> v1Labels = new ArrayList<>(), v1Shards = new ArrayList<>();
+        for (int i = 0; i < 6; i++) {
+            v1Labels.add(Files.copy(objectDir(i).resolve("meta"), saved.resolve("meta-" + i)));
+            v1Shards.add(Files.copy(shardFile(i), saved.resolve("shard-" + i)));
+        }
+
+        byte[] v2 = random(MiB + 9);
+        ObjectMeta v2Meta = put("cat.jpg", v2);
+        // Disks 0..1: v2 label + v2 shard (2 usable).
+        // Disk 2: v1 label + v1 shard + v2 shard (1 usable, behind).
+        // Disk 3: corrupt label + v2 shard (unusable: recovery refuses to relabel corrupt labels).
+        // Disks 4..5: reverted to v1 label + v1 shard only (no v2 shard).
+        // Total disks with v2 shard = 4 (0..3), but usable disks = 3 (0..2), so v2 must NOT roll forward onto disk 2.
+        Files.copy(v1Shards.get(2), objectDir(2).resolve(v1Meta.dataFile()));
+        Files.copy(v1Labels.get(2), objectDir(2).resolve("meta"), StandardCopyOption.REPLACE_EXISTING);
+        Files.writeString(objectDir(3).resolve("meta"), "not a valid label");
+        for (int i = 4; i < 6; i++) {
+            Files.delete(objectDir(i).resolve(v2Meta.dataFile()));
+            Files.copy(v1Shards.get(i), objectDir(i).resolve(v1Meta.dataFile()));
+            Files.copy(v1Labels.get(i), objectDir(i).resolve("meta"), StandardCopyOption.REPLACE_EXISTING);
+        }
+
+        new ErasureStore(dataDir).recover();
+
+        // Disk 2 must still point to v1 (not rolled forward to v2), AND its v2 shard must be preserved for repair.
+        assertTrue(Files.readString(objectDir(2).resolve("meta")).contains(v1Meta.dataFile()),
+                "disk 2 must stay on v1 when v2 only has 3 usable disks");
+        assertTrue(Files.exists(objectDir(2).resolve(v2Meta.dataFile())),
+                "unresolved v2 shard on disk 2 must not be deleted by per-disk recovery");
+    }
+
+    @Test
+    void partialLabelSwitchFailureKeepsOldShardsIntact() throws Exception {
+        byte[] v1 = random(MiB + 3);
+        ObjectMeta v1Meta = put("cat.jpg", v1);
+        // Block label switches on disks 3..5 by replacing their meta files with non-empty directories.
+        for (int i = 3; i < 6; i++) {
+            Path meta = objectDir(i).resolve("meta");
+            Files.delete(meta);
+            Files.createDirectory(meta);
+            Files.writeString(meta.resolve("blocker"), "x");
+        }
+
+        assertThrows(IOException.class, () -> put("cat.jpg", random(MiB + 7)));
+
+        // Because fewer than 4 disks switched, disks 0..2 must not have deleted v1's shard file.
+        for (int i = 0; i < 3; i++) {
+            assertTrue(Files.exists(objectDir(i).resolve(v1Meta.dataFile())),
+                    "v1 shard must stay on disk " + i + " after partial commit failure");
+        }
+    }
+
+    @Test
+    void versionChoiceRequiresMatchingMetadataAndCorrectShardIndex() throws Exception {
+        byte[] bytes = random(MiB + 11);
+        put("cat.jpg", bytes);
+
+        // Tamper with shardIndex on disk 0: must be ignored as a bad shard, rebuilt from parity.
+        Path meta0 = objectDir(0).resolve("meta");
+        String original0 = Files.readString(meta0);
+        Files.writeString(meta0, original0.replace("shardIndex=0", "shardIndex=1"));
+        assertArrayEquals(bytes, get("cat.jpg"));
+
+        // Restore disk 0, then tamper with etag on 3 disks so no 4 labels agree.
+        Files.writeString(meta0, original0);
+        for (int i = 0; i < 3; i++) {
+            Path meta = objectDir(i).resolve("meta");
+            Files.writeString(meta, Files.readString(meta).replaceFirst("etag=.*", "etag=00000000000000000000000000000000"));
+        }
+        assertThrows(NotEnoughShardsException.class, () -> store.get("photos", "cat.jpg"));
+        assertThrows(NotEnoughShardsException.class, () -> store.head("photos", "cat.jpg"));
+    }
+
+    @Test
+    void headAndListTolerateAnUnreadableDisk() throws Exception {
+        put("cat.jpg", random(100));
+        // Replace disk-0's meta file with a directory so reading it throws IOException.
+        Path meta0 = objectDir(0).resolve("meta");
+        Files.delete(meta0);
+        Files.createDirectory(meta0);
+
+        assertEquals(100, store.head("photos", "cat.jpg").size());
+        assertEquals(List.of("cat.jpg"), store.listObjects("photos", "").stream().map(ObjectMeta::key).toList());
+        assertEquals(List.of("photos"), store.listBuckets().stream().map(b -> b.name()).toList());
+    }
+
+    @Test
+    void labelsPresentWithoutReadableShardsThrowsNotEnoughShardsNotNoSuchKey() throws Exception {
+        put("cat.jpg", random(100));
+        for (int i = 0; i < 6; i++) {
+            Files.delete(shardFile(i));
+        }
+
+        assertThrows(NotEnoughShardsException.class, () -> store.get("photos", "cat.jpg"));
+    }
+
+    @Test
+    void recoverRefusesPreErasureDataLayout() throws Exception {
+        Path legacyDir = Files.createTempDirectory(tmp, "legacy");
+        Files.createDirectory(legacyDir.resolve("photos"));
+
+        IOException e = assertThrows(IOException.class, () -> new ErasureStore(legacyDir).recover());
+        assertTrue(e.getMessage().contains("photos"), e.getMessage());
+
+        // Also reject a legacy bucket literally named "disk-0" containing a 64-char SHA-256 object folder.
+        Path legacyDiskNamed = Files.createTempDirectory(tmp, "legacy-disk");
+        Files.createDirectories(legacyDiskNamed.resolve("disk-0").resolve("a".repeat(64)));
+        IOException e2 = assertThrows(IOException.class, () -> new ErasureStore(legacyDiskNamed).recover());
+        assertTrue(e2.getMessage().contains("disk-0"), e2.getMessage());
     }
 
     @Test
@@ -388,12 +508,8 @@ class ErasureStoreTest {
         byte[] v1 = random(11), v2 = random(12);
         put("cat.jpg", v1);
         AtomicBoolean stop = new AtomicBoolean();
+        CountDownLatch readersActive = new CountDownLatch(4);
         try (ExecutorService pool = Executors.newFixedThreadPool(5)) {
-            Future<?> writer = pool.submit(() -> {
-                for (int n = 0; n < 120; n++) put("cat.jpg", n % 2 == 0 ? v2 : v1);
-                stop.set(true);
-                return null;
-            });
             List<Future<Integer>> readers = new ArrayList<>();
             for (int r = 0; r < 4; r++) {
                 readers.add(pool.submit(() -> {
@@ -401,11 +517,21 @@ class ErasureStoreTest {
                     while (!stop.get()) {
                         byte[] seen = get("cat.jpg");
                         assertTrue(java.util.Arrays.equals(seen, v1) || java.util.Arrays.equals(seen, v2), "mixed versions");
+                        if (reads == 0) readersActive.countDown();
                         reads++;
                     }
                     return reads;
                 }));
             }
+            Future<?> writer = pool.submit(() -> {
+                try {
+                    assertTrue(readersActive.await(5, TimeUnit.SECONDS), "readers did not start in time");
+                    for (int n = 0; n < 120; n++) put("cat.jpg", n % 2 == 0 ? v2 : v1);
+                    return null;
+                } finally {
+                    stop.set(true);
+                }
+            });
             writer.get();
             for (Future<Integer> reader : readers) assertTrue(reader.get() > 0);
         }
