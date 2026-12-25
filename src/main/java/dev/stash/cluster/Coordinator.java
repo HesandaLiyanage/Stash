@@ -7,6 +7,7 @@ import dev.stash.storage.*;
 import dev.stash.storage.LocalStore.BucketInfo;
 import dev.stash.storage.error.StorageException;
 import java.io.*;
+import java.net.URI;
 import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -16,9 +17,6 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 import java.util.zip.CRC32C;
-import org.eclipse.jetty.io.Content;
-import org.eclipse.jetty.server.*;
-import org.eclipse.jetty.util.Callback;
 import org.slf4j.LoggerFactory;
 import static dev.stash.cluster.ShardStore.*;
 import static dev.stash.storage.error.StorageException.Reason.*;
@@ -32,7 +30,7 @@ public final class Coordinator implements Store, AutoCloseable {
     private final ScheduledExecutorService timers = Executors.newScheduledThreadPool(2,Thread.ofVirtual().factory());
     private final ShardStore[] peers = new ShardStore[6];
     private final LocalShardStore local;
-    private final String secret;
+    private final InternalShardServer internalServer;
     private final int self;
     private final AtomicLong clock = new AtomicLong();
     private final LongAdder transitions = new LongAdder(), failures = new LongAdder(), healed = new LongAdder();
@@ -44,8 +42,10 @@ public final class Coordinator implements Store, AutoCloseable {
         self = IDS.indexOf(id);
         if (id.length()!=1 || self<0 || urls.size()!=6 || new HashSet<>(urls).size()!=6 || secret==null || secret.isBlank())
             throw new IllegalArgumentException("Need six unique endpoints, node a-f and STASH_INTERNAL_SECRET");
-        this.secret = secret;
         local = new LocalShardStore(root);
+        int internalPort = URI.create(urls.get(self)).getPort();
+        if (internalPort < 0) throw new IllegalArgumentException("Internal peer URL must specify a port: " + urls.get(self));
+        internalServer = new InternalShardServer(id, internalPort, secret, local);
         for (int i=0;i<6;i++) peers[i] = i==self ? local : new RemoteShardStore(client,urls.get(i),IDS.substring(i,i+1),secret,transitions);
     }
 
@@ -53,7 +53,8 @@ public final class Coordinator implements Store, AutoCloseable {
         local.disk.recover();
     }
 
-    public void start() {
+    public void start() throws Exception {
+        internalServer.start();
         timers.scheduleWithFixedDelay(() -> {
             for (var p : peers) if (p instanceof RemoteShardStore remote) pool.submit(remote::probe);
         },1,1,TimeUnit.SECONDS);
@@ -65,8 +66,14 @@ public final class Coordinator implements Store, AutoCloseable {
         timers.shutdownNow();
         pool.shutdownNow();
         client.shutdownNow();
+        try {
+            internalServer.stop();
+        } catch (Exception e) {
+            LoggerFactory.getLogger(getClass()).warn("internal shard server stop failed", e);
+        }
     }
 
+    public int internalPort() { return internalServer.port(); }
     public String nodeId() { return IDS.substring(self,self+1); }
     public boolean healthy() { return local.healthy(); }
     public int live() { return (int)Arrays.stream(peers).filter(ShardStore::up).count(); }
@@ -74,40 +81,6 @@ public final class Coordinator implements Store, AutoCloseable {
     public String metrics() {
         return "stash_live_nodes "+live()+"\nstash_transitions_total "+transitions+"\nstash_quorum_failures_total "+failures+
                 "\nstash_degraded_reads_total "+degraded+"\nstash_bit_rot_total "+rot+"\nstash_healed_total "+healed+"\n";
-    }
-
-    public void internal(Request request, Response response, Callback cb) {
-        String supplied = request.getHeaders().get("X-Stash-Secret");
-        if (supplied==null || !MessageDigest.isEqual(secret.getBytes(StandardCharsets.UTF_8),supplied.getBytes(StandardCharsets.UTF_8))) {
-            response.setStatus(403);
-            cb.succeeded();
-            return;
-        }
-        // A cached address may belong to another live member after a restart.
-        // Reject before opening the shared per-upload temporary filename.
-        if (!nodeId().equals(request.getHeaders().get("X-Stash-Target"))) {
-            response.setStatus(421);
-            cb.succeeded();
-            return;
-        }
-        try (var in = local.call(Call.parse(request.getHeaders().get("X-Stash-Call")),Content.Source.asInputStream(request))) {
-            var out = Content.Sink.asOutputStream(response);
-            if (in instanceof ByteArrayInputStream) {
-                out.write(in.readAllBytes());
-            } else {
-                byte[] buf = new byte[131072];
-                int n;
-                while ((n = in.read(buf)) >= 0) out.write(buf,0,n);
-            }
-            out.close();
-            cb.succeeded();
-        } catch (Exception e) {
-            if (response.isCommitted()) cb.failed(e);
-            else {
-                response.setStatus(503);
-                cb.succeeded();
-            }
-        }
     }
 
     static int position(String b,String k,int node) {

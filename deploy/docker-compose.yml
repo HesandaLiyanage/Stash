@@ -7,7 +7,7 @@ name: stash
 x-node: &node
   image: stash:dev
   environment:
-    STASH_PEERS: http://stash-a:9000,http://stash-b:9000,http://stash-c:9000,http://stash-d:9000,http://stash-e:9000,http://stash-f:9000
+    STASH_PEERS: http://stash-a:9001,http://stash-b:9001,http://stash-c:9001,http://stash-d:9001,http://stash-e:9001,http://stash-f:9001
     STASH_INTERNAL_SECRET: ${STASH_INTERNAL_SECRET:?set STASH_INTERNAL_SECRET}
     AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?set AWS_ACCESS_KEY_ID}
     AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?set AWS_SECRET_ACCESS_KEY}

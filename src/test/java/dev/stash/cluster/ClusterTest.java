@@ -26,7 +26,8 @@ class ClusterTest {
     }
 
     void start(int i) throws Exception {
-        var cfg = new NodeConfig("abcdef".substring(i,i+1), java.net.URI.create(urls.get(i)).getPort(), root.resolve("n"+i));
+        // External S3 port (0 = ephemeral, separate from horizontal internalPort in urls)
+        var cfg = new NodeConfig("abcdef".substring(i,i+1), 0, root.resolve("n"+i));
         nodes[i] = new Node(new StashConfig(cfg, new HttpConfig(5,0)), urls, token);
         nodes[i].start();
     }
@@ -119,9 +120,19 @@ class ClusterTest {
     @Test void idlePeerAndUnauthorizedInternalCall() throws Exception {
         var reader = nodes[0].cluster();
         try (var http = java.net.http.HttpClient.newHttpClient()) {
+            // Unauthorized call on the horizontal internal port must be rejected with 403.
             var request = java.net.http.HttpRequest.newBuilder(java.net.URI.create(urls.getFirst()+"/internal/shard")).build();
             var response = http.send(request,java.net.http.HttpResponse.BodyHandlers.discarding());
             assertEquals(403,response.statusCode());
+
+            // External S3 port must never handle internal shard RPCs (even with valid internal headers).
+            var call = new ShardStore.Call("meta","photos","cat","",0,0);
+            var externalReq = java.net.http.HttpRequest.newBuilder(
+                            java.net.URI.create("http://localhost:"+nodes[0].port()+"/internal/shard"))
+                    .header("X-Stash-Secret",token).header("X-Stash-Target","a").header("X-Stash-Call",call.encode())
+                    .POST(java.net.http.HttpRequest.BodyPublishers.noBody()).build();
+            var externalResp = http.send(externalReq,java.net.http.HttpResponse.BodyHandlers.discarding());
+            assertNotEquals(200, externalResp.statusCode());
         }
         nodes[4].stop();
         try (var stalled = new java.net.ServerSocket(java.net.URI.create(urls.get(4)).getPort())) {

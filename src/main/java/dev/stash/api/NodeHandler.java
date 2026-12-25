@@ -45,10 +45,6 @@ public final class NodeHandler extends Handler.Abstract {
     public boolean handle(Request request, Response response, Callback callback) {
         String path = request.getHttpURI().getPath();
 
-        if (cluster!=null && path.startsWith("/internal/")) {
-            cluster.internal(request,response,callback);
-            return true;
-        }
         if (cluster!=null && path.equals("/metrics")) {
             Content.Sink.write(response,true,cluster.metrics(),callback);
             return true;

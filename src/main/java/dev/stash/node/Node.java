@@ -63,16 +63,16 @@ public final class Node {
         server.setStopAtShutdown(true); // Ctrl+C / docker stop shuts Jetty down cleanly
     }
 
-    /** Cleans up after a crash first, then opens the port: no request can see a half-finished write. */
+    /** Cleans up after a crash first, then opens the horizontal internal port and external S3 port. */
     public void start() throws Exception {
         store.recover();
-        server.start();
         if (store instanceof Coordinator c) c.start();
+        server.start();
     }
 
     public void stop() throws Exception {
-        if (store instanceof Coordinator c) c.close();
         server.stop();
+        if (store instanceof Coordinator c) c.close();
     }
 
     /** Blocks the calling thread until the server stops. */
