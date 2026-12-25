@@ -402,9 +402,11 @@ class ErasureStoreTest {
 
         new ErasureStore(dataDir).recover();
 
-        // Disk 2 must still point to v1 (not rolled forward to v2).
+        // Disk 2 must still point to v1 (not rolled forward to v2), AND its v2 shard must be preserved for repair.
         assertTrue(Files.readString(objectDir(2).resolve("meta")).contains(v1Meta.dataFile()),
                 "disk 2 must stay on v1 when v2 only has 3 usable disks");
+        assertTrue(Files.exists(objectDir(2).resolve(v2Meta.dataFile())),
+                "unresolved v2 shard on disk 2 must not be deleted by per-disk recovery");
     }
 
     @Test
@@ -479,6 +481,12 @@ class ErasureStoreTest {
 
         IOException e = assertThrows(IOException.class, () -> new ErasureStore(legacyDir).recover());
         assertTrue(e.getMessage().contains("photos"), e.getMessage());
+
+        // Also reject a legacy bucket literally named "disk-0" containing a 64-char SHA-256 object folder.
+        Path legacyDiskNamed = Files.createTempDirectory(tmp, "legacy-disk");
+        Files.createDirectories(legacyDiskNamed.resolve("disk-0").resolve("a".repeat(64)));
+        IOException e2 = assertThrows(IOException.class, () -> new ErasureStore(legacyDiskNamed).recover());
+        assertTrue(e2.getMessage().contains("disk-0"), e2.getMessage());
     }
 
     @Test

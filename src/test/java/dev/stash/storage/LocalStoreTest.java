@@ -427,4 +427,9 @@ class LocalStoreTest {
                     "expected CorruptLabelException for:\n" + bad);
         }
     }
+
+    @Test
+    void removeOldDataIgnoresMissingBucketAfterCommit() {
+        assertDoesNotThrow(() -> store.removeOldData("gone-bucket", "cat.jpg", "data-0000000000001-x"));
+    }
 }

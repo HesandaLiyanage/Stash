@@ -29,10 +29,12 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -346,6 +348,7 @@ public final class ErasureStore {
             disk.createRoot();
         }
         int rolledForward = 0;
+        Set<String> unresolved = new HashSet<>();
         for (String bucket : allBuckets()) {
             for (LocalStore disk : disks) {
                 if (!disk.hasBucket(bucket)) {
@@ -359,13 +362,14 @@ public final class ErasureStore {
                 }
             }
             for (Map.Entry<String, FolderState[]> object : objects.entrySet()) {
-                rolledForward += settle(bucket, object.getKey(), object.getValue());
+                int rolled = settle(bucket, object.getKey(), object.getValue(), unresolved);
+                rolledForward += rolled;
             }
         }
         for (LocalStore disk : disks) {
-            disk.recover();
+            disk.recover(unresolved);
         }
-        LOG.info("recovery: rolled {} labels forward", rolledForward);
+        LOG.info("recovery: rolled {} labels forward, kept {} unresolved objects untouched", rolledForward, unresolved.size());
     }
 
     /** Fails startup if {@code dataDir} contains pre-erasure bucket folders directly instead of {@code disk-0..5}. */
@@ -380,6 +384,10 @@ public final class ErasureStore {
                     throw new IOException("Found pre-erasure bucket folder '" + name + "' directly under " + dataDir
                             + "; expected disk-0..disk-" + (disks.size() - 1));
                 }
+                if (isDiskFolderName(name) && containsLegacyObjectFolder(dir)) {
+                    throw new IOException("Found pre-erasure bucket folder '" + name + "' holding object hash folders under "
+                            + dataDir + "; expected bucket folders inside disk-0..disk-" + (disks.size() - 1));
+                }
             }
         }
     }
@@ -393,11 +401,37 @@ public final class ErasureStore {
         return false;
     }
 
+    /** A 64-character lowercase hex child folder is a SHA-256 object folder, never a valid bucket name (max 63 chars). */
+    private static boolean containsLegacyObjectFolder(Path diskDir) throws IOException {
+        try (DirectoryStream<Path> children = Files.newDirectoryStream(diskDir, Files::isDirectory)) {
+            for (Path child : children) {
+                if (isSha256Hex(child.getFileName().toString())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean isSha256Hex(String name) {
+        if (name.length() != 64) {
+            return false;
+        }
+        for (int i = 0; i < 64; i++) {
+            char c = name.charAt(i);
+            if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** @return number of labels rolled forward */
-    private int settle(String bucket, String folder, FolderState[] states) throws IOException {
+    private int settle(String bucket, String folder, FolderState[] states, Set<String> unresolved) throws IOException {
         ObjectMeta target = chooseRecoveryVersion(states);
         if (target == null) {
             if (hasAnyLabel(states)) {
+                unresolved.add(bucket + "/" + folder);
                 LOG.warn("recovery: kept {}/{} untouched: fewer than {} usable disks hold any committed version",
                         bucket, folder, codec.dataShards());
             }
